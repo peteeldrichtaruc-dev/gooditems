@@ -1,0 +1,136 @@
+# Gooditems — Platform Brief & Roadmap
+
+## The platform
+Gooditems is a multi-vendor marketplace for the Philippines. Independent sellers open a store, list products and fulfil their own orders. Shoppers browse every store, add items from several stores to one cart and pay once. Gooditems earns a commission on each sale.
+
+- **Currency:** PHP (₱), stored as integer centavos. Display it as `₱1,299.00`.
+- **Payments:** Cash on Delivery first, then PayMongo (GCash, Maya, cards).
+- **Shipping:** each vendor ships their own items. Start with a flat shipping fee per store per order. Vendors enter the courier and tracking number by hand.
+- **Language and time zone:** English UI, `Asia/Manila`.
+
+## Roles and access
+
+### Roles (`users.role` enum)
+| Role | Who | Access |
+|---|---|---|
+| `user` | Everyone who registers (default) | Storefront and their account. Can apply to open a store. |
+| `moderator` | Platform staff | `/admin` moderation: review store applications, suspend stores, unpublish products, hide reviews, view orders (read-only). No money, settings or staff management. |
+| `admin` | Platform owners | Everything a moderator can do, plus categories, payouts, commission and settings, suspending users and changing roles. |
+
+### Contexts (what a person is doing, not a role)
+- **Customer:** any signed-in user who shops, orders and reviews. Every role can shop.
+- **Vendor:** any user who owns a store with status `approved`. This unlocks the vendor dashboard (`/vendor`). Ownership is checked through `user → store`, never through `role`. If the store is rejected or suspended, vendor access goes away, but the user can still shop normally.
+
+A moderator or admin who owns a store acts as a vendor only inside their own store.
+
+### Rules
+- Vendors cannot buy from their own store: own products can't be added to the cart or checked out, and they can't be reviewed by their owner.
+- All authorization goes through Gates and Policies (`can`, `authorize`, `can` route middleware). Never check `role` or store ownership inline in controllers or Vue. Pass abilities to pages as `can` booleans through Inertia.
+- No permissions package for now. Revisit (spatie/laravel-permission) only if we need configurable staff permissions or team members inside a vendor's store.
+
+## Core model (grow it chunk by chunk, don't create it all up front)
+- `User` has one `Store`. A `Store` has many `Product`s. A `Product` has many `ProductImage`s and belongs to a `Category`.
+- `Cart` has many `CartItem`s.
+- `Order` (one per checkout, the customer's view) has many `SubOrder`s (one per store, the vendor's view). A `SubOrder` has many `OrderItem`s (a snapshot of name, price and quantity at purchase).
+- `Payment` belongs to `Order`. `Payout` belongs to `Store`. `Review` belongs to `Product`, `User` and the `OrderItem` it was written for.
+- `ModerationLog` records staff actions (who, what, target, reason, when).
+
+---
+
+## How we work through the roadmap
+- One chunk at a time, in order. Each chunk is a vertical slice: migrations, models, factories, seeders, routes, controllers, Vue pages, design and tests together.
+- At the start of a chunk: read this file and `PRODUCT.md`/`DESIGN.md`, then propose a plan (data changes, routes, screens, tests, open questions) and wait for approval before writing code.
+- Large chunks may be split into smaller steps. Stop for review after each step.
+- Tests for every chunk cover each role and context that touches it: guest, user, vendor (own store versus another store), moderator, admin.
+- At the end of a chunk: meet the Definition of Done in `../CLAUDE.md`, update the seeders so the feature can be seen in the browser with realistic demo data, tick the chunk below, and suggest a commit message.
+- Anything marked "Later" stays out unless the roadmap is changed.
+
+---
+
+## Chunks
+
+### [ ] 0. Foundation & design system
+Goal: the app looks and feels like Gooditems, and roles work, before any commerce feature exists.
+- Design tokens in Tailwind (colours, type scale, spacing, radii, shadows), built from `DESIGN.md`.
+- Three layouts: **Storefront** (header with search, category nav, cart icon, account menu; footer), **Vendor** dashboard (sidebar), **Admin** dashboard (sidebar).
+- Core components: Button, Input/Select/Textarea with errors, Card, Badge, Modal, Dropdown, Table, Pagination, EmptyState, Toast/flash messages, Price, Image with fallback.
+- Restyle every Breeze page (login, register, forgot/reset password, verify email, profile) to match.
+- `role` enum on users (`user`, `moderator`, `admin`; default `user`). Gates for staff abilities. `/admin` is open to moderators and admins, and its navigation shows only what each role can do. Share the current user's abilities with every page through Inertia.
+- The account menu links to "Admin" for staff and "Seller dashboard" for vendors (vendors arrive in chunk 1).
+- Placeholder home page in the storefront layout.
+- Seed an admin, a moderator and a few users.
+
+### [ ] 1. Vendor onboarding & stores
+- "Sell on Gooditems": a signed-in user applies by creating a store (name, slug, description, logo, banner, contact email or phone, pickup address). One store per user.
+- Store status: `pending`, `approved`, `rejected`, `suspended` (enum). Moderators and admins approve or reject applications (with a reason for rejection), and the owner is emailed the result. Each decision is written to `ModerationLog`.
+- `/vendor` is open only to owners of approved stores. Owners of pending or rejected stores see their application status instead.
+- Vendor dashboard home: a setup checklist once approved.
+- Vendors edit their store profile. Public store page at `/stores/{slug}` (approved stores only).
+- Seed several approved stores, plus one pending and one rejected.
+
+### [ ] 2. Categories & vendor product management
+- Admins manage categories (name, slug, optional parent, one level deep, image).
+- Vendors create, edit and delete their own products: name, slug, description, category, price, optional compare-at price, stock quantity, SKU, multiple images (reorderable, one primary), status `draft`/`published`.
+- Vendor product list with search, status filter and stock indicator.
+- Moderators and admins can unpublish any product with a reason (logged, and the vendor is notified).
+- Only `published` products from approved stores are public.
+- Later: variants (size, colour).
+
+### [ ] 3. Storefront browsing
+- Home: featured categories, new arrivals, featured stores.
+- Category page and all-products page: filters (category, price range, in stock), sort (newest, price, popular), pagination.
+- Product page: image gallery, price, stock state, store card, quantity selector, add to cart, related products. On their own products, vendors see "This is your product" with an edit link instead of add to cart.
+- Search across product names and descriptions (database search; Scout with the database driver is fine).
+- SEO basics: titles, meta descriptions, Open Graph tags on product, category and store pages (works with SSR).
+
+### [ ] 4. Cart
+- Works for guests (session) and signed-in users (database). The guest cart merges into the user's cart on login.
+- Add, update quantity, remove. Prices and stock are always re-checked on the server.
+- Vendors can't add their own products. If a guest cart holding a vendor's own products merges on login, those items are removed with a clear message.
+- Cart page groups items by store, with a subtotal and shipping fee per store and a grand total.
+- Header cart count; "added to cart" feedback.
+
+### [ ] 5. Checkout & orders (Cash on Delivery)
+- Saved customer addresses (PH format: region, province, city/municipality, barangay, street, postal code, phone).
+- Checkout: address, then review grouped by store, then place order. One `Order` is split into one `SubOrder` per store, with `OrderItem` snapshots.
+- Stock is decremented, and the order created, inside one DB transaction. Fail clearly if stock ran out. Re-check that no item belongs to the buyer's own store.
+- Payment method: COD. Order confirmation page and email to the customer; new-order email to each vendor.
+- Account: order history and order detail showing each sub-order's status.
+
+### [ ] 6. Vendor fulfilment
+- Vendor sub-order list and detail (own store only).
+- Status flow: `pending` → `processing` → `shipped` (courier and tracking number) → `delivered`. `cancelled` is allowed before shipping and restores stock.
+- The customer is emailed at each status change, and the order page reflects it.
+- Moderators and admins can view all orders and sub-orders (read-only).
+
+### [ ] 7. Online payments (PayMongo)
+- PayMongo Checkout for GCash, Maya and cards. Keep COD.
+- Order payment status: `unpaid`, `paid`, `failed`, `refunded`. Confirmation comes from verified webhooks, never from the redirect alone.
+- Unpaid online orders expire after a set time and release their stock (scheduled job).
+- Use test mode keys in development.
+
+### [ ] 8. Commissions, earnings & payouts
+- Platform commission rate (global setting, optional per-store override, admin only), recorded on each sub-order when it is created.
+- Vendor earnings page: gross, commission, net, and what's available versus pending (earnings become available once a sub-order is delivered).
+- Vendors request payouts to a saved bank account or GCash number. Admins mark them paid with a reference number. Moderators have no access. Keep a simple history.
+
+### [ ] 9. Reviews & ratings
+- Customers can review a product (1–5 stars plus text) only after their sub-order is delivered, once per order item. Store owners can never review their own products.
+- Average rating and count on product cards and product pages. Store rating is the average of its products.
+- Vendors can reply once to each review on their products.
+- Moderators and admins can hide reviews with a reason (logged).
+
+### [ ] 10. Admin dashboard
+- Metrics: sales, orders, new users, pending store applications, pending payouts (with date ranges). Moderators see moderation metrics only; admins see everything.
+- Moderators and admins: stores (approve, reject, suspend), products (unpublish), reviews (hide), orders (view only), moderation log.
+- Admins only: users (view, suspend, change role), categories, payouts, settings (commission rate, shipping defaults).
+- Suspending a user signs them out and blocks login. Suspending a store hides its products and blocks its vendor dashboard.
+
+### [ ] 11. Production readiness
+- Sitemap, structured data (Product, Offer, AggregateRating), canonical URLs.
+- Image optimisation (resized variants, WebP) and storage on S3-compatible disks.
+- Queued mail and jobs, scheduler, rate limiting on auth and checkout, security headers.
+- Error monitoring, logging, backups, and a deployment guide (SSR server process included).
+
+### Later (not planned yet)
+Product variants · wishlists · vouchers and discount codes · vendor shipping rules per region · courier API integration · chat between customer and vendor · refunds and returns flow · configurable staff permissions / vendor team members (spatie/laravel-permission) · multi-language.
