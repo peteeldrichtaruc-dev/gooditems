@@ -1,0 +1,319 @@
+---
+name: Gooditems
+description: A weekend market of checked independent Filipino stores; one basket, many stalls.
+colors:
+  kraft: "#C9A36B"
+  kraft-deep: "#A9824A"
+  kraft-ink: "#3F311C"
+  tarp: "#1D4E89"
+  tarp-deep: "#163C6A"
+  tarp-soft: "#D5E0EE"
+  sun: "#F2C230"
+  sun-deep: "#D9A916"
+  board: "#FBF8F1"
+  board-muted: "#6D6658"
+  board-line: "#E4DCCB"
+  ink: "#1B1B1B"
+  price: "#B3261E"
+typography:
+  display:
+    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "4.5rem"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "0.01em"
+  headline:
+    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "0.01em"
+  title:
+    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 800
+    lineHeight: 0.95
+    letterSpacing: "0.01em"
+  price:
+    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 800
+    lineHeight: 1.33
+    fontFeature: "tnum"
+  lead:
+    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  body:
+    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  ui:
+    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.5
+  label:
+    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.43
+    letterSpacing: "0.08em"
+rounded:
+  none: "0px"
+spacing:
+  gutter: "16px"
+  gutter-md: "24px"
+  board-pad: "12px"
+  board-pad-lg: "16px"
+  grid-gap: "12px"
+  grid-gap-md: "16px"
+  section: "48px"
+  section-md: "64px"
+components:
+  button-primary:
+    backgroundColor: "{colors.sun}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title}"
+    rounded: "{rounded.none}"
+    padding: "0 24px"
+    height: "56px"
+  button-primary-hover:
+    backgroundColor: "{colors.sun-deep}"
+  search-field:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "0 12px"
+    height: "44px"
+  search-field-lg:
+    height: "56px"
+  board:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.board-pad}"
+  stall-header:
+    backgroundColor: "{colors.tarp}"
+    textColor: "{colors.sun}"
+    padding: "8px 12px"
+  site-header:
+    backgroundColor: "{colors.tarp}"
+    textColor: "{colors.board}"
+  stall-strip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.board}"
+    padding: "6px 12px"
+  aisle-sign:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "0 12px"
+    height: "44px"
+  aisle-sign-hover:
+    backgroundColor: "{colors.sun}"
+  tag-sold-out:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.board}"
+    padding: "2px 8px"
+  preview-notice:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.board}"
+    padding: "12px 16px"
+  dropdown-link:
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    padding: "10px 16px"
+---
+
+# Design System: Gooditems
+
+## Overview
+
+**Creative North Star: "The Sunday Market"**
+
+Gooditems looks like a Manila weekend market (Legazpi, Salcedo) that never closes. The page ground is kraft board. The header, footer and seller band are tarpaulin blue, with a scalloped awning hanging under the header. Goods sit on white price-tag boards with a 2px marker-ink border and square corners. Signs are painted in condensed uppercase, prices are red, and the one thing you are meant to press is market-sun yellow. Every store is a numbered stall.
+
+The system explicitly rejects the marketplace-app default: flash-sale banners, coupon clutter, orange marketplace noise, and endless identical rounded tiles with soft shadows. It is a physical, hand-made place, not a SaaS surface.
+
+This world belongs to the storefront, which uses the **brand register** (home, category, product, store, cart, checkout). Vendor and admin dashboards use the **product register**: the same tokens, set denser and plainer (see Layout).
+
+**Key Characteristics:**
+- Kraft ground, tarp bands, white boards with a 2px ink border, and square corners everywhere.
+- Barlow Condensed uppercase for signs, and Barlow for reading and UI.
+- Sun yellow is reserved for the primary action, focus on tarp, and selection.
+- Prices are red, exact, with tabular figures, and always come from `Price`.
+- Every store carries a stall number. Sample content is always labelled as a sample.
+
+## Colors
+
+A warm market palette of kraft board, tarpaulin blue and sun yellow, with ink for text and one red used only for money.
+
+### Primary
+- **Market Sun** (#F2C230): the primary action fill (Find, Apply to sell, Back to the market), the focus ring on tarp, text selection, and the stall number on its tarp header. **Sun Deep** (#D9A916) is the hover state for a sun fill.
+- **Tarpaulin Blue** (#1D4E89): the header, footer, seller band, stall headers and the awning stripes. **Tarp Deep** (#163C6A) is used for dividers and hover inside tarp. **Tarp Soft** (#D5E0EE) is used for secondary text on tarp.
+
+### Secondary
+- **Price Red** (#B3261E): amounts, and the low-stock warning ("Only 3 left"). It is also the input caret colour. Use it on board only.
+
+### Neutral
+- **Kraft Board** (#C9A36B): the page ground. **Kraft Deep** (#A9824A) is a divider on kraft (the aisle bar's bottom rule) and is never used as text. **Kraft Ink** (#3F311C) is secondary text on kraft.
+- **Price-tag White** (#FBF8F1): the fill for boards, inputs, dropdowns and the awning stripe. **Board Muted** (#6D6658) is secondary text and placeholders on board. **Board Line** (#E4DCCB) is the dashed hairline between groups inside a board.
+- **Marker Ink** (#1B1B1B): all primary text and every board border. Also used as the fill of the preview notice.
+
+### Contrast pairs (WCAG 2.2 AA, measured)
+These pairs pass AA:
+- ink on kraft (7.3)
+- kraft-ink on kraft (5.4)
+- board on tarp (7.9)
+- tarp-soft on tarp (6.3)
+- sun on tarp (5.0)
+- price on board (6.2)
+- board-muted on board (5.4)
+- ink on sun (10.3)
+- ink on sun-deep (7.9)
+- ink on board (16.2)
+- board or sun on ink
+
+These pairs **fail** and are banned for text: price on kraft (2.8), board-muted on kraft (2.4), and kraft-deep on kraft.
+
+### Named Rules
+**The Red Means Money Rule.** Price red marks amounts and scarcity only. It is never a decorative accent, a button or a link colour.
+
+**The One Yellow Rule.** A sun fill means "press this". Each view has one primary sun action per region. Sun text appears only on tarp or ink.
+
+## Typography
+
+**Sign font:** Barlow Condensed (600, 800), self-hosted woff2 with the latin-ext subset so that ₱ renders. Applied through the `.sign` class: extrabold, uppercase, 0.95 line-height, 0.01em tracking. `.sign` lives in `@layer utilities` so its line-height beats the line-heights bundled with `text-*` sizes. It looks like a hand-lettered market sign.
+**Reading and UI font:** Barlow (400, 600), self-hosted. It is a plain grotesque with a little warmth, and it does all the reading.
+
+### Hierarchy
+- **Display** (Barlow Condensed 800, uppercase, 3rem mobile → 4.5rem md, line-height 0.95): one hero headline per page only.
+- **Headline** (800, uppercase, 2.25rem → 3rem; 3rem → 3.75rem for the seller band): section signs ("Walk the aisles", "Fresh on the boards").
+- **Title** (800, uppercase, 1.5rem; 1.875rem for stall names; 1.125rem to 1.25rem for aisle signs and footer headings): names on boards, basket headings and button labels.
+- **Price** (Barlow Condensed 800, 1.5rem on product boards, 1.875rem for totals, tabular figures, price red): every featured amount. Line-item amounts inside a basket use body size and ink.
+- **Lead** (Barlow 400, 1.125rem, line-height 1.625, max about 65ch): section explainer copy, in kraft-ink on kraft. The hero line steps from 1rem on mobile to 1.25rem at md so the search and aisles stay in the first viewport.
+- **Body** (Barlow 400, 1rem, 1.5): product names (600, snug), descriptions and line items.
+- **UI** (Barlow 600, 1rem): header links, account and basket, and the proof list.
+- **Label** (Barlow Condensed 600, uppercase, 0.875rem, 0.08em tracking, board-muted): the stall line that heads each store group inside a basket ("STALL 14 · KAPE NI LOLA"). It never appears above a heading.
+
+**The Painted Sign Rule.** Condensed uppercase is reserved for signs: headlines, names, prices, buttons and stall labels. Paragraphs, inputs and form labels are always Barlow in sentence case.
+
+**The No Eyebrow Rule.** Nothing sits above a heading as a small tracked label (no eyebrows or kickers). If a heading needs context, put it in the heading itself or in a strip that is part of the board (like the product board's stall strip).
+
+## Layout
+
+- The container is `max-w-market` (80rem), centred, with gutters of 16px (24px at md and up).
+- Sections stack on kraft with 48px top padding (64px at md and up). The hero uses 32px/48px top padding.
+- Grids use gaps of 12px (16px at md). Product boards run 2 columns from mobile and 4 at lg. Stalls run 1 → 2 (sm) → 4 (lg). On mobile, product boards start at the fold.
+- Breakpoints are Tailwind's defaults (sm 640, md 768, lg 1024). Every layout is checked at 375, 768 and 1280.
+- Tap targets are at least 44px (header actions h-11, aisle signs h-11, search h-11/h-14). Account and basket stay right-aligned (`ml-auto`) whether or not the header search shows.
+- Aisles appear once per page. The layout's aisle strip (sign links under the awning) shows by default. A page that renders its own aisle row passes `:aisle-nav="false"`; home does this and puts aisle signs under the hero search.
+- Horizontal rows that scroll on mobile (aisle strip, aisle signs) use `.scroll-cue`. It hides the scrollbar and fades the right edge (mask, black 85% → transparent) below 768px to show there is more. From md up the mask is off and the aisle signs wrap.
+- `.scroll-cue` also adds a trailing `::after` spacer (`flex: 0 0 4.5rem`, off at md and up) so the last item scrolls clear of the fade.
+- **Product register (vendor and admin):** use the same palette and tokens, with a board or ink ground for tables, Barlow for all UI and headings, and tighter spacing. Leave out the awning, scallops and sign-scale (display or headline) type. Signs at title size or below are allowed for page titles only.
+
+## Elevation & Depth
+
+The world is flat, and depth comes from borders and colour bands, not shadows. There is a single shadow token.
+
+**Shadow Vocabulary**
+- **lift** (`0 8px 20px -8px rgb(27 27 27 / 0.45)`): appears on a board only on `:hover` or `:focus-within` (product board, stall), and on the open dropdown panel. Small boards that act as buttons (aisle signs) fill with sun on hover instead of lifting. It means "you can pick this up". Nothing rests with a shadow.
+
+**The Pinned Board Rule.** Boards lie flat until the shopper reaches for them. A shadow in a resting state is a bug.
+
+## Shapes
+
+- Every corner is square (0px radius), on boards, buttons, inputs, tags and dropdowns. No `rounded-*` appears anywhere in the storefront.
+- Borders are `border-board` (2px) in ink on every board, button and input. Inside a board, the image is framed by 2px ink rules above and below, and line groups are separated by a 1px dashed board-line.
+- **Tags** are small square rectangles: an ink fill with board text ("Sold out"), or a board fill with a 1px ink border ("Sample · photo coming").
+- **Awning** (`.awning`, 20px; `.awning-sm`, 12px inside stall cards): repeating tarp and board stripes, masked into scallops, hanging under a tarp band.
+- **Scallop-up** (`.scallop-up`, 12px): tarp scallops rising out of kraft into a tarp band (the seller invitation).
+- Icons are Lucide (`lucide-vue-next`) at stroke 2 inline and stroke 1.25 to 1.5 at large sizes, always `aria-hidden` next to a text label.
+
+## Components
+
+### Primary button (sun)
+A painted sign you can press. It has a sun fill, ink text in `.sign` style, a 2px ink border, square corners, and is h-14/px-6/text-2xl (large) or h-12/px-5/text-xl. On hover the fill is sun-deep (`transition-colors`). Focus uses the global ring. It holds a Lucide arrow where it navigates. Used for Find, Apply to sell and Back to the market.
+
+### Search form (`SearchForm`)
+A board-white field joined to a sun **Find** button. Both have 2px ink borders, and the field drops its right border so the two read as one bar. Sizes are `md` (h-11) and `lg` (h-14, hero only). The field shows a muted Lucide Search icon, and placeholder copy names real goods ("Search coffee, stoneware, bayong…"). The focus ring is on the wrapper: ink normally, sun with `on-tarp`. It is a plain GET form, so it works before JS loads.
+
+### Board (`.board`)
+The market's only container: board fill, ink text and a 2px ink border. **Never nest a board in a board.**
+
+### Product board (`ProductBoard`)
+A product on a board, built top to bottom:
+1. A **stall strip** across the top: ink fill, "STALL 14" in sun sign type (1rem), and the store name in board colour (0.875rem, truncated).
+2. A square `ProductImage` framed by 2px ink rules above and below.
+3. The product name (Barlow 600).
+4. A `Price` (sign 2xl) and a stock line.
+
+Stock states:
+- **In stock:** red price, board-muted "In stock".
+- **3 or fewer:** red price, "Only N left" in price red, weight 600.
+- **Sold out:** board-muted price and an ink "Sold out" tag. No opacity fade.
+
+The whole board is one link, stretched from the name, so it is one tab stop. Hover or focus-within adds lift and underlines the name.
+
+### Store stall (`StoreStall`)
+A board with a tarp header strip ("STALL 14" in sun, and "Checked by Gooditems" in board with a sun BadgeCheck), then `.awning-sm`, the stall name (sign 3xl), what they sell, and "Ships from {town}" with MapPin. It uses the same stretched-link and lift behaviour as the product board.
+
+### Aisle sign
+It has two forms:
+- **Layout strip:** a sign link (text-lg, ink) that underlines on hover.
+- **Home aisle row:** a small board, h-11 with px-3, holding a Lucide category icon (20px, stroke 1.75) and the name as a sign text-lg with no wrap. It fills with sun on hover (`transition-colors`).
+
+Both forms sit in a `.scroll-cue` row.
+
+### Price (`Price`)
+The only way to show money. It takes integer centavos (`cents`) and renders `₱1,299.00` (en-PH, PHP, 2 decimals), with tabular figures and no wrap. Never format money anywhere else, and never pass floats.
+
+### Product image (`ProductImage`)
+It has a square aspect, 600×600 dimensions, and lazy loading unless `eager`. Without a photo, or if the image fails, it shows a tinted fallback (sun, tarp, kraft or price tone) with a small Lucide icon (1/5 of the width, stroke 1.5) and a `role="img"` alt. An optional `label` adds a visible tag below the icon. Sample items pass "Sample · photo coming" and use the alt "Sample photo placeholder for …".
+
+### Site header and footer (`StorefrontLayout`)
+These are tarp bands with `.on-tarp`. The header holds the Wordmark (sign 3xl, board), search (md and up, or a second row on mobile unless the page has its own), and then, pinned right, the account dropdown or Log in and Basket (with a sun count badge only when the count is above 0). Header links are Barlow 600 and turn sun on hover. The awning follows, then the aisle strip (unless `aisleNav` is false). The footer has three columns: blurb in tarp-soft, then sign headings in sun. A skip link (sun, sign) is first in the tab order.
+
+### Dropdown (`Dropdown`, `DropdownLink`)
+A board panel with a 2px ink border and lift, square corners, w-48. Links are Barlow 1rem in ink, sun/40 on hover and sun/60 on keyboard focus. It closes on Escape.
+
+### Preview notice
+A full-width ink strip with board text, a sun Info icon and a bold sun "Preview." It is required wherever sample content appears. Smaller "Sample products" or "Sample" labels in kraft-ink or board-muted mark each sample section.
+
+### Focus
+The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 2px offset. Inside any `.on-tarp` region it is a sun outline. Never remove focus styles without moving the ring to a wrapper.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** store money as integer centavos and render it only through `Price` (`₱1,299.00`).
+- **Do** label every piece of sample content (preview notice plus a per-section "Sample" label). Never present fictional stores, products, counts or ratings as real.
+- **Do** give every store its stall number, and show "Checked by Gooditems" only for approved stores.
+- **Do** use only the contrast pairs listed under Colors, and keep price red and board-muted text on board, never on kraft.
+- **Do** put `.on-tarp` on every tarp region so focus rings switch to sun.
+- **Do** use Lucide icons, `aria-hidden`, next to visible or sr-only text.
+- **Do** set image dimensions and lazy-load below the fold. Only the first-viewport image may be `eager`.
+- **Do** keep dashboards in the product register: same tokens, Barlow UI, dense, no awning, scallops or sign-scale headlines.
+
+### Don't:
+- No purple/indigo gradients, glassmorphism or glowing blobs.
+- No default Inter/Roboto-everywhere typography.
+- No emoji as icons; use Lucide consistently.
+- No cards inside cards, no shadows on everything, no rounded-2xl on every element.
+- No generic copy ("Discover amazing products"); write specific, plain copy.
+- No fake stock photos of people.
+- No decorative motion on dashboards; motion only for feedback.
+- **Don't** round corners or add a resting shadow to a board. `lift` is for hover, focus-within and open menus only.
+- **Don't** use sun as a background for anything that is not the primary action, a badge or a selection.
+- **Don't** add flash-sale banners, countdowns, coupon strips or orange marketplace styling.
+- **Don't** set paragraphs or form labels in condensed uppercase.
+- **Don't** put eyebrow or kicker labels above headings.
+- **Don't** show sold-out or disabled goods by fading the whole board. Use a tag and a muted price.
+
+## Status
+
+The Breeze auth and profile pages (`Pages/Auth/*`, `Pages/Profile/*`, `GuestLayout`, `AuthenticatedLayout`) and the remaining chunk 0 components (`PrimaryButton`, `SecondaryButton`, `DangerButton`, `TextInput`, `InputLabel`, `Checkbox`, `Modal`, `NavLink`, `ResponsiveNavLink`) are **not yet restyled**. They still carry Breeze's indigo, gray and rounded defaults. Restyle them to this system before reusing them on storefront or dashboard screens.

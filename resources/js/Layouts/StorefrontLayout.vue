@@ -1,0 +1,253 @@
+<script setup lang="ts">
+import Dropdown from '@/Components/Dropdown.vue';
+import DropdownLink from '@/Components/DropdownLink.vue';
+import SearchForm from '@/Components/SearchForm.vue';
+import Wordmark from '@/Components/Wordmark.vue';
+import { categories } from '@/samples/home';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
+import { computed } from 'vue';
+
+/*
+ * Storefront shell: tarp header with search, basket and account; scalloped
+ * awning; aisle (category) signs; page; tarp footer.
+ * Pages that carry their own large search (the home hero) pass :header-search="false"
+ * to drop the mobile header search row.
+ */
+withDefaults(
+    defineProps<{
+        headerSearch?: boolean;
+        aisleNav?: boolean;
+        flushFooter?: boolean;
+    }>(),
+    {
+        headerSearch: true,
+        flushFooter: false,
+        aisleNav: true,
+    },
+);
+
+const page = usePage();
+const user = computed(() => page.props.auth.user);
+
+// Basket arrives in chunk 4; until then the count is always 0 and the badge stays hidden.
+const basketCount = 0;
+</script>
+
+<template>
+    <div class="flex min-h-screen flex-col bg-kraft text-ink">
+        <a
+            href="#content"
+            class="sign sr-only z-50 bg-sun px-4 py-3 text-xl text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+            Skip to content
+        </a>
+
+        <header class="on-tarp bg-tarp text-board">
+            <div
+                class="mx-auto flex max-w-market items-center gap-4 px-4 pb-3 pt-4 md:gap-6 md:px-6"
+            >
+                <Link
+                    :href="route('home')"
+                    class="shrink-0"
+                    aria-label="Gooditems home"
+                >
+                    <Wordmark />
+                </Link>
+
+                <div v-if="headerSearch" class="hidden flex-1 md:block">
+                    <SearchForm on-tarp />
+                </div>
+
+                <nav
+                    aria-label="Account and basket"
+                    class="ml-auto flex items-center gap-1"
+                    :class="{ 'md:ml-0': headerSearch }"
+                >
+                    <template v-if="user">
+                        <Dropdown align="right">
+                            <template #trigger>
+                                <button
+                                    type="button"
+                                    class="flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                                >
+                                    <UserRound
+                                        class="h-6 w-6"
+                                        aria-hidden="true"
+                                    />
+                                    <span
+                                        class="hidden max-w-40 truncate lg:inline"
+                                        >{{ user.name }}</span
+                                    >
+                                    <span class="sr-only lg:hidden"
+                                        >Account menu for {{ user.name }}</span
+                                    >
+                                    <ChevronDown
+                                        class="hidden h-4 w-4 lg:block"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            </template>
+                            <template #content>
+                                <DropdownLink :href="route('profile.edit')"
+                                    >Your profile</DropdownLink
+                                >
+                                <DropdownLink
+                                    :href="route('logout')"
+                                    method="post"
+                                    as="button"
+                                >
+                                    Log out
+                                </DropdownLink>
+                            </template>
+                        </Dropdown>
+                    </template>
+                    <template v-else>
+                        <Link
+                            :href="route('login')"
+                            class="flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                        >
+                            <UserRound class="h-6 w-6" aria-hidden="true" />
+                            <span>Log in</span>
+                        </Link>
+                        <Link
+                            :href="route('register')"
+                            class="hidden h-11 items-center px-2 font-semibold underline-offset-4 hover:text-sun hover:underline lg:flex"
+                        >
+                            Sign up
+                        </Link>
+                    </template>
+
+                    <Link
+                        :href="route('cart')"
+                        class="relative flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                    >
+                        <ShoppingBasket class="h-6 w-6" aria-hidden="true" />
+                        <span class="hidden lg:inline">Basket</span>
+                        <span class="sr-only lg:hidden">Basket</span>
+                        <span
+                            v-if="basketCount > 0"
+                            class="tnum absolute right-0 top-0 min-w-5 bg-sun px-1 text-center text-xs font-semibold text-ink"
+                        >
+                            {{ basketCount }}<span class="sr-only"> items</span>
+                        </span>
+                    </Link>
+                </nav>
+            </div>
+
+            <div v-if="headerSearch" class="px-4 pb-4 md:hidden">
+                <SearchForm on-tarp />
+            </div>
+        </header>
+
+        <div class="awning" aria-hidden="true" />
+
+        <nav
+            v-if="aisleNav"
+            aria-label="Aisles"
+            class="border-b-board border-kraft-deep"
+        >
+            <ul
+                class="scroll-cue mx-auto flex max-w-market gap-1 overflow-x-auto px-2 py-2 md:px-4"
+            >
+                <li
+                    v-for="category in categories"
+                    :key="category.slug"
+                    class="shrink-0"
+                >
+                    <Link
+                        :href="route('categories.show', category.slug)"
+                        class="sign block px-2 py-2 text-lg text-ink underline-offset-4 hover:underline"
+                    >
+                        {{ category.name }}
+                    </Link>
+                </li>
+            </ul>
+        </nav>
+
+        <main id="content" class="flex-1">
+            <slot />
+        </main>
+
+        <footer
+            class="on-tarp bg-tarp text-board"
+            :class="flushFooter ? 'border-t border-tarp-deep' : 'mt-16'"
+        >
+            <div
+                class="mx-auto grid max-w-market gap-10 px-4 py-12 md:grid-cols-3 md:px-6"
+            >
+                <div class="space-y-3">
+                    <Link :href="route('home')" aria-label="Gooditems home"
+                        ><Wordmark
+                    /></Link>
+                    <p class="max-w-sm leading-relaxed text-tarp-soft">
+                        Independent stores from around the Philippines, each
+                        checked by our team before it opens. Every stall ships
+                        its own orders.
+                    </p>
+                </div>
+                <nav aria-label="Shop" class="space-y-3">
+                    <h2 class="sign text-xl text-sun">Shop</h2>
+                    <ul class="space-y-2">
+                        <li
+                            v-for="category in categories.slice(0, 4)"
+                            :key="category.slug"
+                        >
+                            <Link
+                                :href="route('categories.show', category.slug)"
+                                class="underline-offset-4 hover:underline"
+                            >
+                                {{ category.name }}
+                            </Link>
+                        </li>
+                    </ul>
+                </nav>
+                <nav aria-label="Sell and account" class="space-y-3">
+                    <h2 class="sign text-xl text-sun">Sell &amp; account</h2>
+                    <ul class="space-y-2">
+                        <li>
+                            <Link
+                                :href="route('sell')"
+                                class="underline-offset-4 hover:underline"
+                                >Sell on Gooditems</Link
+                            >
+                        </li>
+                        <template v-if="user">
+                            <li>
+                                <Link
+                                    :href="route('profile.edit')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Your profile</Link
+                                >
+                            </li>
+                        </template>
+                        <template v-else>
+                            <li>
+                                <Link
+                                    :href="route('login')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Log in</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('register')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Create an account</Link
+                                >
+                            </li>
+                        </template>
+                    </ul>
+                </nav>
+            </div>
+            <div class="border-t border-tarp-deep">
+                <p
+                    class="mx-auto max-w-market px-4 py-4 text-sm text-tarp-soft md:px-6"
+                >
+                    © 2026 Gooditems · Ships within the Philippines · Prices in
+                    ₱ (PHP)
+                </p>
+            </div>
+        </footer>
+    </div>
+</template>

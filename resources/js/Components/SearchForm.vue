@@ -1,0 +1,69 @@
+<script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { Search } from 'lucide-vue-next';
+import { ref, useId } from 'vue';
+
+/* Storefront search. A plain GET form, so it also works before JS loads. */
+withDefaults(
+    defineProps<{
+        size?: 'md' | 'lg';
+        placeholder?: string;
+        onTarp?: boolean;
+    }>(),
+    {
+        size: 'md',
+        onTarp: false,
+        placeholder: 'Search coffee, stoneware, bayong…',
+    },
+);
+
+const q = ref('');
+const id = useId();
+
+const submit = () => {
+    router.get(route('search'), q.value.trim() ? { q: q.value.trim() } : {});
+};
+</script>
+
+<template>
+    <form
+        role="search"
+        :action="route('search')"
+        method="get"
+        class="flex w-full"
+        @submit.prevent="submit"
+    >
+        <label :for="id" class="sr-only">Search Gooditems</label>
+        <div
+            class="flex min-w-0 flex-1 items-center gap-2 border-board border-r-0 border-ink bg-board px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
+            :class="[
+                size === 'lg' ? 'h-14' : 'h-11',
+                onTarp
+                    ? 'focus-within:outline-sun'
+                    : 'focus-within:outline-ink',
+            ]"
+        >
+            <Search
+                class="h-5 w-5 shrink-0 text-board-muted"
+                aria-hidden="true"
+            />
+            <input
+                :id="id"
+                v-model="q"
+                name="q"
+                type="search"
+                autocomplete="off"
+                enterkeyhint="search"
+                :placeholder="placeholder"
+                class="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-ink placeholder:text-board-muted focus:outline-none focus:ring-0 focus-visible:outline-none"
+            />
+        </div>
+        <button
+            type="submit"
+            class="sign shrink-0 border-board border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep"
+            :class="size === 'lg' ? 'h-14 text-2xl' : 'h-11 text-xl'"
+        >
+            Find
+        </button>
+    </form>
+</template>

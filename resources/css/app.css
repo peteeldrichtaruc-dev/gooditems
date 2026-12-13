@@ -1,3 +1,166 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Self-hosted Barlow and Barlow Condensed (OFL). The ₱ sign lives in latin-ext. */
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/barlow-400-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/barlow-400-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/barlow-600-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/barlow-600-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/barlow-condensed-600-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/barlow-condensed-600-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('../fonts/barlow-condensed-800-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('../fonts/barlow-condensed-800-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+        @apply bg-sun text-ink;
+    }
+
+    :focus-visible {
+        @apply outline outline-focus outline-offset-2 outline-ink;
+    }
+
+    /* On tarp-blue regions the focus ring switches to market-sun. */
+    .on-tarp :focus-visible {
+        @apply outline-sun;
+    }
+
+    input,
+    textarea {
+        caret-color: theme('colors.price');
+    }
+}
+
+@layer components {
+    /* Scalloped tarpaulin edge that hangs under the header. */
+    .awning {
+        height: 1.25rem;
+        background: repeating-linear-gradient(
+            90deg,
+            theme('colors.tarp.DEFAULT') 0 1.5rem,
+            theme('colors.board.DEFAULT') 1.5rem 3rem
+        );
+        -webkit-mask: radial-gradient(0.75rem at 0.75rem 0, #000 98%, transparent) 0 0 / 1.5rem 1.25rem repeat-x;
+        mask: radial-gradient(0.75rem at 0.75rem 0, #000 98%, transparent) 0 0 / 1.5rem 1.25rem repeat-x;
+    }
+
+    .awning-sm {
+        height: 0.75rem;
+        background: repeating-linear-gradient(
+            90deg,
+            theme('colors.tarp.DEFAULT') 0 1rem,
+            theme('colors.board.DEFAULT') 1rem 2rem
+        );
+        -webkit-mask: radial-gradient(0.5rem at 0.5rem 0, #000 98%, transparent) 0 0 / 1rem 0.75rem repeat-x;
+        mask: radial-gradient(0.5rem at 0.5rem 0, #000 98%, transparent) 0 0 / 1rem 0.75rem repeat-x;
+    }
+
+    /* Tarp scallops rising from kraft into a tarp band (the seller invitation). */
+    .scallop-up {
+        height: 0.75rem;
+        background: theme('colors.tarp.DEFAULT');
+        -webkit-mask: radial-gradient(0.75rem at 0.75rem 100%, #000 98%, transparent) 0 0 / 1.5rem 0.75rem repeat-x;
+        mask: radial-gradient(0.75rem at 0.75rem 100%, #000 98%, transparent) 0 0 / 1.5rem 0.75rem repeat-x;
+    }
+
+    /* Horizontal scroller that fades at its right edge, so a cut-off item reads as "more this way". */
+    .scroll-cue {
+        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+        mask-image: linear-gradient(to right, #000 85%, transparent);
+        scrollbar-width: none;
+    }
+    .scroll-cue::-webkit-scrollbar {
+        display: none;
+    }
+    /* Trailing spacer wider than the fade, so the last item scrolls fully clear of it. */
+    .scroll-cue::after {
+        content: '';
+        flex: 0 0 4.5rem;
+    }
+    @media (min-width: 768px) {
+        .scroll-cue {
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+        .scroll-cue::after {
+            content: none;
+        }
+    }
+
+    /* A price-tag board: the market's only container. Never nest one in another. */
+    .board {
+        @apply border-board border-ink bg-board text-ink;
+    }
+
+    .tnum {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Utilities layer so the sign line-height (0.95) beats the line-height bundled in text-* sizes. */
+@layer utilities {
+    .sign {
+        @apply font-sign font-extrabold uppercase leading-sign tracking-sign;
+    }
+}
