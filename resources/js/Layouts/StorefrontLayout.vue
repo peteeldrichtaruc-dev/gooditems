@@ -3,7 +3,6 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import SearchForm from '@/Components/SearchForm.vue';
 import Wordmark from '@/Components/Wordmark.vue';
-import { categories } from '@/samples/home';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
 import { computed } from 'vue';
@@ -29,6 +28,7 @@ withDefaults(
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const categories = computed(() => page.props.navCategories);
 
 // Basket arrives in chunk 4; until then the count is always 0 and the badge stays hidden.
 const basketCount = 0;
@@ -143,7 +143,7 @@ const basketCount = 0;
         <div class="awning" aria-hidden="true" />
 
         <nav
-            v-if="aisleNav"
+            v-if="aisleNav && categories.length"
             aria-label="Aisles"
             class="border-b-board border-kraft-deep"
         >
@@ -186,7 +186,11 @@ const basketCount = 0;
                         its own orders.
                     </p>
                 </div>
-                <nav aria-label="Shop" class="space-y-3">
+                <nav
+                    v-if="categories.length"
+                    aria-label="Shop"
+                    class="space-y-3"
+                >
                     <h2 class="sign text-xl text-sun">Shop</h2>
                     <ul class="space-y-2">
                         <li

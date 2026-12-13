@@ -267,14 +267,44 @@
     ],
     "motion": [
       {
-        "name": "lift-transition",
-        "value": "box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Board hover/focus feedback."
+        "name": "ease-market",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing curve for every transition."
+      },
+      {
+        "name": "duration-feedback",
+        "value": "150ms",
+        "purpose": "Press, toggle, control colour change; exits."
+      },
+      {
+        "name": "duration-state",
+        "value": "200ms",
+        "purpose": "Hover/focus lift, menus, routine state change."
+      },
+      {
+        "name": "duration-reveal",
+        "value": "320ms",
+        "purpose": "Scroll reveal of a board or section."
+      },
+      {
+        "name": "reveal",
+        "value": "v-reveal / v-reveal.stagger: opacity 0 + translateY(0.75rem) to rest over 320ms cubic-bezier(0.16, 1, 0.3, 1); stagger 60ms capped at 240ms; below-the-fold only, once, client only; IntersectionObserver threshold 0, rootMargin 0px 0px -48px 0px; cleanup on own transform transitionend with timeout fallback",
+        "purpose": "Boards going up as the shopper walks the aisles. Storefront only."
+      },
+      {
+        "name": "lift",
+        "value": ".lift > * translateY(-3px) + lift shadow; rise 200ms, settle 150ms, cubic-bezier(0.16, 1, 0.3, 1); :hover only under (hover:hover), :focus-within always; shadow comes only from .lift",
+        "purpose": "A board you reach for lifts; wrapper keeps the pointer target still."
+      },
+      {
+        "name": "bump",
+        "value": "scale 1 → 1.25 → 1 over 300ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A counter that changed (basket count)."
       },
       {
         "name": "fill-transition",
-        "value": "background-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Sun button hover."
+        "value": "background-color 150ms",
+        "purpose": "Sun button and aisle sign hover."
       },
       {
         "name": "dropdown-enter",
@@ -282,9 +312,14 @@
         "purpose": "Account menu open/close feedback."
       },
       {
+        "name": "reduced-motion",
+        "value": "no reveal, no lift transform, no bump; shadow and colour state changes stay",
+        "purpose": "prefers-reduced-motion: reduce."
+      },
+      {
         "name": "scroll-cue",
         "value": "mask-image: linear-gradient(to right, #000 85%, transparent) below 768px; scrollbar hidden; trailing ::after spacer flex: 0 0 4.5rem (off at md+)",
-        "purpose": "Static right-edge fade on horizontally scrolling aisle rows; the spacer lets the last item scroll clear of the fade. Not animated."
+        "purpose": "Static right-edge fade on horizontally scrolling aisle rows. Not animated."
       }
     ],
     "breakpoints": [

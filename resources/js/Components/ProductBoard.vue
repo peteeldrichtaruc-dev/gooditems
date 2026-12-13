@@ -18,7 +18,6 @@ const props = defineProps<{
     imageSrc?: string | null;
     icon?: Component;
     tone?: 'sun' | 'tarp' | 'kraft' | 'price';
-    sample?: boolean;
 }>();
 
 const stockLabel = computed(() => {
@@ -29,9 +28,7 @@ const stockLabel = computed(() => {
 </script>
 
 <template>
-    <article
-        class="board group relative flex flex-col transition-shadow focus-within:shadow-lift hover:shadow-lift"
-    >
+    <article class="board group relative flex flex-col">
         <p
             class="flex items-baseline gap-2 bg-ink px-3 py-1.5 text-sm text-board"
         >
@@ -43,10 +40,10 @@ const stockLabel = computed(() => {
         <div class="border-y-board border-ink">
             <ProductImage
                 :src="imageSrc"
-                :alt="sample ? `Sample photo placeholder for ${name}` : name"
+                :alt="imageSrc ? name : `${name} (no photo yet)`"
                 :icon="icon"
                 :tone="tone"
-                :label="sample ? 'Sample · photo coming' : undefined"
+                label="No photo yet"
             />
         </div>
         <div class="flex flex-1 flex-col gap-1 p-3">

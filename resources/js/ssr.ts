@@ -4,6 +4,7 @@ import { renderToString } from '@vue/server-renderer';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createSSRApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+import { vRevealSSR } from './directives/reveal';
 
 // The brand name is fixed ("Gooditems", lowercase i); it does not follow APP_NAME.
 const appName = 'Gooditems';
@@ -20,6 +21,7 @@ createServer((page) =>
             ),
         setup({ App, props, plugin }) {
             return createSSRApp({ render: () => h(App, props) })
+                .directive('reveal', vRevealSSR)
                 .use(plugin)
                 .use(ZiggyVue, {
                     ...page.props.ziggy,

@@ -14,7 +14,7 @@ const props = withDefaults(
         icon?: Component;
         tone?: 'sun' | 'tarp' | 'kraft' | 'price';
         eager?: boolean;
-        // Visible mark on the fallback, e.g. "Sample · photo coming".
+        // Visible mark on the fallback, e.g. "No photo yet".
         label?: string;
     }>(),
     {

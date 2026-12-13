@@ -6,7 +6,7 @@
 
         <meta name="theme-color" content="#1D4E89">
 
-        <title inertia>Gooditems</title>
+        <title data-inertia>Gooditems</title>
 
         <!-- Scripts -->
         @routes

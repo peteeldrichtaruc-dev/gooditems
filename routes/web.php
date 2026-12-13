@@ -1,15 +1,16 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Storefront\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 /*
-| Storefront. The home page is a design shell with static sample content;
-| stores, products, search and the cart arrive in roadmap chunks 1–4.
+| Storefront. Stores, products, search and the cart arrive in roadmap chunks 1–4;
+| until then the home page shows demo data locally and empty states elsewhere.
 */
-Route::inertia('/', 'Storefront/Home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // Placeholders so every storefront link lands somewhere honest until its chunk ships.
 $comingSoon = fn (string $title, string $message) => Inertia::render('Storefront/ComingSoon', [
@@ -31,12 +32,12 @@ Route::get('/categories/{slug}', fn () => $comingSoon(
 
 Route::get('/products/{slug}', fn () => $comingSoon(
     'Products',
-    'Product pages open once sellers start listing. The products on the home page are samples.',
+    'Product pages open soon.',
 ))->name('products.show');
 
 Route::get('/stores/{slug}', fn () => $comingSoon(
     'Stores',
-    'Store pages open once the first sellers are approved. The stores on the home page are samples.',
+    'Store pages open soon.',
 ))->name('stores.show');
 
 Route::get('/cart', fn () => $comingSoon(

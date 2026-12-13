@@ -92,6 +92,82 @@
     }
 }
 
+/*
+ * Motion (DESIGN.md › Motion). Storefront only, except feedback.
+ * One curve for everything: theme('transitionTimingFunction.market').
+ */
+
+/* v-reveal: set by the directive on the client, only on elements that start below the fold. */
+.reveal-pending {
+    opacity: 0;
+    transform: translateY(0.75rem);
+}
+
+.reveal-in {
+    transition:
+        opacity theme('transitionDuration.reveal') theme('transitionTimingFunction.market'),
+        transform theme('transitionDuration.reveal') theme('transitionTimingFunction.market');
+}
+
+/*
+ * Hover lift: the wrapper keeps the pointer target still and its child board rises
+ * and takes the lift shadow. Rise at duration-state, settle back at duration-feedback.
+ * Hover only on hover-capable pointers (no stuck shadow on touch); focus always.
+ */
+.lift > * {
+    transition:
+        transform theme('transitionDuration.feedback') theme('transitionTimingFunction.market'),
+        box-shadow theme('transitionDuration.feedback') theme('transitionTimingFunction.market');
+}
+
+.lift:focus-within > * {
+    transform: translateY(-3px);
+    box-shadow: theme('boxShadow.lift');
+    transition-duration: theme('transitionDuration.state');
+}
+
+@media (hover: hover) {
+    .lift:hover > * {
+        transform: translateY(-3px);
+        box-shadow: theme('boxShadow.lift');
+        transition-duration: theme('transitionDuration.state');
+    }
+}
+
+/* Feedback: a counter that changed (basket count) gives one short bump. */
+@keyframes bump {
+    40% {
+        transform: scale(1.25);
+    }
+}
+
+.bump {
+    animation: bump 300ms theme('transitionTimingFunction.market');
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-pending {
+        opacity: 1;
+        transform: none;
+    }
+
+    .lift:hover > *,
+    .lift:focus-within > * {
+        transform: none;
+    }
+
+    .bump {
+        animation: none;
+    }
+}
+
+@media print {
+    .reveal-pending {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 @layer components {
     /* Scalloped tarpaulin edge that hangs under the header. */
     .awning {

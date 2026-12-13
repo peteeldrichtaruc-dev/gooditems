@@ -2,8 +2,9 @@ import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createApp, DefineComponent, h } from 'vue';
+import { createSSRApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+import { vReveal } from './directives/reveal';
 
 // The brand name is fixed ("Gooditems", lowercase i); it does not follow APP_NAME.
 const appName = 'Gooditems';
@@ -16,9 +17,10 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) })
+        createSSRApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
+            .directive('reveal', vReveal)
             .mount(el);
     },
     progress: {

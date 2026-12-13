@@ -146,7 +146,7 @@ This world belongs to the storefront, which uses the **brand register** (home, c
 - Barlow Condensed uppercase for signs, and Barlow for reading and UI.
 - Sun yellow is reserved for the primary action, focus on tarp, and selection.
 - Prices are red, exact, with tabular figures, and always come from `Price`.
-- Every store carries a stall number. Sample content is always labelled as a sample.
+- Every store carries a stall number. Demo data appears only in the local environment; production shows real content or an empty state, never fictional stores or products.
 
 ## Colors
 
@@ -221,7 +221,7 @@ These pairs **fail** and are banned for text: price on kraft (2.8), board-muted 
 The world is flat, and depth comes from borders and colour bands, not shadows. There is a single shadow token.
 
 **Shadow Vocabulary**
-- **lift** (`0 8px 20px -8px rgb(27 27 27 / 0.45)`): appears on a board only on `:hover` or `:focus-within` (product board, stall), and on the open dropdown panel. Small boards that act as buttons (aisle signs) fill with sun on hover instead of lifting. It means "you can pick this up". Nothing rests with a shadow.
+- **lift** (`0 8px 20px -8px rgb(27 27 27 / 0.45)`): appears on a board only on `:hover` or `:focus-within` (product board, stall), together with a 3px rise from its `.lift` wrapper (see Motion), and on the open dropdown panel. Small boards that act as buttons (aisle signs) fill with sun on hover instead of lifting. It means "you can pick this up". Nothing rests with a shadow.
 
 **The Pinned Board Rule.** Boards lie flat until the shopper reaches for them. A shadow in a resting state is a bug.
 
@@ -229,10 +229,49 @@ The world is flat, and depth comes from borders and colour bands, not shadows. T
 
 - Every corner is square (0px radius), on boards, buttons, inputs, tags and dropdowns. No `rounded-*` appears anywhere in the storefront.
 - Borders are `border-board` (2px) in ink on every board, button and input. Inside a board, the image is framed by 2px ink rules above and below, and line groups are separated by a 1px dashed board-line.
-- **Tags** are small square rectangles: an ink fill with board text ("Sold out"), or a board fill with a 1px ink border ("Sample · photo coming").
+- **Tags** are small square rectangles: an ink fill with board text ("Sold out"), or a board fill with a 1px ink border ("No photo yet").
 - **Awning** (`.awning`, 20px; `.awning-sm`, 12px inside stall cards): repeating tarp and board stripes, masked into scallops, hanging under a tarp band.
 - **Scallop-up** (`.scallop-up`, 12px): tarp scallops rising out of kraft into a tarp band (the seller invitation).
 - Icons are Lucide (`lucide-vue-next`) at stroke 2 inline and stroke 1.25 to 1.5 at large sizes, always `aria-hidden` next to a text label.
+
+## Motion
+
+Motion means the market at work: boards going up as you walk the aisles, and a board you reach for lifting off the table. It is never ambience. No animation library; CSS transitions plus the `v-reveal` directive.
+
+**Tokens** (Tailwind `transitionDuration` / `transitionTimingFunction`):
+
+| Token | Value | Use |
+|---|---|---|
+| `duration-feedback` | 150ms | Press, toggle, colour change on a control |
+| `duration-state` | 200ms | Hover/focus lift, menus, routine state change |
+| `duration-reveal` | 320ms | Scroll reveal of a board or section |
+| `ease-market` | `cubic-bezier(0.16, 1, 0.3, 1)` | Every transition. No bounce or elastic curves |
+
+Exits run at `duration-feedback` or faster. The Breeze `Dropdown` transition (200ms in, 75ms out) is within these bounds.
+
+**Scroll reveal (`v-reveal`, storefront only)**
+- `v-reveal` reveals one element; `v-reveal.stagger` reveals each direct child of a list or grid, 60ms apart, capped at 240ms.
+- The movement is a fade plus a 12px (`0.75rem`) rise over `duration-reveal` with `ease-market`. Opacity and transform only, so there is no layout shift.
+- Progressive enhancement: the SSR and no-JS HTML is fully visible. On the client the directive hides only elements that start **below the fold** at mount, reveals each **once**, then unobserves it and removes its classes. Anything on screen at first load never animates.
+- Reveal content, not chrome: product and stall grids, the example basket, the seller band's content. Not headings, the header, the aisle row, notices, tarp colour bands or anything in the first viewport.
+- One shared IntersectionObserver for the whole page (threshold 0, bottom margin -48px: an item reveals once it is 48px into view). Cleanup listens only for the element's own `transform` transitionend, with a timeout fallback.
+
+**Hover lift (`.lift`)**
+- Wrap a board that links somewhere (product board, stall) in an element with `.lift`. The wrapper stays still and keeps the pointer target; its child rises 3px and gains the `lift` shadow over `duration-state`, and settles back over `duration-feedback`. The shadow comes only from `.lift`, never from a `hover:` class on the board, so rise and shadow share one trigger.
+- Lift on `:hover` only on hover-capable pointers (`@media (hover: hover)`), and always on `:focus-within` so keyboard users get the same signal.
+- Small boards that act as buttons (aisle signs) fill with sun instead of lifting.
+
+**Feedback**
+- `.bump` (300ms scale to 1.25 and back, `ease-market`) plays once on a counter that changed, such as the basket count after an add.
+- Add to basket (chunk 4): the button acknowledges the press within `duration-feedback` (sun-deep fill), swaps its label to "Added" with a Lucide Check for about 2 seconds, and the header basket count plays `.bump`. Errors (out of stock, own product) show in words next to the button, never as a shake.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`)
+- No movement anywhere: reveals are skipped (content is simply there), the lift transform and `.bump` are off.
+- State feedback stays: the hover/focus shadow, colour fills and label swaps still happen.
+
+**Dashboards (vendor, admin)**: feedback motion only. Toasts, menus, dialogs and state changes at `duration-feedback` or `duration-state` with `ease-market`. No `v-reveal`, no `.lift`, no entrance choreography.
+
+**Don't** animate width, height, top, left or margins; add parallax, looping or autoplaying motion; stagger more than one list per viewport; or reveal anything the shopper needs in order to act (search, prices in the basket, the primary button).
 
 ## Components
 
@@ -273,7 +312,7 @@ Both forms sit in a `.scroll-cue` row.
 The only way to show money. It takes integer centavos (`cents`) and renders `₱1,299.00` (en-PH, PHP, 2 decimals), with tabular figures and no wrap. Never format money anywhere else, and never pass floats.
 
 ### Product image (`ProductImage`)
-It has a square aspect, 600×600 dimensions, and lazy loading unless `eager`. Without a photo, or if the image fails, it shows a tinted fallback (sun, tarp, kraft or price tone) with a small Lucide icon (1/5 of the width, stroke 1.5) and a `role="img"` alt. An optional `label` adds a visible tag below the icon. Sample items pass "Sample · photo coming" and use the alt "Sample photo placeholder for …".
+It has a square aspect, 600×600 dimensions, and lazy loading unless `eager`. Without a photo, or if the image fails, it shows a tinted fallback (sun, tarp, kraft or price tone) with a small Lucide icon (1/5 of the width, stroke 1.5) and a `role="img"` alt. An optional `label` adds a visible tag below the icon. `ProductBoard` passes "No photo yet" (shown only on the fallback) and uses the alt "… (no photo yet)".
 
 ### Site header and footer (`StorefrontLayout`)
 These are tarp bands with `.on-tarp`. The header holds the Wordmark (sign 3xl, board), search (md and up, or a second row on mobile unless the page has its own), and then, pinned right, the account dropdown or Log in and Basket (with a sun count badge only when the count is above 0). Header links are Barlow 600 and turn sun on hover. The awning follows, then the aisle strip (unless `aisleNav` is false). The footer has three columns: blurb in tarp-soft, then sign headings in sun. A skip link (sun, sign) is first in the tab order.
@@ -281,8 +320,14 @@ These are tarp bands with `.on-tarp`. The header holds the Wordmark (sign 3xl, b
 ### Dropdown (`Dropdown`, `DropdownLink`)
 A board panel with a 2px ink border and lift, square corners, w-48. Links are Barlow 1rem in ink, sun/40 on hover and sun/60 on keyboard focus. It closes on Escape.
 
-### Preview notice
-A full-width ink strip with board text, a sun Info icon and a bold sun "Preview." It is required wherever sample content appears. Smaller "Sample products" or "Sample" labels in kraft-ink or board-muted mark each sample section.
+### Empty state (`EmptyState`)
+An empty stall being set up: the awning is up but the table is bare. It is **not a board**: a 2px dashed kraft-deep outline on kraft, with `.awning-sm` across the top edge. Inside, a Lucide icon (48px, stroke 1.5, kraft-ink), a sign title (3xl, 4xl from md), one or two plain sentences in kraft-ink (max-w-prose), and one sun button. On mobile it stacks left-aligned; from md the icon, text and button sit in one row.
+- Every storefront section that lists things has one. It replaces the list in place under the section heading, so the page keeps its order and rhythm.
+- The title says what's missing in market words ("The boards are still bare", "No stalls open yet"); the body says when it will fill and why, with no invented numbers, dates or claims.
+- The action is the one thing that fills the section. On the home page that is **Sell on Gooditems** → `route('sell')`. A shopper-facing list that a shopper can fill (basket, saved addresses) points at shopping instead.
+- Empty navigation is hidden, not explained: the aisle row, the layout aisle strip and the footer Shop column disappear when there are no categories.
+- Supporting content that needs data (the example basket) drops out and its text takes the full width.
+
 
 ### Focus
 The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 2px offset. Inside any `.on-tarp` region it is a sun outline. Never remove focus styles without moving the ring to a wrapper.
@@ -291,7 +336,8 @@ The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 
 
 ### Do:
 - **Do** store money as integer centavos and render it only through `Price` (`₱1,299.00`).
-- **Do** label every piece of sample content (preview notice plus a per-section "Sample" label). Never present fictional stores, products, counts or ratings as real.
+- **Do** keep demo data behind `StorefrontDemoData::enabled()` (local only). Never present fictional stores, products, counts or ratings in production; show the empty state instead.
+- **Do** give every listing section an `EmptyState` that looks like part of the market, never a blank gap or a grey "No results".
 - **Do** give every store its stall number, and show "Checked by Gooditems" only for approved stores.
 - **Do** use only the contrast pairs listed under Colors, and keep price red and board-muted text on board, never on kraft.
 - **Do** put `.on-tarp` on every tarp region so focus rings switch to sun.

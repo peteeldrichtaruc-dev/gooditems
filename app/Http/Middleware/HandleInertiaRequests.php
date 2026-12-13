@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\StorefrontDemoData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -35,6 +36,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // Categories for the storefront aisle strip and footer. Demo data in local
+            // only until chunk 2/3 brings real categories; empty everywhere else.
+            'navCategories' => fn () => StorefrontDemoData::enabled()
+                ? StorefrontDemoData::categories()
+                : [],
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),

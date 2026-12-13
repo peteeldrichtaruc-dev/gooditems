@@ -1,4 +1,5 @@
 import { Config } from 'ziggy-js';
+import type { StorefrontCategory } from './storefront';
 
 export interface User {
     id: number;
@@ -13,5 +14,6 @@ export type PageProps<
     auth: {
         user: User;
     };
+    navCategories: StorefrontCategory[];
     ziggy: Config & { location: string };
 };

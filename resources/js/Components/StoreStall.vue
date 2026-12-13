@@ -13,9 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <article
-        class="board group relative flex flex-col transition-shadow focus-within:shadow-lift hover:shadow-lift"
-    >
+    <article class="board group relative flex flex-col">
         <div
             class="flex items-center justify-between bg-tarp px-3 py-2 text-sun"
         >

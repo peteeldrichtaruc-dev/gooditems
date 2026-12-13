@@ -60,6 +60,15 @@ export default {
             maxWidth: {
                 market: '80rem',
             },
+            // Motion tokens. See DESIGN.md › Motion.
+            transitionTimingFunction: {
+                market: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            },
+            transitionDuration: {
+                feedback: '150ms',
+                state: '200ms',
+                reveal: '320ms',
+            },
         },
     },
 

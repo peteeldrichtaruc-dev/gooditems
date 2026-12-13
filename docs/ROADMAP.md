@@ -78,6 +78,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 
 ### [ ] 3. Storefront browsing
 - Home: featured categories, new arrivals, featured stores.
+- **Replace the demo data:** `App\Support\StorefrontDemoData` (local only) currently feeds `HomeController` (`featuredProducts`, `featuredStores`, `exampleBasket`) and the shared `navCategories` prop in `HandleInertiaRequests`. Swap each for Eloquent queries through API Resources that return the same shapes as `resources/js/types/storefront.ts` (published products from approved stores; the store's stall number and flat shipping fee). Move the demo content into seeders so it still shows locally, then delete `StorefrontDemoData`, the `gooditems.demo_data` config flag and `GOODITEMS_DEMO_DATA`. Keep `StorefrontHomeTest` passing: an empty database must still render the empty states.
 - Category page and all-products page: filters (category, price range, in stock), sort (newest, price, popular), pagination.
 - Product page: image gallery, price, stock state, store card, quantity selector, add to cart, related products. On their own products, vendors see "This is your product" with an edit link instead of add to cart.
 - Search across product names and descriptions (database search; Scout with the database driver is fine).
