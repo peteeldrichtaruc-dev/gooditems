@@ -6,12 +6,13 @@
 
         <meta name="theme-color" content="#1D4E89">
 
-        <title data-inertia>Gooditems</title>
-
         <!-- Scripts -->
         @routes
         @vite(['resources/js/app.ts', "resources/js/Pages/{$page['component']}.vue"])
-        @inertiaHead
+        {{-- SSR head (page <title>, meta) when SSR is on; the fallback title only without it. --}}
+        <x-inertia::head>
+            <title data-inertia>{{ config('app.name') }}</title>
+        </x-inertia::head>
     </head>
     <body class="bg-kraft font-sans text-ink antialiased">
         @inertia

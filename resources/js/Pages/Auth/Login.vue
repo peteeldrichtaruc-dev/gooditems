@@ -1,25 +1,36 @@
 <script setup lang="ts">
+import Button from '@/Components/Button.vue';
 import Checkbox from '@/Components/Checkbox.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Field from '@/Components/Field.vue';
+import Notice from '@/Components/Notice.vue';
 import TextInput from '@/Components/TextInput.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import Turnstile from '@/Components/Turnstile.vue';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineProps<{
     canResetPassword?: boolean;
     status?: string;
 }>();
 
+const turnstile = ref<InstanceType<typeof Turnstile> | null>(null);
+const checking = ref(false);
+
 const form = useForm({
+    turnstile_token: '',
     email: '',
     password: '',
     remember: false,
 });
 
-const submit = () => {
+const submit = async () => {
+    checking.value = true;
+    await turnstile.value?.whenReady();
+    checking.value = false;
+
     form.post(route('login'), {
+        onError: () => turnstile.value?.reset(),
         onFinish: () => {
             form.reset('password');
         },
@@ -28,69 +39,73 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Log in" />
+    <AuthLayout title="Log in">
+        <Notice v-if="status" class="mb-5">{{ status }}</Notice>
 
-        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
+        <form class="space-y-5" novalidate @submit.prevent="submit">
+            <Field
+                label="Email"
+                :error="form.errors.email"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    v-bind="control"
+                    type="email"
                     required
                     autofocus
                     autocomplete="username"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
+            <Field
+                label="Password"
+                :error="form.errors.password"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
                     v-model="form.password"
+                    v-bind="control"
+                    type="password"
                     required
                     autocomplete="current-password"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4 block">
-                <label class="flex items-center">
-                    <Checkbox name="remember" v-model:checked="form.remember" />
-                    <span class="ms-2 text-sm text-gray-600">Remember me</span>
-                </label>
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
+            <div
+                class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
+            >
+                <Checkbox v-model:checked="form.remember" name="remember"
+                    >Keep me logged in</Checkbox
+                >
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    class="text-link inline-flex min-h-11 items-center"
                 >
                     Forgot your password?
                 </Link>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Log in
-                </PrimaryButton>
             </div>
+
+            <Turnstile
+                ref="turnstile"
+                v-model="form.turnstile_token"
+                :error="form.errors.turnstile_token"
+                action="login"
+            />
+
+            <Button type="submit" block :loading="checking || form.processing">
+                Log in
+            </Button>
         </form>
-    </GuestLayout>
+
+        <template #after>
+            <p>
+                New here?
+                <Link :href="route('register')" class="text-link"
+                    >Create an account</Link
+                >
+            </p>
+        </template>
+    </AuthLayout>
 </template>

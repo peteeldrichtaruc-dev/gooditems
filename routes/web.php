@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Storefront\HomeController;
 use Illuminate\Http\Request;
@@ -46,13 +47,9 @@ Route::get('/cart', fn () => $comingSoon(
 ))->name('cart');
 
 Route::get('/sell', fn () => $comingSoon(
-    'Sell on Gooditems',
+    'Sell on '.config('app.name'),
     'Seller applications open soon. You’ll apply with your store name, what you sell and where you ship from, and our team reviews every application before your stall opens.',
 ))->name('sell');
-
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -61,3 +58,11 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+/*
+| Local-only component reference sheet. Returns 404 outside APP_ENV=local.
+*/
+Route::middleware('local-only')->prefix('dev')->name('dev.')->group(function () {
+    Route::get('/components', [ComponentsController::class, 'show'])->name('components');
+    Route::post('/components/toast', [ComponentsController::class, 'toast'])->name('components.toast');
+});

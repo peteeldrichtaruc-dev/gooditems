@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import DangerButton from '@/Components/DangerButton.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
+import Button from '@/Components/Button.vue';
+import Field from '@/Components/Field.vue';
 import Modal from '@/Components/Modal.vue';
-import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { useForm } from '@inertiajs/vue3';
 import { nextTick, ref } from 'vue';
+import ProfileSection from './ProfileSection.vue';
 
 const confirmingUserDeletion = ref(false);
-const passwordInput = ref<HTMLInputElement | null>(null);
+const passwordInput = ref<InstanceType<typeof TextInput> | null>(null);
 
 const form = useForm({
     password: '',
@@ -41,66 +40,56 @@ const closeModal = () => {
 </script>
 
 <template>
-    <section class="space-y-6">
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">Delete Account</h2>
+    <ProfileSection
+        title="Delete account"
+        description="Your name, email and login are deleted for good, and you're signed out. This can't be undone."
+        heading-id="profile-delete"
+    >
+        <Button variant="danger" @click="confirmUserDeletion">
+            Delete account
+        </Button>
 
-            <p class="mt-1 text-sm text-gray-600">
-                Once your account is deleted, all of its resources and data will
-                be permanently deleted. Before deleting your account, please
-                download any data or information that you wish to retain.
-            </p>
-        </header>
-
-        <DangerButton @click="confirmUserDeletion">Delete Account</DangerButton>
-
-        <Modal :show="confirmingUserDeletion" @close="closeModal">
-            <div class="p-6">
-                <h2 class="text-lg font-medium text-gray-900">
-                    Are you sure you want to delete your account?
-                </h2>
-
-                <p class="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Please enter your password to
-                    confirm you would like to permanently delete your account.
+        <Modal
+            :show="confirmingUserDeletion"
+            title="Delete your account?"
+            @close="closeModal"
+        >
+            <form
+                class="space-y-5 px-5 pb-5 pt-3 sm:px-6 sm:pb-6"
+                novalidate
+                @submit.prevent="deleteUser"
+            >
+                <p class="leading-relaxed">
+                    This can't be undone. Enter your password to confirm.
                 </p>
 
-                <div class="mt-6">
-                    <InputLabel
-                        for="password"
-                        value="Password"
-                        class="sr-only"
-                    />
-
+                <Field
+                    label="Password"
+                    :error="form.errors.password"
+                    v-slot="{ control }"
+                >
                     <TextInput
-                        id="password"
                         ref="passwordInput"
                         v-model="form.password"
+                        v-bind="control"
                         type="password"
-                        class="mt-1 block w-3/4"
-                        placeholder="Password"
-                        @keyup.enter="deleteUser"
+                        autocomplete="current-password"
                     />
+                </Field>
 
-                    <InputError :message="form.errors.password" class="mt-2" />
-                </div>
-
-                <div class="mt-6 flex justify-end">
-                    <SecondaryButton @click="closeModal">
-                        Cancel
-                    </SecondaryButton>
-
-                    <DangerButton
-                        class="ms-3"
-                        :class="{ 'opacity-25': form.processing }"
-                        :disabled="form.processing"
-                        @click="deleteUser"
+                <div class="flex flex-wrap gap-3">
+                    <Button
+                        type="submit"
+                        variant="danger"
+                        :loading="form.processing"
                     >
-                        Delete Account
-                    </DangerButton>
+                        Delete account
+                    </Button>
+                    <Button variant="secondary" @click="closeModal">
+                        Cancel
+                    </Button>
                 </div>
-            </div>
+            </form>
         </Modal>
-    </section>
+    </ProfileSection>
 </template>

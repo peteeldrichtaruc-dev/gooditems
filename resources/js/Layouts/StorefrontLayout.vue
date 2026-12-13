@@ -2,6 +2,7 @@
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import SearchForm from '@/Components/SearchForm.vue';
+import Toaster from '@/Components/Toaster.vue';
 import Wordmark from '@/Components/Wordmark.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
@@ -28,6 +29,7 @@ withDefaults(
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const can = computed(() => page.props.auth.can);
 const categories = computed(() => page.props.navCategories);
 
 // Basket arrives in chunk 4; until then the count is always 0 and the badge stays hidden.
@@ -50,7 +52,7 @@ const basketCount = 0;
                 <Link
                     :href="route('home')"
                     class="shrink-0"
-                    aria-label="Gooditems home"
+                    :aria-label="`${$page.props.appName} home`"
                 >
                     <Wordmark />
                 </Link>
@@ -89,6 +91,11 @@ const basketCount = 0;
                                 </button>
                             </template>
                             <template #content>
+                                <DropdownLink
+                                    v-if="can.accessAdmin"
+                                    :href="route('admin.overview')"
+                                    >Admin</DropdownLink
+                                >
                                 <DropdownLink :href="route('profile.edit')"
                                     >Your profile</DropdownLink
                                 >
@@ -177,7 +184,9 @@ const basketCount = 0;
                 class="mx-auto grid max-w-market gap-10 px-4 py-12 md:grid-cols-3 md:px-6"
             >
                 <div class="space-y-3">
-                    <Link :href="route('home')" aria-label="Gooditems home"
+                    <Link
+                        :href="route('home')"
+                        :aria-label="`${$page.props.appName} home`"
                         ><Wordmark
                     /></Link>
                     <p class="max-w-sm leading-relaxed text-tarp-soft">
@@ -213,7 +222,7 @@ const basketCount = 0;
                             <Link
                                 :href="route('sell')"
                                 class="underline-offset-4 hover:underline"
-                                >Sell on Gooditems</Link
+                                >Sell on {{ $page.props.appName }}</Link
                             >
                         </li>
                         <template v-if="user">
@@ -248,10 +257,12 @@ const basketCount = 0;
                 <p
                     class="mx-auto max-w-market px-4 py-4 text-sm text-tarp-soft md:px-6"
                 >
-                    © 2026 Gooditems · Ships within the Philippines · Prices in
-                    ₱ (PHP)
+                    © 2026 {{ $page.props.appName }} · Ships within the
+                    Philippines · Prices in ₱ (PHP)
                 </p>
             </div>
         </footer>
+
+        <Toaster />
     </div>
 </template>

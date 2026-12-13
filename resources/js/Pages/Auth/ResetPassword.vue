@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Button from '@/Components/Button.vue';
+import Field from '@/Components/Field.vue';
 import TextInput from '@/Components/TextInput.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
     email: string;
@@ -28,70 +27,58 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Reset Password" />
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
+    <AuthLayout
+        title="Choose a new password"
+        intro="After you save it, log in with the new password."
+    >
+        <form class="space-y-5" novalidate @submit.prevent="submit">
+            <Field
+                label="Email"
+                :error="form.errors.email"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    v-bind="control"
+                    type="email"
                     required
-                    autofocus
                     autocomplete="username"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
+            <Field
+                label="New password"
+                hint="At least 8 characters."
+                :error="form.errors.password"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
                     v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
-                <TextInput
-                    id="password_confirmation"
+                    v-bind="control"
                     type="password"
-                    class="mt-1 block w-full"
+                    required
+                    autofocus
+                    autocomplete="new-password"
+                />
+            </Field>
+
+            <Field
+                label="Type the new password again"
+                :error="form.errors.password_confirmation"
+                v-slot="{ control }"
+            >
+                <TextInput
                     v-model="form.password_confirmation"
+                    v-bind="control"
+                    type="password"
                     required
                     autocomplete="new-password"
                 />
+            </Field>
 
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Reset Password
-                </PrimaryButton>
-            </div>
+            <Button type="submit" block :loading="form.processing">
+                Save new password
+            </Button>
         </form>
-    </GuestLayout>
+    </AuthLayout>
 </template>

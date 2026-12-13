@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import Button from '@/Components/Button.vue';
+import Notice from '@/Components/Notice.vue';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{
     status?: string;
 }>();
+
+const page = usePage();
+const email = computed(() => page.props.auth.user?.email);
 
 const form = useForm({});
 
@@ -20,40 +24,34 @@ const verificationLinkSent = computed(
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Email Verification" />
+    <AuthLayout title="Check your email">
+        <template #intro>
+            We sent a link to
+            <strong class="font-semibold text-ink">{{ email }}</strong>. Open it
+            to confirm your address, then come back here.
+        </template>
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
-        </div>
+        <Notice v-if="verificationLinkSent" class="mb-5">
+            We sent a new link. It can take a minute to arrive; check your spam
+            folder too.
+        </Notice>
 
-        <div
-            class="mb-4 text-sm font-medium text-green-600"
-            v-if="verificationLinkSent"
-        >
-            A new verification link has been sent to the email address you
-            provided during registration.
-        </div>
-
-        <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Resend Verification Email
-                </PrimaryButton>
-
-                <Link
+        <form class="space-y-4" @submit.prevent="submit">
+            <p class="text-board-muted">
+                Nothing in your inbox after a few minutes?
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+                <Button type="submit" :loading="form.processing">
+                    Send the link again
+                </Button>
+                <Button
+                    variant="secondary"
                     :href="route('logout')"
                     method="post"
-                    as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
                 >
+                    Log out
+                </Button>
             </div>
         </form>
-    </GuestLayout>
+    </AuthLayout>
 </template>

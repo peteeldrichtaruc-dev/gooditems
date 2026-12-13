@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Button from '@/Components/Button.vue';
+import Field from '@/Components/Field.vue';
 import TextInput from '@/Components/TextInput.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { useForm, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+const page = usePage();
+const email = computed(() => page.props.auth.user?.email);
 
 const form = useForm({
     password: '',
@@ -20,38 +23,38 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Confirm Password" />
-
-        <div class="mb-4 text-sm text-gray-600">
-            This is a secure area of the application. Please confirm your
-            password before continuing.
-        </div>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="password" value="Password" />
+    <AuthLayout
+        title="Confirm your password"
+        intro="This part of your account needs your password again before you go on."
+    >
+        <form class="space-y-5" novalidate @submit.prevent="submit">
+            <!-- Lets password managers offer the saved password for this account. -->
+            <input
+                type="text"
+                name="username"
+                autocomplete="username"
+                :value="email"
+                hidden
+                readonly
+            />
+            <Field
+                label="Password"
+                :error="form.errors.password"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
                     v-model="form.password"
+                    v-bind="control"
+                    type="password"
                     required
-                    autocomplete="current-password"
                     autofocus
+                    autocomplete="current-password"
                 />
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+            </Field>
 
-            <div class="mt-4 flex justify-end">
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Confirm
-                </PrimaryButton>
-            </div>
+            <Button type="submit" block :loading="form.processing">
+                Confirm
+            </Button>
         </form>
-    </GuestLayout>
+    </AuthLayout>
 </template>

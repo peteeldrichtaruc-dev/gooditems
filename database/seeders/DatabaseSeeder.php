@@ -11,15 +11,29 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Local accounts. Every seeded password is "password".
+     *
+     * - admin@gooditems.test      Admin: everything in /admin
+     * - moderator@gooditems.test  Moderator: /admin moderation only
+     * - shopper@gooditems.test    Customer
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory()->admin()->create([
+            'name' => 'Ana Reyes',
+            'email' => 'admin@gooditems.test',
+        ]);
+
+        User::factory()->moderator()->create([
+            'name' => 'Paolo Santos',
+            'email' => 'moderator@gooditems.test',
+        ]);
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Lia Mendoza',
+            'email' => 'shopper@gooditems.test',
         ]);
+
+        User::factory()->count(5)->create();
     }
 }

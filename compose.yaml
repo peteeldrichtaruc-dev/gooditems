@@ -1,24 +1,13 @@
 name: gooditems
 
-# Container env vars take precedence over .env, so the host .env stays usable
-# for running artisan outside Docker.
-x-laravel-env: &laravel-env
-  APP_URL: https://gooditems.test
-  DB_CONNECTION: mysql
-  DB_HOST: mysql
-  DB_PORT: 3306
-  DB_DATABASE: gooditems
-  DB_USERNAME: gooditems
-  DB_PASSWORD: ${DB_PASSWORD:-secret}
-  INERTIA_SSR_URL: http://ssr:13714
-  SESSION_SECURE_COOKIE: "true"
+# All app config lives in .env: Laravel reads it from the mounted project folder,
+# and Compose reads it for the ${...} values below (DB_PASSWORD and friends).
 
 services:
   app:
     build: ./docker/php
     image: gooditems-php
     restart: unless-stopped
-    environment: *laravel-env
     volumes:
       - .:/var/www/html
     depends_on:
@@ -34,7 +23,6 @@ services:
   queue:
     image: gooditems-php
     restart: unless-stopped
-    environment: *laravel-env
     command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
     volumes:
       - .:/var/www/html
@@ -42,7 +30,13 @@ services:
       app:
         condition: service_healthy
     healthcheck:
-      disable: true
+      # The worker process is alive (the php-fpm /ping check from the image doesn't apply here).
+      # [a] keeps the pattern from matching this check's own shell command line.
+      test: ["CMD-SHELL", "pgrep -f '[a]rtisan queue:work' > /dev/null"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
   ssr:
     image: node:22-alpine
@@ -83,6 +77,17 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  # Catches every email sent locally (verification, password resets, notifications).
+  # Inbox: http://localhost:8025. Laravel sends to mailpit:1025 (see MAIL_* in .env).
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
   mysql:
     image: mysql:8.4

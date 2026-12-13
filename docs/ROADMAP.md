@@ -49,7 +49,7 @@ A moderator or admin who owns a store acts as a vendor only inside their own sto
 
 ## Chunks
 
-### [ ] 0. Foundation & design system
+### [x] 0. Foundation & design system
 Goal: the app looks and feels like Gooditems, and roles work, before any commerce feature exists.
 - Design tokens in Tailwind (colours, type scale, spacing, radii, shadows), built from `DESIGN.md`.
 - Three layouts: **Storefront** (header with search, category nav, cart icon, account menu; footer), **Vendor** dashboard (sidebar), **Admin** dashboard (sidebar).
@@ -63,6 +63,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 ### [ ] 1. Vendor onboarding & stores
 - "Sell on Gooditems": a signed-in user applies by creating a store (name, slug, description, logo, banner, contact email or phone, pickup address). One store per user.
 - Store status: `pending`, `approved`, `rejected`, `suspended` (enum). Moderators and admins approve or reject applications (with a reason for rejection), and the owner is emailed the result. Each decision is written to `ModerationLog`.
+- The vendor side of the shared `DashboardLayout` (vendor navigation) and the "Seller dashboard" link in the account menu, moved here from chunk 0 because there was nothing to link to yet.
 - `/vendor` is open only to owners of approved stores. Owners of pending or rejected stores see their application status instead.
 - Vendor dashboard home: a setup checklist once approved.
 - Vendors edit their store profile. Public store page at `/stores/{slug}` (approved stores only).
@@ -95,6 +96,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Saved customer addresses (PH format: region, province, city/municipality, barangay, street, postal code, phone).
 - Checkout: address, then review grouped by store, then place order. One `Order` is split into one `SubOrder` per store, with `OrderItem` snapshots.
 - Stock is decremented, and the order created, inside one DB transaction. Fail clearly if stock ran out. Re-check that no item belongs to the buyer's own store.
+- Turnstile (interaction-only) on the place-order step, as on login and sign-up.
 - Payment method: COD. Order confirmation page and email to the customer; new-order email to each vendor.
 - Account: order history and order detail showing each sub-order's status.
 
@@ -118,6 +120,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 ### [ ] 9. Reviews & ratings
 - Customers can review a product (1–5 stars plus text) only after their sub-order is delivered, once per order item. Store owners can never review their own products.
 - Average rating and count on product cards and product pages. Store rating is the average of its products.
+- Turnstile (always visible) on review submission.
 - Vendors can reply once to each review on their products.
 - Moderators and admins can hide reviews with a reason (logged).
 

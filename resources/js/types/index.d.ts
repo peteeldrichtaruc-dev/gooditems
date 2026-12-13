@@ -1,19 +1,56 @@
 import { Config } from 'ziggy-js';
 import type { StorefrontCategory } from './storefront';
 
+/** The signed-in user, as shared by HandleInertiaRequests::auth(). */
 export interface User {
     id: number;
     name: string;
     email: string;
-    email_verified_at?: string;
+    email_verified_at: string | null;
+    /** Display only ("Customer", "Moderator", "Admin"). Never branch on it; use `auth.can`. */
+    role_label: string;
+}
+
+/** Abilities from Gates. Pages show or hide things with these, never with roles. */
+export interface Abilities {
+    accessAdmin: boolean;
+    managePlatform: boolean;
 }
 
 export type PageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {
+    /** config('app.name'), from APP_NAME. Use it for every visible mention of the name. */
+    appName: string;
     auth: {
-        user: User;
+        user: User | null;
+        can: Abilities;
     };
+    /** Cloudflare Turnstile site key; null when the check is switched off. */
+    turnstile: { siteKey: string | null };
     navCategories: StorefrontCategory[];
     ziggy: Config & { location: string };
 };
+
+/**
+ * A page of results as Laravel's LengthAwarePaginator serialises it
+ * (`$query->paginate()->through(fn ($m) => [...])`). Feeds <Pagination>.
+ */
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+    links: { url: string | null; label: string; active: boolean }[];
+}
+
+/** A one-time message, flashed from the server with Inertia::flash('toast', [...]). */
+export interface Toast {
+    type: 'success' | 'error';
+    message: string;
+}

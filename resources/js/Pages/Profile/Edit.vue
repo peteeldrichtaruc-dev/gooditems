@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
@@ -12,33 +12,20 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Profile" />
+    <Head title="Your profile" />
 
-    <AuthenticatedLayout>
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                Profile
-            </h2>
-        </template>
+    <StorefrontLayout :aisle-nav="false">
+        <div class="mx-auto max-w-market px-4 pt-8 md:px-6 md:pt-12">
+            <h1 class="sign text-4xl md:text-5xl">Your profile</h1>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                    <UpdateProfileInformationForm
-                        :must-verify-email="mustVerifyEmail"
-                        :status="status"
-                        class="max-w-xl"
-                    />
-                </div>
-
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                    <UpdatePasswordForm class="max-w-xl" />
-                </div>
-
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                    <DeleteUserForm class="max-w-xl" />
-                </div>
+            <div class="mt-8 space-y-12 md:mt-10">
+                <UpdateProfileInformationForm
+                    :must-verify-email="mustVerifyEmail"
+                    :status="status"
+                />
+                <UpdatePasswordForm />
+                <DeleteUserForm />
             </div>
         </div>
-    </AuthenticatedLayout>
+    </StorefrontLayout>
 </template>

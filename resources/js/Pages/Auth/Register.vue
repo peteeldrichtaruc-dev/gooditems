@@ -1,20 +1,30 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Button from '@/Components/Button.vue';
+import Field from '@/Components/Field.vue';
 import TextInput from '@/Components/TextInput.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import Turnstile from '@/Components/Turnstile.vue';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
+
+const turnstile = ref<InstanceType<typeof Turnstile> | null>(null);
+const checking = ref(false);
 
 const form = useForm({
+    turnstile_token: '',
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
 });
 
-const submit = () => {
+const submit = async () => {
+    checking.value = true;
+    await turnstile.value?.whenReady();
+    checking.value = false;
+
     form.post(route('register'), {
+        onError: () => turnstile.value?.reset(),
         onFinish: () => {
             form.reset('password', 'password_confirmation');
         },
@@ -23,93 +33,88 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Register" />
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="name" value="Name" />
-
+    <AuthLayout
+        title="Create an account"
+        intro="One account for every stall: one basket, one checkout, and your orders from each store in one place."
+    >
+        <form class="space-y-5" novalidate @submit.prevent="submit">
+            <Field label="Name" :error="form.errors.name" v-slot="{ control }">
                 <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
                     v-model="form.name"
+                    v-bind="control"
+                    type="text"
                     required
                     autofocus
                     autocomplete="name"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="email" value="Email" />
-
+            <Field
+                label="Email"
+                :error="form.errors.email"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    v-bind="control"
+                    type="email"
                     required
-                    autocomplete="username"
+                    autocomplete="email"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
+            <Field
+                label="Password"
+                hint="At least 8 characters."
+                :error="form.errors.password"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
                     v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
-
-                <TextInput
-                    id="password_confirmation"
+                    v-bind="control"
                     type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
                     required
                     autocomplete="new-password"
                 />
+            </Field>
 
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
+            <Field
+                label="Type the password again"
+                :error="form.errors.password_confirmation"
+                v-slot="{ control }"
+            >
+                <TextInput
+                    v-model="form.password_confirmation"
+                    v-bind="control"
+                    type="password"
+                    required
+                    autocomplete="new-password"
                 />
-            </div>
+            </Field>
 
-            <div class="mt-4 flex items-center justify-end">
-                <Link
-                    :href="route('login')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Already registered?
-                </Link>
+            <Turnstile
+                ref="turnstile"
+                v-model="form.turnstile_token"
+                :error="form.errors.turnstile_token"
+                action="register"
+            />
 
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Register
-                </PrimaryButton>
-            </div>
+            <Button type="submit" block :loading="checking || form.processing">
+                Create account
+            </Button>
         </form>
-    </GuestLayout>
+
+        <template #after>
+            <p>
+                Already have an account?
+                <Link :href="route('login')" class="text-link">Log in</Link>
+            </p>
+            <p>
+                Want to sell? Create an account first, then
+                <Link :href="route('sell')" class="text-link"
+                    >apply for a stall</Link
+                >.
+            </p>
+        </template>
+    </AuthLayout>
 </template>

@@ -44,7 +44,7 @@ const basketTotalCents = computed(() =>
         <title>Independent Filipino stores, one basket</title>
         <meta
             name="description"
-            content="Gooditems is a market of independent Filipino stores, each checked before it opens. Fill one basket from many stores and pay once, including cash on delivery."
+            :content="`${$page.props.appName} is a market of independent Filipino stores, each checked before it opens. Fill one basket from many stores and pay once, including cash on delivery.`"
         />
     </Head>
 
@@ -158,7 +158,7 @@ const basketTotalCents = computed(() =>
                 title="The boards are still bare"
                 body="Nothing is listed yet. Products show up here as soon as the first checked stores start selling."
                 :action-href="route('sell')"
-                action-label="Sell on Gooditems"
+                :action-label="`Sell on ${$page.props.appName}`"
             />
         </section>
 
@@ -266,7 +266,7 @@ const basketTotalCents = computed(() =>
                 title="No stalls open yet"
                 body="Every store is checked by our team before it opens, so the first stalls take a little time. Make or source good things in the Philippines? Take one of the first stalls."
                 :action-href="route('sell')"
-                action-label="Sell on Gooditems"
+                :action-label="`Sell on ${$page.props.appName}`"
             />
         </section>
 
@@ -285,7 +285,7 @@ const basketTotalCents = computed(() =>
                         id="sell-title"
                         class="sign text-5xl text-sun md:text-6xl"
                     >
-                        Take a stall at Gooditems
+                        Take a stall at {{ $page.props.appName }}
                     </h2>
                     <p
                         class="mt-4 max-w-prose text-lg leading-relaxed text-tarp-soft"

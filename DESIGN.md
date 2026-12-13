@@ -181,7 +181,7 @@ These pairs pass AA:
 These pairs **fail** and are banned for text: price on kraft (2.8), board-muted on kraft (2.4), and kraft-deep on kraft.
 
 ### Named Rules
-**The Red Means Money Rule.** Price red marks amounts and scarcity only. It is never a decorative accent, a button or a link colour.
+**The Red Means Money Rule.** Price red marks amounts, scarcity and form errors (always with an icon and words, on board only). It is never a decorative accent, a button or a link colour; destructive buttons are ink.
 
 **The One Yellow Rule.** A sun fill means "press this". Each view has one primary sun action per region. Sun text appears only on tarp or ink.
 
@@ -221,7 +221,7 @@ These pairs **fail** and are banned for text: price on kraft (2.8), board-muted 
 The world is flat, and depth comes from borders and colour bands, not shadows. There is a single shadow token.
 
 **Shadow Vocabulary**
-- **lift** (`0 8px 20px -8px rgb(27 27 27 / 0.45)`): appears on a board only on `:hover` or `:focus-within` (product board, stall), together with a 3px rise from its `.lift` wrapper (see Motion), and on the open dropdown panel. Small boards that act as buttons (aisle signs) fill with sun on hover instead of lifting. It means "you can pick this up". Nothing rests with a shadow.
+- **lift** (`0 8px 20px -8px rgb(27 27 27 / 0.45)`): appears on a board only on `:hover` or `:focus-within` (product board, stall), together with a 3px rise from its `.lift` wrapper (see Motion), on the open dropdown panel, and on toasts (they float over the page). Small boards that act as buttons (aisle signs) fill with sun on hover instead of lifting. It means "you can pick this up". Nothing rests with a shadow.
 
 **The Pinned Board Rule.** Boards lie flat until the shopper reaches for them. A shadow in a resting state is a bug.
 
@@ -274,6 +274,9 @@ Exits run at `duration-feedback` or faster. The Breeze `Dropdown` transition (20
 **Don't** animate width, height, top, left or margins; add parallax, looping or autoplaying motion; stagger more than one list per viewport; or reveal anything the shopper needs in order to act (search, prices in the basket, the primary button).
 
 ## Components
+
+### Button (`Button`)
+One component for every button and button-styled link (`href`, optional `method`). Variants: **primary** (sun fill, "press this", one per region), **secondary** (board fill, board-line hover) and **danger** (ink fill, tarp-deep hover; for destructive actions, whose label names the action: "Suspend store", never "OK"). Square, 2px ink border. Storefront: `.sign`, h-12/text-xl (md) or h-11/text-lg (sm). Dashboards: Barlow 600, h-11 (md) or h-9/text-sm (sm, dense table rows only). `loading` disables it, sets `aria-busy` and shows a spinning Lucide loader (no spin with reduced motion); disabled is a board-line fill with board-muted text and border. The large hero variant below predates it.
 
 ### Primary button (sun)
 A painted sign you can press. It has a sun fill, ink text in `.sign` style, a 2px ink border, square corners, and is h-14/px-6/text-2xl (large) or h-12/px-5/text-xl. On hover the fill is sun-deep (`transition-colors`). Focus uses the global ring. It holds a Lucide arrow where it navigates. Used for Find, Apply to sell and Back to the market.
@@ -329,8 +332,60 @@ An empty stall being set up: the awning is up but the table is bare. It is **not
 - Supporting content that needs data (the example basket) drops out and its text takes the full width.
 
 
+### Dashboard shell (`DashboardLayout`)
+The product-register frame for `/admin` (and `/vendor` from chunk 1). Pass `area` and `title`; pages put content in the default slot and page actions in `#actions`.
+- **Sidebar** (lg and up): ink, 16rem, sticky full height, with an `.on-ink` sun focus ring. The wordmark sits with the area name ("Admin") in Barlow 600. Nav items are h-11 rows of Barlow 600 with a 20px Lucide icon. The current page is an inverted board fill (`bg-board text-ink`, `aria-current="page"`); hover is a tarp fill. The footer of the sidebar shows the name and role label, "Back to the shop" and "Log out".
+- **Below lg:** an ink bar (h-14) with the wordmark and a "Menu" button that discloses the same sidebar in the flow (`aria-expanded`, `aria-controls`). Escape closes it and returns focus to the button; navigating closes it. No overlay, no animation.
+- **Work area:** board ground. A page header with the title as a sign at `text-2xl` (the only sign in the dashboard) over a 1px board-line rule, then content with 16px gutters (32px at md).
+- **Navigation is filtered by abilities:** each item may name an `auth.can` ability; items without one show for everyone who can open the area. Never filter by role.
+- **Inside dashboards:** section headings are Barlow 600 `text-lg`; secondary text is board-muted; quiet panels use a 1px board-line border (not the 2px ink board border); empty queues are a quiet panel with a Lucide icon, a 600-weight line and one plain sentence, not the storefront `EmptyState`.
+
+### Register (`provideRegister`, `useRegister`)
+Components that look different per register read it from `Components/register.ts`. `DashboardLayout` provides `product`; everything else is `brand`. Pages never pass a register prop.
+
+### Form field (`Field`) and controls (`TextInput`, `SelectInput`, `TextareaInput`, `Checkbox`)
+- `Field` owns the label, optional hint, optional error and the wiring: its slot gives `control` (`id`, `aria-describedby`, `aria-invalid`) to bind on the control. Labels are Barlow 600 in sentence case; "(optional)" marks optional fields (required is the default). Hints are board-muted text-sm above the control. Errors sit below it: price red, 600, text-sm, with a Lucide CircleAlert, written as problem plus fix ("That store name is taken. Try adding your town.").
+- Controls share `.control` (app.css): h-11, square, 2px ink border, board fill, board-muted placeholder, global focus outline (the forms plugin's blue ring is cancelled). Invalid: price-red border. Disabled: board-line fill, board-muted text. Select is native with a Lucide chevron; textarea resizes vertically.
+- `Checkbox` is a 20px square (`.checkbox`): board box, ink fill when checked. With slot text it renders its own 44px-tall label.
+- **Forms sit on a board** (2px ink border, board fill, p-5/p-6), because error red fails contrast on kraft. Fields stack with 20px gaps; actions end the form, primary first.
+
+### Badge (`Badge`)
+A small square tag for a status or fact; the text always says it, colour only supports it. Tones: **neutral** (board, 1px ink border: drafts, facts), **tarp** (tarp-soft fill, tarp-deep text: approved, published), **sun** (sun fill: needs attention, pending review), **ink** (ink fill: blocking, sold out, suspended, rejected). Storefront: Label style (condensed 600, uppercase, 0.08em). Dashboards: Barlow 600 text-sm, sentence case.
+
+### Table (`DataTable`) and pagination (`Pagination`)
+- Dashboards only. Columns are declared once (`key`, `label`, `align`, `srOnlyLabel`); cells print the value unless the page gives `#cell-{key}`. A visually hidden `<caption>` names every table. Header row on board-line/60, rows split by 1px board-line, a faint board-line hover. Numbers align right with tabular figures.
+- Wide tables scroll sideways inside a keyboard-focusable, `relative` region (so sr-only text stays inside it and never widens the page).
+- States: `loading` shows four skeleton rows (board-line bars, pulsing only when motion is allowed); no rows shows `#empty` or `emptyText` in one centred cell, written to teach ("No stores match these filters. Clear the filters to see every store.").
+- `Pagination` takes Laravel's paginator array (`Paginated<T>` in types; build it with `->paginate()->through(fn ...)`). It says where you are ("21–40 of 134 stores", or "Page 2 of 7"), always shows Previous and Next, shows numbered pages from sm, marks the current page with an ink fill and `aria-current`, and renders nothing for a single page.
+
+### Modal (`Modal`)
+Native `<dialog>` (focus trap, Escape, focus returns to the opener). Board panel, 2px ink border, ink/60 scrim, optional `title` that labels it, a 44px close button. Bottom sheet on mobile, centred from sm. Opens with a fade and 8px rise over `duration-state` (fade only with reduced motion). Use it only for confirmations that protect something (destructive or irreversible); everything else is inline.
+
+### Toasts (`Toaster`, `resources/js/toasts.ts`)
+- Server: `Inertia::flash('toast', ['type' => 'success'|'error', 'message' => '…'])` before redirecting. Flash data is one-time and stays out of browser history.
+- Client: a store fed by Inertia's `flash` event (registered once in app.ts), so toasts survive the page swap after a redirect; each layout mounts one `Toaster`.
+- A board panel with 2px ink border and lift at the bottom of the screen (full width on mobile, 24rem bottom-right from sm), newest three only. Success: tarp CircleCheck, `role=status`, leaves after 6 s, paused on hover and focus. Error: price-red CircleAlert, `role=alert`, stays until dismissed. Messages are full sentences that say what happened ("Store details saved.").
+
+### Notice (`Notice`)
+A status line inside a board: something happened ("We sent a new link") or something to know ("Your email isn't confirmed yet"). Tarp-soft fill with a 4px tarp left rule, ink text and a tarp Lucide icon (CircleCheck for success with `role=status`, Info for info). It sits above the form it belongs to. Never for errors: those go on the field (`Field`) or in a toast.
+
+### Text link (`.text-link`)
+Inline links in running text: Barlow 600, ink, underlined (4px offset); the underline drops on hover. Works on kraft and on a board. Stand-alone links that sit in a row of controls get `min-h-11` for the touch target.
+
+### Account pages (`AuthLayout`, `ProfileSection`)
+- **Sign-in, sign-up and password pages** (`AuthLayout`): the full storefront header and footer (no aisle row), so nobody feels they left the market. One 28rem column: the page title as a sign (`text-4xl`, `text-5xl` from md), an optional one-sentence intro in kraft-ink, the form on one board, then the links to neighbouring pages under the board ("New here? Create an account"). The primary button spans the board.
+- **Profile** (`Profile/Edit`): storefront shell, a sign title, then one `ProfileSection` per task (details, password, delete). Each section has a sign heading (`text-3xl`) and one line of context on kraft, and its form on a board; side by side from md (1/3 and 2/3), stacked on phones. Saves are confirmed with a success toast, not inline text. Deleting the account uses the ink danger button and a `Modal` that asks for the password.
+- Copy is plain and specific: "Email me a reset link", "Type the password again", "Save details". Password fields carry the rule as a hint ("At least 8 characters."). Password-only forms include a hidden `autocomplete="username"` field so password managers pick the right account.
+
+### Human check (`Turnstile`)
+Cloudflare Turnstile in managed mode, on the server through the `App\Rules\Turnstile` rule on a `turnstile_token` field (fails closed: no token, a rejected token or an unreachable Cloudflare all block the request).
+- **Customer-facing forms** (login, sign-up, later checkout): `appearance="interaction-only"`. Invisible unless Cloudflare needs a click, so it costs no conversions; while hidden it takes no room in the form.
+- **High-abuse endpoints** (password reset links, later promo code checks and review submissions): `appearance="always"`. The widget sits full board width, light theme, directly above the submit button.
+- Pages call `whenReady()` before submitting (the button shows its loading state while it waits) and `reset()` after a failed submit, because each token works once. Errors use the `Field` error style under the widget. If the script can't load, the widget says so in a plain sentence.
+- Local and test environments use Cloudflare's dummy keys (`.env.example`); the suite runs with the check off.
+
 ### Focus
-The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 2px offset. Inside any `.on-tarp` region it is a sun outline. Never remove focus styles without moving the ring to a wrapper.
+The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 2px offset. Inside any `.on-tarp` or `.on-ink` region it is a sun outline. Never remove focus styles without moving the ring to a wrapper.
 
 ## Do's and Don'ts
 
@@ -362,4 +417,6 @@ The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 
 
 ## Status
 
-The Breeze auth and profile pages (`Pages/Auth/*`, `Pages/Profile/*`, `GuestLayout`, `AuthenticatedLayout`) and the remaining chunk 0 components (`PrimaryButton`, `SecondaryButton`, `DangerButton`, `TextInput`, `InputLabel`, `Checkbox`, `Modal`, `NavLink`, `ResponsiveNavLink`) are **not yet restyled**. They still carry Breeze's indigo, gray and rounded defaults. Restyle them to this system before reusing them on storefront or dashboard screens.
+Chunk 0 is complete: tokens, the storefront and dashboard layouts, the core components and every account page (sign-in, sign-up, password reset, email confirmation, password confirmation, profile) follow this system. See the components in both registers at `/dev/components` (local only; `?register=product` for dashboards). The Breeze layouts and components are deleted.
+
+The vendor side of `DashboardLayout` (its navigation and the "Seller dashboard" account link) arrives with stores in chunk 1.

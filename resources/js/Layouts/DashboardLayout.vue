@@ -1,0 +1,215 @@
+<script setup lang="ts">
+import Toaster from '@/Components/Toaster.vue';
+import Wordmark from '@/Components/Wordmark.vue';
+import { provideRegister } from '@/Components/register';
+import type { Abilities } from '@/types';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import {
+    ArrowLeft,
+    LayoutDashboard,
+    LogOut,
+    Menu,
+    X,
+    type LucideIcon,
+} from 'lucide-vue-next';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+
+/*
+ * Dashboard shell for /admin now and /vendor from chunk 1 (product register):
+ * ink sidebar on desktop, ink top bar with a menu disclosure on mobile, and a
+ * plain board work area. No awning, scallops or entrance motion.
+ *
+ * Navigation items are filtered by the shared `auth.can` abilities, so each
+ * role only sees what it can open. Add an item with `ability` when its chunk
+ * ships; never filter by role.
+ */
+type Area = 'admin';
+
+interface NavItem {
+    label: string;
+    route: string;
+    icon: LucideIcon;
+    ability?: keyof Abilities;
+}
+
+const props = defineProps<{
+    area: Area;
+    title: string;
+}>();
+
+const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
+    admin: {
+        label: 'Admin',
+        home: 'admin.overview',
+        items: [
+            {
+                label: 'Overview',
+                route: 'admin.overview',
+                icon: LayoutDashboard,
+            },
+        ],
+    },
+};
+
+// Everything inside a dashboard uses the product register (DESIGN.md).
+provideRegister('product');
+
+const page = usePage();
+const user = computed(() => page.props.auth.user);
+const area = computed(() => areas[props.area]);
+const navItems = computed(() =>
+    area.value.items.filter(
+        (item) => !item.ability || page.props.auth.can[item.ability],
+    ),
+);
+
+const menuOpen = ref(false);
+const menuButton = ref<HTMLButtonElement | null>(null);
+
+function closeMenu(returnFocus = false) {
+    if (!menuOpen.value) return;
+    menuOpen.value = false;
+    if (returnFocus) nextTick(() => menuButton.value?.focus());
+}
+
+function onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') closeMenu(true);
+}
+
+let stopNavigateListener: (() => void) | undefined;
+
+onMounted(() => {
+    document.addEventListener('keydown', onKeydown);
+    stopNavigateListener = router.on('navigate', () => closeMenu());
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onKeydown);
+    stopNavigateListener?.();
+});
+</script>
+
+<template>
+    <div class="min-h-screen bg-board text-ink lg:flex">
+        <a
+            href="#content"
+            class="sr-only z-50 bg-sun px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+            Skip to content
+        </a>
+
+        <!-- Mobile and tablet bar -->
+        <div
+            class="on-ink flex h-14 items-center gap-3 bg-ink px-4 text-board lg:hidden"
+        >
+            <Link
+                :href="route(area.home)"
+                class="flex items-baseline gap-2"
+                :aria-label="`${$page.props.appName} ${area.label} home`"
+            >
+                <Wordmark />
+                <span class="font-semibold">{{ area.label }}</span>
+            </Link>
+            <button
+                ref="menuButton"
+                type="button"
+                class="-mr-2 ml-auto flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                aria-controls="dashboard-nav"
+                :aria-expanded="menuOpen"
+                @click="menuOpen = !menuOpen"
+            >
+                <X v-if="menuOpen" class="h-6 w-6" aria-hidden="true" />
+                <Menu v-else class="h-6 w-6" aria-hidden="true" />
+                <span>Menu</span>
+            </button>
+        </div>
+
+        <aside
+            id="dashboard-nav"
+            class="on-ink flex-col bg-ink text-board lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0"
+            :class="menuOpen ? 'flex' : 'hidden'"
+        >
+            <Link
+                :href="route(area.home)"
+                class="hidden items-baseline gap-2 px-6 pb-6 pt-6 lg:flex"
+                :aria-label="`${$page.props.appName} ${area.label} home`"
+            >
+                <Wordmark />
+                <span class="font-semibold">{{ area.label }}</span>
+            </Link>
+
+            <nav
+                :aria-label="area.label"
+                class="flex-1 overflow-y-auto px-3 py-3 lg:py-0"
+            >
+                <ul class="space-y-1">
+                    <li v-for="item in navItems" :key="item.route">
+                        <Link
+                            :href="route(item.route)"
+                            class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market"
+                            :class="
+                                route().current(item.route)
+                                    ? 'bg-board text-ink'
+                                    : 'text-board hover:bg-tarp'
+                            "
+                            :aria-current="
+                                route().current(item.route) ? 'page' : undefined
+                            "
+                        >
+                            <component
+                                :is="item.icon"
+                                class="h-5 w-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {{ item.label }}
+                        </Link>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="space-y-1 border-t border-board/20 px-3 py-4">
+                <p v-if="user" class="px-3 pb-2 leading-snug">
+                    <span class="block truncate font-semibold">{{
+                        user.name
+                    }}</span>
+                    <span class="block text-sm text-board/70">{{
+                        user.role_label
+                    }}</span>
+                </p>
+                <Link
+                    :href="route('home')"
+                    class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                >
+                    <ArrowLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+                    Back to the shop
+                </Link>
+                <Link
+                    :href="route('logout')"
+                    method="post"
+                    as="button"
+                    class="flex h-11 w-full items-center gap-3 px-3 text-left font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                >
+                    <LogOut class="h-5 w-5 shrink-0" aria-hidden="true" />
+                    Log out
+                </Link>
+            </div>
+        </aside>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header
+                class="flex min-h-16 flex-wrap items-center gap-3 border-b border-board-line px-4 py-4 md:px-8"
+            >
+                <h1 class="sign text-2xl">{{ title }}</h1>
+                <div v-if="$slots.actions" class="ml-auto flex gap-2">
+                    <slot name="actions" />
+                </div>
+            </header>
+
+            <main id="content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
+                <slot />
+            </main>
+        </div>
+
+        <Toaster />
+    </div>
+</template>

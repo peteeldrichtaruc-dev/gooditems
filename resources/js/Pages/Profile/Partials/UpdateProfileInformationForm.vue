@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Button from '@/Components/Button.vue';
+import Field from '@/Components/Field.vue';
+import Notice from '@/Components/Notice.vue';
 import TextInput from '@/Components/TextInput.vue';
+import type { User } from '@/types';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import ProfileSection from './ProfileSection.vue';
 
 defineProps<{
-    mustVerifyEmail?: Boolean;
-    status?: String;
+    mustVerifyEmail?: boolean;
+    status?: string;
 }>();
 
-const user = usePage().props.auth.user;
+// The profile routes sit behind the auth middleware, so a user is always signed in here.
+const user = usePage().props.auth.user as User;
 
 const form = useForm({
     name: user.name,
@@ -19,90 +22,62 @@ const form = useForm({
 </script>
 
 <template>
-    <section>
-        <header>
-            <h2 class="text-lg font-medium text-gray-900">
-                Profile Information
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                Update your account's profile information and email address.
-            </p>
-        </header>
-
+    <ProfileSection
+        title="Your details"
+        description="Your name and email. We send order updates and receipts to this email."
+        heading-id="profile-details"
+    >
         <form
-            @submit.prevent="form.patch(route('profile.update'))"
-            class="mt-6 space-y-6"
+            class="space-y-5"
+            novalidate
+            @submit.prevent="
+                form.patch(route('profile.update'), { preserveScroll: true })
+            "
         >
-            <div>
-                <InputLabel for="name" value="Name" />
-
+            <Field label="Name" :error="form.errors.name" v-slot="{ control }">
                 <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
                     v-model="form.name"
+                    v-bind="control"
+                    type="text"
                     required
-                    autofocus
                     autocomplete="name"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
-
-            <div>
-                <InputLabel for="email" value="Email" />
-
+            <Field
+                label="Email"
+                :error="form.errors.email"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    v-bind="control"
+                    type="email"
                     required
-                    autocomplete="username"
+                    autocomplete="email"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div v-if="mustVerifyEmail && user.email_verified_at === null">
-                <p class="mt-2 text-sm text-gray-800">
-                    Your email address is unverified.
+            <template v-if="mustVerifyEmail && user.email_verified_at === null">
+                <Notice v-if="status === 'verification-link-sent'">
+                    We sent a new confirmation link to your email.
+                </Notice>
+                <Notice v-else tone="info">
+                    Your email isn't confirmed yet.
                     <Link
                         :href="route('verification.send')"
                         method="post"
                         as="button"
-                        class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        class="text-link"
                     >
-                        Click here to re-send the verification email.
+                        Send the link again
                     </Link>
-                </p>
+                </Notice>
+            </template>
 
-                <div
-                    v-show="status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-green-600"
-                >
-                    A new verification link has been sent to your email address.
-                </div>
-            </div>
-
-            <div class="flex items-center gap-4">
-                <PrimaryButton :disabled="form.processing">Save</PrimaryButton>
-
-                <Transition
-                    enter-active-class="transition ease-in-out"
-                    enter-from-class="opacity-0"
-                    leave-active-class="transition ease-in-out"
-                    leave-to-class="opacity-0"
-                >
-                    <p
-                        v-if="form.recentlySuccessful"
-                        class="text-sm text-gray-600"
-                    >
-                        Saved.
-                    </p>
-                </Transition>
-            </div>
+            <Button type="submit" :loading="form.processing">
+                Save details
+            </Button>
         </form>
-    </section>
+    </ProfileSection>
 </template>

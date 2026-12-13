@@ -5,15 +5,13 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createSSRApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { vRevealSSR } from './directives/reveal';
-
-// The brand name is fixed ("Gooditems", lowercase i); it does not follow APP_NAME.
-const appName = 'Gooditems';
+import { pageTitle } from './pageTitle';
 
 createServer((page) =>
     createInertiaApp({
         page,
         render: renderToString,
-        title: (title) => (title ? `${title} · ${appName}` : appName),
+        title: (title) => pageTitle(title, page.props.appName),
         resolve: (name) =>
             resolvePageComponent(
                 `./Pages/${name}.vue`,

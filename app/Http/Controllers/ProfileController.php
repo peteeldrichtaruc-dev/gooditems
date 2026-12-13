@@ -37,6 +37,8 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Your details are saved.']);
+
         return Redirect::route('profile.edit');
     }
 
@@ -57,6 +59,8 @@ class ProfileController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Your account is deleted.']);
 
         return Redirect::to('/');
     }

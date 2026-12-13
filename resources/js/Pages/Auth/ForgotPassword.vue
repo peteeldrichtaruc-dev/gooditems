@@ -1,63 +1,78 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
+import Button from '@/Components/Button.vue';
+import Field from '@/Components/Field.vue';
+import Notice from '@/Components/Notice.vue';
 import TextInput from '@/Components/TextInput.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import Turnstile from '@/Components/Turnstile.vue';
+import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineProps<{
     status?: string;
 }>();
 
+const turnstile = ref<InstanceType<typeof Turnstile> | null>(null);
+const checking = ref(false);
+
 const form = useForm({
+    turnstile_token: '',
     email: '',
 });
 
-const submit = () => {
-    form.post(route('password.email'));
+const submit = async () => {
+    checking.value = true;
+    await turnstile.value?.whenReady();
+    checking.value = false;
+
+    // Tokens work once: get a fresh one after every attempt, sent or not.
+    form.post(route('password.email'), {
+        onFinish: () => turnstile.value?.reset(),
+    });
 };
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Forgot Password" />
+    <AuthLayout
+        title="Reset your password"
+        intro="Enter the email you signed up with. We'll send you a link to choose a new password."
+    >
+        <Notice v-if="status" class="mb-5">{{ status }}</Notice>
 
-        <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? No problem. Just let us know your email
-            address and we will email you a password reset link that will allow
-            you to choose a new one.
-        </div>
-
-        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
+        <form class="space-y-5" novalidate @submit.prevent="submit">
+            <Field
+                label="Email"
+                :error="form.errors.email"
+                v-slot="{ control }"
+            >
                 <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    v-bind="control"
+                    type="email"
                     required
                     autofocus
                     autocomplete="username"
                 />
+            </Field>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
+            <Turnstile
+                ref="turnstile"
+                v-model="form.turnstile_token"
+                :error="form.errors.turnstile_token"
+                action="password-reset"
+                appearance="always"
+            />
 
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Email Password Reset Link
-                </PrimaryButton>
-            </div>
+            <Button type="submit" block :loading="checking || form.processing">
+                Email me a reset link
+            </Button>
         </form>
-    </GuestLayout>
+
+        <template #after>
+            <p>
+                Remembered it?
+                <Link :href="route('login')" class="text-link">Log in</Link>
+            </p>
+        </template>
+    </AuthLayout>
 </template>

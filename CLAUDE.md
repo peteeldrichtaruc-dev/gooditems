@@ -13,8 +13,8 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 
 ## Running locally (Docker, https://gooditems.test)
 - Up: `docker compose up -d --wait` · Down: `docker compose down`
-- Services: `nginx` (TLS, mkcert cert in `docker/nginx/certs`), `app` (php-fpm 8.4), `queue`, `ssr` (installs packages, runs `npm run build`, then serves SSR), `mysql` 8.4.
-- Container env (DB, APP_URL, `INERTIA_SSR_URL`) is set in `compose.yaml` and overrides `.env`.
+- Services: `nginx` (TLS, mkcert cert in `docker/nginx/certs`), `app` (php-fpm 8.4), `queue`, `ssr` (installs packages, runs `npm run build`, then serves SSR), `mysql` 8.4, `mailpit` (catches all local mail; inbox at http://localhost:8025).
+- All config lives in `.env` (copy `.env.example` on a fresh clone). After changing it, run `docker compose restart app queue` (and `restart ssr` if a `VITE_` variable changed).
 - **Front-end changes are not hot-reloaded.** After editing Vue/TS/CSS, rebuild with `docker compose restart ssr` and wait for it to be healthy (`docker compose ps`), then reload the browser. PHP changes apply on reload.
 - Needs `127.0.0.1 gooditems.test` in the Windows hosts file. Regenerate cert: `mkcert -cert-file docker/nginx/certs/gooditems.test.pem -key-file docker/nginx/certs/gooditems.test-key.pem gooditems.test localhost 127.0.0.1`
 

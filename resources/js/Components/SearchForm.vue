@@ -33,7 +33,9 @@ const submit = () => {
         class="flex w-full"
         @submit.prevent="submit"
     >
-        <label :for="id" class="sr-only">Search Gooditems</label>
+        <label :for="id" class="sr-only"
+            >Search {{ $page.props.appName }}</label
+        >
         <div
             class="flex min-w-0 flex-1 items-center gap-2 border-board border-r-0 border-ink bg-board px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
             :class="[

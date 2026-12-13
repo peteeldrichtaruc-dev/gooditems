@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
+/* Single-line text control. Use inside <Field> and bind its `control`. */
 const model = defineModel<string>({ required: true });
 
 const input = ref<HTMLInputElement | null>(null);
@@ -15,9 +16,5 @@ defineExpose({ focus: () => input.value?.focus() });
 </script>
 
 <template>
-    <input
-        class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-        v-model="model"
-        ref="input"
-    />
+    <input ref="input" v-model="model" class="control h-11" />
 </template>

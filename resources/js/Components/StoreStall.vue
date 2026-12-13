@@ -22,7 +22,7 @@ defineProps<{
                 class="flex items-center gap-1 text-sm font-semibold text-board"
             >
                 <BadgeCheck class="h-4 w-4 text-sun" aria-hidden="true" />
-                Checked by Gooditems
+                Checked by {{ $page.props.appName }}
             </span>
         </div>
         <div class="awning-sm" aria-hidden="true" />
