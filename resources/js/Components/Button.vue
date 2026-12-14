@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { LoaderCircle } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import BusyLabel from './BusyLabel.vue';
 import { useRegister } from './register';
 
 /*
@@ -11,6 +11,11 @@ import { useRegister } from './register';
  * - secondary: board fill
  * - danger: ink fill, for destructive actions; the label names the action
  *   ("Delete account"). Never red: red means money (DESIGN.md).
+ *
+ * Busy (DESIGN.md › Loading & feedback): bind `loading` to the request
+ * (form.processing). The button disables at once; the spinner and optional
+ * `loadingLabel` ("Saving…") appear only if the wait passes 200ms, and the
+ * button keeps its width. A link with `method` tracks its own request.
  *
  * Storefront buttons are painted signs (condensed uppercase); in dashboards
  * (product register) they are Barlow 600, sentence case.
@@ -23,6 +28,7 @@ const props = withDefaults(
         href?: string;
         method?: 'get' | 'post' | 'put' | 'patch' | 'delete';
         loading?: boolean;
+        loadingLabel?: string;
         disabled?: boolean;
         block?: boolean;
     }>(),
@@ -32,18 +38,27 @@ const props = withDefaults(
         type: 'button',
         href: undefined,
         method: undefined,
-        loading: false,
+        // Undefined means "never busy": no room is reserved for a spinner.
+        loading: undefined,
+        loadingLabel: undefined,
         disabled: false,
         block: false,
     },
 );
 
 const register = useRegister();
-const inactive = computed(() => props.disabled || props.loading);
+// A link with a method (post, put, delete) is busy while its request runs.
+const sending = ref(false);
+const busy = computed(() => !!props.loading || sending.value);
+const loadable = computed(() => props.loading !== undefined || !!props.method);
+const inactive = computed(() => props.disabled || busy.value);
+const linkEvents = {
+    onStart: () => (sending.value = true),
+    onFinish: () => (sending.value = false),
+};
 
 const classes = computed(() => [
     'inline-flex items-center justify-center gap-2 border-2 border-ink transition-colors duration-feedback ease-market',
-    'disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line disabled:text-board-muted',
     register === 'brand'
         ? [
               'sign',
@@ -53,38 +68,55 @@ const classes = computed(() => [
               'font-semibold',
               props.size === 'md' ? 'h-11 px-4' : 'h-9 px-3 text-sm',
           ],
-    {
-        primary: 'bg-sun text-ink hover:bg-sun-deep',
-        secondary: 'bg-board text-ink hover:bg-board-line',
-        danger: 'bg-ink text-board hover:bg-tarp-deep hover:border-tarp-deep',
-    }[props.variant],
+    // Disabled reads "can't use this"; busy keeps the variant's colours (it's
+    // working, not unavailable) and drops only the hover.
+    props.disabled
+        ? 'cursor-not-allowed border-board-muted bg-board-line text-board-muted'
+        : [
+              {
+                  primary: 'bg-sun text-ink',
+                  secondary: 'bg-board text-ink',
+                  danger: 'bg-ink text-board',
+              }[props.variant],
+              busy.value
+                  ? ''
+                  : {
+                        primary: 'hover:bg-sun-deep',
+                        secondary: 'hover:bg-board-line',
+                        danger: 'hover:border-tarp-deep hover:bg-tarp-deep',
+                    }[props.variant],
+          ],
     props.block ? 'w-full' : '',
-    props.loading ? 'cursor-wait' : '',
+    busy.value ? 'cursor-wait' : '',
 ]);
 </script>
 
 <template>
     <Link
-        v-if="href && !inactive"
+        v-if="href && !disabled"
         :href="href"
         :method="method"
         :as="method && method !== 'get' ? 'button' : 'a'"
-        :class="classes"
+        :disabled="busy || undefined"
+        :aria-busy="busy || undefined"
+        :class="[classes, { 'pointer-events-none': busy }]"
+        v-bind="method && method !== 'get' ? linkEvents : {}"
     >
-        <slot />
+        <BusyLabel v-if="loadable" :busy="busy" :loading-label="loadingLabel">
+            <slot />
+        </BusyLabel>
+        <slot v-else />
     </Link>
     <button
         v-else
         :type="type"
         :disabled="inactive"
-        :aria-busy="loading || undefined"
+        :aria-busy="busy || undefined"
         :class="classes"
     >
-        <LoaderCircle
-            v-if="loading"
-            class="h-5 w-5 shrink-0 motion-safe:animate-spin"
-            aria-hidden="true"
-        />
-        <slot />
+        <BusyLabel v-if="loadable" :busy="busy" :loading-label="loadingLabel">
+            <slot />
+        </BusyLabel>
+        <slot v-else />
     </button>
 </template>

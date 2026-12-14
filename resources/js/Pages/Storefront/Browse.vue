@@ -6,6 +6,7 @@ import EmptyState from '@/Components/EmptyState.vue';
 import PageMeta from '@/Components/PageMeta.vue';
 import Pagination from '@/Components/Pagination.vue';
 import ProductBoard from '@/Components/ProductBoard.vue';
+import { useBusy } from '@/composables/useBusy';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { BrowseFilters, BrowsePageProps } from '@/types/storefront';
 import { Link, router } from '@inertiajs/vue3';
@@ -56,10 +57,14 @@ function query(overrides: Partial<BrowseFilters> = {}) {
     };
 }
 
+const { busy: applying, track } = useBusy();
+
 function apply() {
+    if (applying.value) return;
     router.get(here.value, query(), {
         preserveScroll: true,
         preserveState: true,
+        ...track,
     });
     showFilters.value = false;
 }
@@ -321,7 +326,7 @@ const sorts = [
                         >
 
                         <div class="flex flex-wrap items-center gap-3">
-                            <Button type="submit" size="sm"
+                            <Button type="submit" size="sm" :loading="applying"
                                 >Show results</Button
                             >
                             <Link

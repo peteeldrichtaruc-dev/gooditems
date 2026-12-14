@@ -70,7 +70,10 @@ class ProductPageController extends Controller
                     'shipping_fee_cents' => $product->store->shipping_fee_cents,
                 ],
             ],
-            'related' => StorefrontProductResource::collection($this->related($product))->resolve(),
+            // Below the fold and not the page's main content: loaded right after the
+            // page, with skeleton boards in its place (DESIGN.md › Loading & feedback).
+            'related' => Inertia::defer(fn () => StorefrontProductResource::collection($this->related($product))->resolve()),
+            'hasRelated' => $product->category_id !== null,
             'can' => [
                 // The seller sees "This is your product" instead of the buy area.
                 'edit' => $canEdit,

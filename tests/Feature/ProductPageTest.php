@@ -80,7 +80,7 @@ it('treats everyone else as a shopper', function (Closure $who) {
     'admin' => [fn () => User::factory()->admin()->create()],
 ]);
 
-it('suggests related products from the category, then the aisle', function () {
+it('loads related products after the page, from the category, then the aisle', function () {
     $aisle = Category::factory()->create();
     $mugs = Category::factory()->childOf($aisle)->create();
     $plates = Category::factory()->childOf($aisle)->create();
@@ -94,13 +94,20 @@ it('suggests related products from the category, then the aisle', function () {
 
     $this->get("/products/{$product->slug}")
         ->assertInertia(fn (Assert $page) => $page
-            ->has('related', 4)
-            ->where('related.0.slug', $sameCategory->slug)
-            ->where('related.1.slug', fn (string $slug) => $sameAisle->pluck('slug')->contains($slug)));
+            // Not in the first response: the page shows skeleton boards for it.
+            ->missing('related')
+            ->where('hasRelated', true)
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->has('related', 4)
+                ->where('related.0.slug', $sameCategory->slug)
+                ->where('related.1.slug', fn (string $slug) => $sameAisle->pluck('slug')->contains($slug))));
 });
 
 it('leaves out related products when there’s no category', function () {
     $product = Product::factory()->published()->create(['category_id' => null]);
 
-    $this->get("/products/{$product->slug}")->assertInertia(fn (Assert $page) => $page->where('related', []));
+    $this->get("/products/{$product->slug}")->assertInertia(fn (Assert $page) => $page
+        // No category, so no space is held for related products.
+        ->where('hasRelated', false)
+        ->loadDeferredProps(fn (Assert $reload) => $reload->where('related', [])));
 });

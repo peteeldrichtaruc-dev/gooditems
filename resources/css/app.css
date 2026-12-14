@@ -146,7 +146,26 @@
     animation: bump 300ms theme('transitionTimingFunction.market');
 }
 
+/*
+ * Page navigation progress (Inertia's bar, DESIGN.md › Loading & feedback):
+ * a 3px sun strip along the top edge, over the tarp header. No glow, no
+ * spinner. html-prefixed to win over the styles Inertia injects.
+ */
+html #nprogress .bar {
+    background: theme('colors.sun.DEFAULT');
+    height: 3px;
+    z-index: 60;
+}
+
+html #nprogress .peg {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    html #nprogress .bar {
+        transition: none !important;
+    }
+
     .reveal-pending {
         opacity: 1;
         transform: none;
@@ -222,6 +241,25 @@
         background: theme('colors.tarp.DEFAULT');
         -webkit-mask: radial-gradient(0.75rem at 0.75rem 100%, #000 98%, transparent) 0 0 / 1.5rem 0.75rem repeat-x;
         mask: radial-gradient(0.75rem at 0.75rem 100%, #000 98%, transparent) 0 0 / 1.5rem 0.75rem repeat-x;
+    }
+
+    /*
+     * Status tabs row (DESIGN.md › Status tabs). The grey baseline is an inset
+     * shadow, not a border, so the current tab's 2px ink underline can sit on
+     * it without hanging past the row: with overflow-x the row also scrolls
+     * vertically, and a 1px overhang showed scrollbars. Scrolls sideways on
+     * phones by swipe and keyboard focus, with no scrollbar.
+     */
+    .tab-row {
+        display: flex;
+        gap: theme('spacing.1');
+        overflow-x: auto;
+        overflow-y: hidden;
+        box-shadow: inset 0 -1px 0 theme('colors.board.line');
+        scrollbar-width: none;
+    }
+    .tab-row::-webkit-scrollbar {
+        display: none;
     }
 
     /* Horizontal scroller that fades at its right edge, so a cut-off item reads as "more this way". */

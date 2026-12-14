@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import LoadingOverlay from '@/Components/LoadingOverlay.vue';
 import Toaster from '@/Components/Toaster.vue';
 import Wordmark from '@/Components/Wordmark.vue';
 import { provideRegister } from '@/Components/register';
+import { logOut, signingOut } from '@/logout';
 import type { Abilities } from '@/types';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
@@ -247,15 +249,14 @@ onBeforeUnmount(() => {
                     <ArrowLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
                     Back to the shop
                 </Link>
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
+                <button
+                    type="button"
                     class="flex h-11 w-full items-center gap-3 px-3 text-left font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                    @click="logOut"
                 >
                     <LogOut class="h-5 w-5 shrink-0" aria-hidden="true" />
                     Log out
-                </Link>
+                </button>
             </div>
         </aside>
 
@@ -275,5 +276,6 @@ onBeforeUnmount(() => {
         </div>
 
         <Toaster />
+        <LoadingOverlay :show="signingOut" message="Signing you out…" />
     </div>
 </template>

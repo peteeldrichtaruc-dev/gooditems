@@ -3,11 +3,12 @@ import { categoryIcon } from '@/Components/categoryIcons';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
 import ProductBoard from '@/Components/ProductBoard.vue';
+import ProductBoardSkeleton from '@/Components/ProductBoardSkeleton.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { ProductPageProps } from '@/types/storefront';
-import { Link } from '@inertiajs/vue3';
+import { Deferred, Link } from '@inertiajs/vue3';
 import {
     BadgeCheck,
     ChevronRight,
@@ -316,37 +317,59 @@ const quantity = ref(1);
                 </div>
             </div>
 
+            <!--
+                Related products are deferred: they load right after the page.
+                Until then the section holds four skeleton boards in the same
+                grid, so nothing below moves when they arrive. If the aisle has
+                nothing else, the section goes away.
+            -->
             <section
-                v-if="related.length"
+                v-if="hasRelated && (related === undefined || related.length)"
                 aria-labelledby="related-title"
                 class="mt-14"
             >
                 <h2 id="related-title" class="sign text-4xl md:text-5xl">
                     More from this aisle
                 </h2>
-                <ul
-                    v-reveal.stagger
-                    class="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
-                >
-                    <li
-                        v-for="(item, i) in related"
-                        :key="item.slug"
-                        class="lift flex"
+                <Deferred data="related">
+                    <template #fallback>
+                        <ul
+                            class="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
+                            aria-busy="true"
+                        >
+                            <li v-for="n in 4" :key="n" class="flex">
+                                <ProductBoardSkeleton class="w-full" />
+                            </li>
+                        </ul>
+                        <p class="sr-only" role="status">
+                            Loading more from this aisle…
+                        </p>
+                    </template>
+
+                    <ul
+                        v-reveal.stagger
+                        class="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
                     >
-                        <ProductBoard
-                            class="w-full"
-                            :href="route('products.show', item.slug)"
-                            :name="item.name"
-                            :price-cents="item.price_cents"
-                            :stock="item.stock"
-                            :store-name="item.store.name"
-                            :stall="item.store.stall"
-                            :image-src="item.image_url"
-                            :icon="categoryIcon(item.category_icon)"
-                            :tone="tones[i % tones.length]"
-                        />
-                    </li>
-                </ul>
+                        <li
+                            v-for="(item, i) in related"
+                            :key="item.slug"
+                            class="lift flex"
+                        >
+                            <ProductBoard
+                                class="w-full"
+                                :href="route('products.show', item.slug)"
+                                :name="item.name"
+                                :price-cents="item.price_cents"
+                                :stock="item.stock"
+                                :store-name="item.store.name"
+                                :stall="item.store.stall"
+                                :image-src="item.image_url"
+                                :icon="categoryIcon(item.category_icon)"
+                                :tone="tones[i % tones.length]"
+                            />
+                        </li>
+                    </ul>
+                </Deferred>
             </section>
         </div>
     </StorefrontLayout>

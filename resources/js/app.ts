@@ -27,7 +27,10 @@ createInertiaApp({
             .directive('reveal', vReveal)
             .mount(el);
     },
+    // Page navigation: Inertia's bar, shown only if a visit passes 200ms.
+    // Colour, height and reduced motion are styled in app.css (#nprogress).
     progress: {
-        color: '#F2C230',
+        delay: 200,
+        showSpinner: false,
     },
 });

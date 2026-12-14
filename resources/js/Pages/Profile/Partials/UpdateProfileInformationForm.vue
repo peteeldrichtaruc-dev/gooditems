@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import BusyLabel from '@/Components/BusyLabel.vue';
 import Button from '@/Components/Button.vue';
 import Field from '@/Components/Field.vue';
 import Notice from '@/Components/Notice.vue';
 import TextInput from '@/Components/TextInput.vue';
 import type { User } from '@/types';
-import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
 import ProfileSection from './ProfileSection.vue';
 
 defineProps<{
@@ -19,6 +20,12 @@ const form = useForm({
     name: user.name,
     email: user.email,
 });
+
+const resend = useForm({});
+const resendLink = () => {
+    if (resend.processing) return;
+    resend.post(route('verification.send'), { preserveScroll: true });
+};
 </script>
 
 <template>
@@ -31,6 +38,7 @@ const form = useForm({
             class="space-y-5"
             novalidate
             @submit.prevent="
+                form.processing ||
                 form.patch(route('profile.update'), { preserveScroll: true })
             "
         >
@@ -64,14 +72,19 @@ const form = useForm({
                 </Notice>
                 <Notice v-else tone="info">
                     Your email isn't confirmed yet.
-                    <Link
-                        :href="route('verification.send')"
-                        method="post"
-                        as="button"
-                        class="text-link"
+                    <button
+                        type="button"
+                        class="text-link disabled:cursor-wait"
+                        :disabled="resend.processing"
+                        :aria-busy="resend.processing || undefined"
+                        @click="resendLink"
                     >
-                        Send the link again
-                    </Link>
+                        <BusyLabel
+                            :busy="resend.processing"
+                            loading-label="Sending…"
+                            >Send the link again</BusyLabel
+                        >
+                    </button>
                 </Notice>
             </template>
 

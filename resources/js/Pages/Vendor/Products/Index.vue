@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Badge from '@/Components/Badge.vue';
+import BusyLabel from '@/Components/BusyLabel.vue';
 import Button from '@/Components/Button.vue';
 import DataTable, { type Column } from '@/Components/DataTable.vue';
 import Pagination from '@/Components/Pagination.vue';
 import Price from '@/Components/Price.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { useBusy } from '@/composables/useBusy';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { Paginated } from '@/types';
 import type { VendorProductRow } from '@/types/vendor';
@@ -40,7 +42,10 @@ const columns: Column[] = [
 
 const q = ref(props.filters.q);
 
+const { busy: searching, track } = useBusy();
+
 function search() {
+    if (searching.value) return;
     router.get(
         route('vendor.products.index'),
         {
@@ -50,7 +55,7 @@ function search() {
                     ? undefined
                     : props.filters.status,
         },
-        { preserveState: true, preserveScroll: true },
+        { preserveState: true, preserveScroll: true, ...track },
     );
 }
 </script>
@@ -69,9 +74,7 @@ function search() {
         <div v-if="counts.all" class="space-y-5">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <nav aria-label="Filter products by status">
-                    <ul
-                        class="flex gap-1 overflow-x-auto border-b border-board-line"
-                    >
+                    <ul class="tab-row scroll-cue">
                         <li
                             v-for="tab in tabs"
                             :key="tab.status"
@@ -87,7 +90,7 @@ function search() {
                                         q: filters.q || undefined,
                                     })
                                 "
-                                class="-mb-px flex h-11 items-center gap-2 border-b-2 px-3 font-semibold"
+                                class="flex h-11 items-center gap-2 border-b-2 px-3 font-semibold"
                                 :class="
                                     filters.status === tab.status
                                         ? 'border-ink text-ink'
@@ -125,9 +128,17 @@ function search() {
                     />
                     <button
                         type="submit"
-                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-board hover:bg-ink/90"
+                        :disabled="searching"
+                        :aria-busy="searching || undefined"
+                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-board hover:bg-ink/90 disabled:cursor-wait"
                     >
-                        <Search class="h-5 w-5" aria-hidden="true" />
+                        <BusyLabel
+                            :busy="searching"
+                            status="Searching…"
+                            replace
+                        >
+                            <Search class="h-5 w-5" aria-hidden="true" />
+                        </BusyLabel>
                         <span class="sr-only">Search</span>
                     </button>
                 </form>

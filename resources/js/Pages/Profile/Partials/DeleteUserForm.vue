@@ -21,6 +21,7 @@ const confirmUserDeletion = () => {
 };
 
 const deleteUser = () => {
+    if (form.processing) return; // no double submits
     form.delete(route('profile.destroy'), {
         preserveScroll: true,
         onSuccess: () => closeModal(),

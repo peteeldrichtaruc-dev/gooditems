@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { announcement } from '@/announcer';
 import { dismissToast, pauseToast, scheduleToast, toasts } from '@/toasts';
 import { CircleAlert, CircleCheck, X } from 'lucide-vue-next';
+import { onMounted, ref } from 'vue';
 
 /*
  * Renders the toast store (resources/js/toasts.ts), fed by `toast` flash data.
@@ -8,11 +10,18 @@ import { CircleAlert, CircleCheck, X } from 'lucide-vue-next';
  * while hovered or focused. Errors are assertive (role=alert) and stay until
  * dismissed. Both live regions are always in the DOM so screen readers hear
  * new messages. Mounted once in each layout.
+ *
+ * Toasts render only once mounted: a page that lands with a flash toast has
+ * it in the store before hydration, but the server rendered an empty list,
+ * so showing it in the first client render would be a hydration mismatch.
  */
 const regions = [
     { type: 'error', role: 'alert', live: 'assertive' },
     { type: 'success', role: 'status', live: 'polite' },
 ] as const;
+
+const mounted = ref(false);
+onMounted(() => (mounted.value = true));
 </script>
 
 <template>
@@ -32,7 +41,9 @@ const regions = [
             leave-to-class="opacity-0"
         >
             <li
-                v-for="toast in toasts.filter((t) => t.type === region.type)"
+                v-for="toast in mounted
+                    ? toasts.filter((t) => t.type === region.type)
+                    : []"
                 :key="toast.id"
                 class="pointer-events-auto flex items-start gap-3 border-2 border-ink bg-board py-3 pl-4 pr-2 text-ink shadow-lift"
                 @mouseenter="pauseToast(toast)"
@@ -64,4 +75,8 @@ const regions = [
             </li>
         </TransitionGroup>
     </div>
+    <!-- Status messages that aren't toasts ("Saving…"), see announcer.ts. -->
+    <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {{ announcement }}
+    </p>
 </template>

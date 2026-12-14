@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
+import LoadingOverlay from '@/Components/LoadingOverlay.vue';
 import SearchForm from '@/Components/SearchForm.vue';
 import Toaster from '@/Components/Toaster.vue';
 import Wordmark from '@/Components/Wordmark.vue';
+import { logOut, signingOut } from '@/logout';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
 import { computed } from 'vue';
@@ -109,13 +111,13 @@ const basketCount = 0;
                                 <DropdownLink :href="route('profile.edit')"
                                     >Your profile</DropdownLink
                                 >
-                                <DropdownLink
-                                    :href="route('logout')"
-                                    method="post"
-                                    as="button"
+                                <button
+                                    type="button"
+                                    class="block w-full px-4 py-2.5 text-start text-base leading-5 text-ink transition-colors hover:bg-sun/40 focus:outline-none focus-visible:bg-sun/60"
+                                    @click="logOut"
                                 >
                                     Log out
-                                </DropdownLink>
+                                </button>
                             </template>
                         </Dropdown>
                     </template>
@@ -274,5 +276,6 @@ const basketCount = 0;
         </footer>
 
         <Toaster />
+        <LoadingOverlay :show="signingOut" message="Signing you out…" />
     </div>
 </template>

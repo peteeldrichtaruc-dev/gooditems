@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useBusy } from '@/composables/useBusy';
 import { router, usePage } from '@inertiajs/vue3';
 import { Search } from 'lucide-vue-next';
 import { ref, useId } from 'vue';
+import BusyLabel from './BusyLabel.vue';
 
 /* Storefront search. A plain GET form, so it also works before JS loads. */
 withDefaults(
@@ -22,10 +24,14 @@ const current = new URLSearchParams(usePage().url.split('?')[1] ?? '').get('q');
 const q = ref(current ?? '');
 const id = useId();
 
+const { busy, track } = useBusy();
+
 const submit = () => {
+    if (busy.value) return;
     router.get(
         route('products.index'),
         q.value.trim() ? { q: q.value.trim() } : {},
+        track,
     );
 };
 </script>
@@ -67,10 +73,14 @@ const submit = () => {
         </div>
         <button
             type="submit"
-            class="sign shrink-0 border-2 border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep"
+            :disabled="busy"
+            :aria-busy="busy || undefined"
+            class="sign shrink-0 border-2 border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep disabled:cursor-wait"
             :class="size === 'lg' ? 'h-14 text-2xl' : 'h-11 text-xl'"
         >
-            Find
+            <BusyLabel :busy="busy" status="Searching…" replace>
+                Find
+            </BusyLabel>
         </button>
     </form>
 </template>

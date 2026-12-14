@@ -25,6 +25,7 @@ const form = useForm({
 });
 
 const submit = async () => {
+    if (checking.value || form.processing) return; // no double submits
     checking.value = true;
     await turnstile.value?.whenReady();
     checking.value = false;

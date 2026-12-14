@@ -39,12 +39,14 @@ const decisionError = computed(
 );
 
 function approve() {
+    if (approveForm.processing) return; // no double submits
     approveForm.post(route('admin.stores.approve', props.store.id), {
         onFinish: () => (confirmingApprove.value = false),
     });
 }
 
 function reject() {
+    if (rejectForm.processing) return; // no double submits
     rejectForm.post(route('admin.stores.reject', props.store.id), {
         onSuccess: () => (rejecting.value = false),
         onError: (errors) => {

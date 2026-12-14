@@ -60,6 +60,7 @@ const focusFirstError = () =>
     );
 
 function save() {
+    if (form.processing) return; // no double submits
     const options = {
         preserveScroll: 'errors' as const,
         onError: focusFirstError,

@@ -19,6 +19,7 @@ const form = useForm({
 });
 
 const updatePassword = () => {
+    if (form.processing) return; // no double submits
     form.put(route('password.update'), {
         preserveScroll: true,
         onSuccess: () => {

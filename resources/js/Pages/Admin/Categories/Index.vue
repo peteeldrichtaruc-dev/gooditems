@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BusyLabel from '@/Components/BusyLabel.vue';
 import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
@@ -6,6 +7,7 @@ import type { AdminCategory, AdminCategoryWithChildren } from '@/types/admin';
 import type { CategoryIcon } from '@/types/storefront';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, Plus, Tags } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 /*
  * The category tree, one level deep: top-level categories (the storefront's
@@ -14,11 +16,21 @@ import { ArrowDown, ArrowUp, Plus, Tags } from 'lucide-vue-next';
  */
 defineProps<{ categories: AdminCategoryWithChildren[] }>();
 
+// One move at a time: every reorder button waits while one is saving, and
+// the one pressed shows the spinner (after the loading delay).
+const moving = ref<string | null>(null);
+
 function move(category: AdminCategory, direction: 'up' | 'down') {
+    if (moving.value) return;
     router.post(
         route('admin.categories.move', category.id),
         { direction },
-        { preserveScroll: true, preserveState: true },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onStart: () => (moving.value = `${category.id}-${direction}`),
+            onFinish: () => (moving.value = null),
+        },
     );
 }
 </script>
@@ -79,10 +91,20 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                             <button
                                 type="button"
                                 class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
-                                :disabled="index === 0"
+                                :disabled="index === 0 || moving !== null"
+                                :aria-busy="
+                                    moving === `${category.id}-up` || undefined
+                                "
                                 @click="move(category, 'up')"
                             >
-                                <ArrowUp class="h-5 w-5" aria-hidden="true" />
+                                <BusyLabel
+                                    :busy="moving === `${category.id}-up`"
+                                    status="Moving…"
+                                    replace
+                                    ><ArrowUp
+                                        class="h-5 w-5"
+                                        aria-hidden="true"
+                                /></BusyLabel>
                                 <span class="sr-only"
                                     >Move {{ category.name }} up</span
                                 >
@@ -90,10 +112,24 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                             <button
                                 type="button"
                                 class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
-                                :disabled="index === categories.length - 1"
+                                :disabled="
+                                    index === categories.length - 1 ||
+                                    moving !== null
+                                "
+                                :aria-busy="
+                                    moving === `${category.id}-down` ||
+                                    undefined
+                                "
                                 @click="move(category, 'down')"
                             >
-                                <ArrowDown class="h-5 w-5" aria-hidden="true" />
+                                <BusyLabel
+                                    :busy="moving === `${category.id}-down`"
+                                    status="Moving…"
+                                    replace
+                                    ><ArrowDown
+                                        class="h-5 w-5"
+                                        aria-hidden="true"
+                                /></BusyLabel>
                                 <span class="sr-only"
                                     >Move {{ category.name }} down</span
                                 >
@@ -128,13 +164,22 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                                 <button
                                     type="button"
                                     class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
-                                    :disabled="childIndex === 0"
+                                    :disabled="
+                                        childIndex === 0 || moving !== null
+                                    "
+                                    :aria-busy="
+                                        moving === `${child.id}-up` || undefined
+                                    "
                                     @click="move(child, 'up')"
                                 >
-                                    <ArrowUp
-                                        class="h-5 w-5"
-                                        aria-hidden="true"
-                                    />
+                                    <BusyLabel
+                                        :busy="moving === `${child.id}-up`"
+                                        status="Moving…"
+                                        replace
+                                        ><ArrowUp
+                                            class="h-5 w-5"
+                                            aria-hidden="true"
+                                    /></BusyLabel>
                                     <span class="sr-only"
                                         >Move {{ child.name }} up</span
                                     >
@@ -144,14 +189,23 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                                     class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
                                     :disabled="
                                         childIndex ===
-                                        category.children.length - 1
+                                            category.children.length - 1 ||
+                                        moving !== null
+                                    "
+                                    :aria-busy="
+                                        moving === `${child.id}-down` ||
+                                        undefined
                                     "
                                     @click="move(child, 'down')"
                                 >
-                                    <ArrowDown
-                                        class="h-5 w-5"
-                                        aria-hidden="true"
-                                    />
+                                    <BusyLabel
+                                        :busy="moving === `${child.id}-down`"
+                                        status="Moving…"
+                                        replace
+                                        ><ArrowDown
+                                            class="h-5 w-5"
+                                            aria-hidden="true"
+                                    /></BusyLabel>
                                     <span class="sr-only"
                                         >Move {{ child.name }} down</span
                                     >

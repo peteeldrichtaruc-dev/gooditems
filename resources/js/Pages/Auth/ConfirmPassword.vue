@@ -14,6 +14,7 @@ const form = useForm({
 });
 
 const submit = () => {
+    if (form.processing) return; // no double submits
     form.post(route('password.confirm'), {
         onFinish: () => {
             form.reset();

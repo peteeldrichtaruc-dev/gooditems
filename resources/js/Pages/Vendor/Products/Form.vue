@@ -140,6 +140,7 @@ const submitLabel = computed(() => {
 });
 
 function save() {
+    if (form.processing) return; // no double submits
     form.images = photos.value.map((photo) =>
         photo.id !== null
             ? { id: photo.id, alt: photo.alt }

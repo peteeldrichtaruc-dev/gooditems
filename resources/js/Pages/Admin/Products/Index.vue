@@ -8,6 +8,7 @@ import Price from '@/Components/Price.vue';
 import SelectInput from '@/Components/SelectInput.vue';
 import TextareaInput from '@/Components/TextareaInput.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { useBusy } from '@/composables/useBusy';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { Paginated } from '@/types';
 import { manilaDate } from '@/types/admin';
@@ -49,11 +50,14 @@ const columns: Column[] = [
 const q = ref(props.filters.q);
 const store = ref<number>(props.filters.store ?? 0);
 
+const { busy: filtering, track } = useBusy();
+
 function filter() {
+    if (filtering.value) return;
     router.get(
         route('admin.products.index'),
         { q: q.value || undefined, store: store.value || undefined },
-        { preserveState: true, preserveScroll: true },
+        { preserveState: true, preserveScroll: true, ...track },
     );
 }
 
@@ -71,6 +75,7 @@ function close() {
 }
 
 function unpublish() {
+    if (form.processing) return; // no double submits
     if (!target.value) return;
     form.post(route('admin.products.unpublish', target.value.id), {
         preserveScroll: true,
@@ -122,7 +127,7 @@ function unpublish() {
                         ]"
                     />
                 </div>
-                <Button type="submit" variant="secondary">
+                <Button type="submit" variant="secondary" :loading="filtering">
                     <Search class="h-4 w-4" aria-hidden="true" />
                     Search
                 </Button>

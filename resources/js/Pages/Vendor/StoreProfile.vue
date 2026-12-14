@@ -39,6 +39,7 @@ const host = computed(() =>
 );
 
 function save() {
+    if (form.processing) return; // no double submits
     // Files travel in a multipart POST, so the PUT is spoofed. Blank fee = not set yet.
     form.transform((data) => ({
         ...data,

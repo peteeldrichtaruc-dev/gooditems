@@ -57,9 +57,7 @@ const rowKey = (row: AdminStoreRow) => row.id;
     <DashboardLayout area="admin" title="Stores">
         <div class="space-y-5">
             <nav aria-label="Filter stores by status">
-                <ul
-                    class="flex gap-1 overflow-x-auto border-b border-board-line"
-                >
+                <ul class="tab-row scroll-cue">
                     <li v-for="tab in tabs" :key="tab.status" class="shrink-0">
                         <Link
                             :href="
@@ -67,7 +65,7 @@ const rowKey = (row: AdminStoreRow) => row.id;
                                     status: tab.status,
                                 })
                             "
-                            class="-mb-px flex h-11 items-center gap-2 border-b-2 px-3 font-semibold"
+                            class="flex h-11 items-center gap-2 border-b-2 px-3 font-semibold"
                             :class="
                                 status === tab.status
                                     ? 'border-ink text-ink'

@@ -6,7 +6,10 @@ import DataTable, { type Column } from '@/Components/DataTable.vue';
 import Field from '@/Components/Field.vue';
 import Modal from '@/Components/Modal.vue';
 import Pagination from '@/Components/Pagination.vue';
+import ProductBoardSkeleton from '@/Components/ProductBoardSkeleton.vue';
 import SelectInput from '@/Components/SelectInput.vue';
+import Skeleton from '@/Components/Skeleton.vue';
+import StoreStallSkeleton from '@/Components/StoreStallSkeleton.vue';
 import TextareaInput from '@/Components/TextareaInput.vue';
 import TextInput from '@/Components/TextInput.vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
@@ -137,8 +140,12 @@ const product = props.register === 'product';
                     <Button>Save store</Button>
                     <Button variant="secondary">Cancel</Button>
                     <Button variant="danger">Delete store</Button>
-                    <Button :loading="saving" @click="fakeSave">
-                        {{ saving ? 'Saving…' : 'Try loading' }}
+                    <Button
+                        :loading="saving"
+                        loading-label="Saving…"
+                        @click="fakeSave"
+                    >
+                        Try loading
                     </Button>
                     <Button disabled>Disabled</Button>
                 </div>
@@ -239,6 +246,38 @@ const product = props.register === 'product';
                     <Badge tone="sun">Pending review</Badge>
                     <Badge tone="ink">Suspended</Badge>
                 </div>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="skeletons">
+                <h2
+                    id="skeletons"
+                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                >
+                    Skeletons
+                </h2>
+                <p class="max-w-prose">
+                    Only for content that loads after the page (deferred props,
+                    partial reloads, load more). The pulse starts after 200ms.
+                </p>
+                <div class="board max-w-md space-y-3 p-4" aria-hidden="true">
+                    <div class="flex items-center gap-3">
+                        <Skeleton variant="circle" class="w-10" />
+                        <p class="flex-1 font-semibold">
+                            <Skeleton variant="text" class="w-1/2" />
+                        </p>
+                    </div>
+                    <Skeleton variant="line" class="w-full" />
+                    <Skeleton variant="line" class="w-3/4" />
+                    <Skeleton class="h-24 w-full" />
+                </div>
+                <ul class="grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3">
+                    <li class="flex">
+                        <ProductBoardSkeleton class="w-full" />
+                    </li>
+                    <li class="col-span-2 flex items-start md:col-span-2">
+                        <StoreStallSkeleton class="w-full" />
+                    </li>
+                </ul>
             </section>
 
             <section class="space-y-4" aria-labelledby="table">

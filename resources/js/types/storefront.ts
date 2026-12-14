@@ -73,7 +73,10 @@ export interface ProductPageProps {
             shipping_fee_cents: number | null;
         };
     };
-    related: StorefrontProduct[];
+    /** Deferred: undefined until it loads after the page. */
+    related?: StorefrontProduct[];
+    /** Whether to hold space for related products (the product has a category). */
+    hasRelated: boolean;
     can: { edit: boolean };
     /** Only for the product's own seller. */
     editUrl: string | null;

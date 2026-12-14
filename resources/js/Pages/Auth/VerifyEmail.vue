@@ -2,6 +2,7 @@
 import Button from '@/Components/Button.vue';
 import Notice from '@/Components/Notice.vue';
 import AuthLayout from '@/Layouts/AuthLayout.vue';
+import { logOut, signingOut } from '@/logout';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -15,6 +16,7 @@ const email = computed(() => page.props.auth.user?.email);
 const form = useForm({});
 
 const submit = () => {
+    if (form.processing) return; // no double submits
     form.post(route('verification.send'));
 };
 
@@ -46,8 +48,8 @@ const verificationLinkSent = computed(
                 </Button>
                 <Button
                     variant="secondary"
-                    :href="route('logout')"
-                    method="post"
+                    :loading="signingOut"
+                    @click="logOut"
                 >
                     Log out
                 </Button>
