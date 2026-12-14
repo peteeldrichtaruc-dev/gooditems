@@ -8,6 +8,7 @@ import UpdateProfileInformationForm from './Partials/UpdateProfileInformationFor
 defineProps<{
     mustVerifyEmail?: boolean;
     status?: string;
+    canDeleteAccount: boolean;
 }>();
 </script>
 
@@ -24,7 +25,7 @@ defineProps<{
                     :status="status"
                 />
                 <UpdatePasswordForm />
-                <DeleteUserForm />
+                <DeleteUserForm :can-delete="canDeleteAccount" />
             </div>
         </div>
     </StorefrontLayout>

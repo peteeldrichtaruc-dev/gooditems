@@ -3,14 +3,19 @@
 namespace Database\Seeders;
 
 use App\Enums\ModerationAction;
+use App\Enums\PaymentMethod;
 use App\Enums\ProductStatus;
+use App\Enums\SubOrderStatus;
+use App\Models\Address;
 use App\Models\Category;
 use App\Models\ModerationLog;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
@@ -43,7 +48,19 @@ class DatabaseSeeder extends Seeder
             'email' => 'shopper@gooditems.test',
         ]);
 
-        User::factory()->count(5)->create();
+        // The shopper's address book: home (default) and the office.
+        $shopper->addresses()->create([
+            'label' => 'Home', 'recipient_name' => 'Lia Mendoza', 'phone' => '09171234567',
+            'street' => 'Unit 4B, 18 Kalantiaw Street', 'barangay' => 'Loyola Heights', 'city' => 'Quezon City',
+            'province' => 'Metro Manila', 'region' => 'NCR', 'postal_code' => '1108',
+        ])->makeDefault();
+        $shopper->addresses()->create([
+            'label' => 'Office', 'recipient_name' => 'Lia Mendoza', 'phone' => '09171234567',
+            'street' => '12th floor, 6750 Ayala Avenue', 'barangay' => 'San Lorenzo', 'city' => 'Makati City',
+            'province' => 'Metro Manila', 'region' => 'NCR', 'postal_code' => '1226',
+        ]);
+
+        $customers = User::factory()->count(5)->create();
 
         // Approved stores: the same stalls the local home page shows (its demo data
         // goes in chunk 3), so their links open real store pages. Log in as
@@ -78,6 +95,8 @@ class DatabaseSeeder extends Seeder
         foreach (['LS-MUG-ASH' => 1, 'LS-BWL-24' => 1, 'SL-SOAP-CAL' => 3] as $sku => $quantity) {
             $basket->items()->create(['product_id' => Product::where('sku', $sku)->value('id'), 'quantity' => $quantity]);
         }
+
+        $this->seedOrders($shopper, $customers);
 
         // One product the moderator took down, so Habi Lane's seller sees the notice.
         $towels = Product::where('sku', 'HL-TWL-2')->firstOrFail();
@@ -159,6 +178,73 @@ class DatabaseSeeder extends Seeder
      * drafts, so its setup checklist still has work in it. Photos are plain
      * generated tiles in the category's colour; sellers upload real ones.
      */
+    /**
+     * Past orders, so order history, the "Popular" sort and the stalls have
+     * something to show. Written as finished records (no stock taken, no
+     * email): checkout itself goes through PlaceOrder.
+     *
+     * @param  Collection<int, User>  $customers
+     */
+    private function seedOrders(User $shopper, Collection $customers): void
+    {
+        $home = $shopper->addresses()->where('is_default', true)->firstOrFail();
+
+        // [buyer address, days ago, [sku => quantity, ...], [store slug => status]]
+        $orders = [
+            [$home, 12, ['LS-PLT-26' => 2, 'HL-POU-COIN' => 3], ['luwad-studio' => SubOrderStatus::Delivered, 'habi-lane' => SubOrderStatus::Delivered]],
+            [$home, 4, ['HL-RUN-BIN' => 1, 'SL-SOAP-OAT' => 2, 'SL-LIP-LAV' => 1], ['habi-lane' => SubOrderStatus::Shipped, 'sabon-ni-lola' => SubOrderStatus::Processing]],
+            [$home, 0, ['HL-THR-IND' => 1], ['habi-lane' => SubOrderStatus::Pending]],
+        ];
+        foreach ($customers->take(3) as $i => $customer) {
+            $address = Address::factory()->for($customer)->default()->create();
+            $orders[] = [$address, 2 + $i * 5, ['SL-SOAP-CAL' => 4 - $i, 'HL-POU-COIN' => 1], ['sabon-ni-lola' => SubOrderStatus::Delivered, 'habi-lane' => SubOrderStatus::Delivered]];
+        }
+
+        foreach ($orders as [$address, $daysAgo, $lines, $statuses]) {
+            $products = Product::with('store')->whereIn('sku', array_keys($lines))->get();
+            $byStore = $products->groupBy('store_id');
+            $at = now()->subDays($daysAgo)->subHours(3);
+
+            $items = $products->sum(fn (Product $p) => $p->price_cents * $lines[$p->sku]);
+            $shipping = $byStore->sum(fn (Collection $ps) => (int) $ps->first()->store->shipping_fee_cents);
+
+            $order = new Order([
+                'number' => Order::newNumber(),
+                'payment_method' => PaymentMethod::CashOnDelivery,
+                'items_cents' => $items,
+                'shipping_cents' => $shipping,
+                'total_cents' => $items + $shipping,
+                ...$address->only(['recipient_name', 'phone', 'street', 'barangay', 'city', 'province', 'region', 'postal_code']),
+            ]);
+            $order->user()->associate($address->user);
+            $order->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+
+            $n = 0;
+            foreach ($byStore as $storeProducts) {
+                $store = $storeProducts->first()->store;
+                $storeItems = $storeProducts->sum(fn (Product $p) => $p->price_cents * $lines[$p->sku]);
+                $sub = $order->subOrders()->create([
+                    'number' => $order->number.'-'.++$n,
+                    'store_id' => $store->id,
+                    'status' => $statuses[$store->slug],
+                    'items_cents' => $storeItems,
+                    'shipping_cents' => (int) $store->shipping_fee_cents,
+                    'total_cents' => $storeItems + (int) $store->shipping_fee_cents,
+                ]);
+                foreach ($storeProducts as $product) {
+                    $sub->items()->create([
+                        'product_id' => $product->id,
+                        'product_name' => $product->name,
+                        'sku' => $product->sku,
+                        'unit_price_cents' => $product->price_cents,
+                        'quantity' => $lines[$product->sku],
+                        'line_cents' => $product->price_cents * $lines[$product->sku],
+                    ])->forceFill(['created_at' => $at])->save();
+                }
+            }
+        }
+    }
+
     private function seedProducts(): void
     {
         Storage::disk('public')->deleteDirectory('products');

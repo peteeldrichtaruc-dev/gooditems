@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Account\AddressController;
+use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Storefront\BasketController;
 use App\Http\Controllers\Storefront\BasketItemController;
 use App\Http\Controllers\Storefront\BrowseController;
+use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductPageController;
 use App\Http\Controllers\Storefront\SellController;
@@ -38,6 +41,12 @@ Route::prefix('basket/items')->name('basket.items.')->middleware('throttle:60,1'
 Route::get('/basket', BasketController::class)->name('basket');
 Route::redirect('/cart', '/basket', 301);
 
+// Checkout: signed in with a confirmed email (order emails go there).
+Route::middleware(['auth', 'verified'])->prefix('checkout')->name('checkout.')->group(function () {
+    Route::get('/', [CheckoutController::class, 'show'])->name('show');
+    Route::post('/', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('store');
+});
+
 // Selling: the landing page is public; applying needs a confirmed email.
 Route::get('/sell', SellController::class)->name('sell');
 
@@ -50,6 +59,21 @@ Route::middleware(['auth', 'verified'])->prefix('sell')->name('sell.')->group(fu
 });
 
 Route::middleware('auth')->group(function () {
+    // Saved delivery addresses.
+    Route::prefix('account/addresses')->name('account.addresses.')->controller(AddressController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/new', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{address}/edit', 'edit')->name('edit');
+        Route::put('/{address}', 'update')->name('update');
+        Route::patch('/{address}/default', 'makeDefault')->name('default');
+        Route::delete('/{address}', 'destroy')->name('destroy');
+    });
+
+    // Order history (orders stay readable after the email is changed).
+    Route::get('/account/orders', [OrderController::class, 'index'])->name('account.orders.index');
+    Route::get('/account/orders/{order:number}', [OrderController::class, 'show'])->name('account.orders.show');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

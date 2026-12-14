@@ -1,0 +1,490 @@
+<script setup lang="ts">
+import Badge from '@/Components/Badge.vue';
+import Button from '@/Components/Button.vue';
+import { categoryIcon } from '@/Components/categoryIcons';
+import LoadingOverlay from '@/Components/LoadingOverlay.vue';
+import Notice from '@/Components/Notice.vue';
+import PageMeta from '@/Components/PageMeta.vue';
+import Price from '@/Components/Price.vue';
+import ProductImage from '@/Components/ProductImage.vue';
+import Turnstile from '@/Components/Turnstile.vue';
+import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
+import type { CheckoutPageProps } from '@/types/storefront';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
+import {
+    Banknote,
+    CircleAlert,
+    MapPin,
+    Pencil,
+    Plus,
+    Truck,
+} from 'lucide-vue-next';
+import { computed, nextTick, ref } from 'vue';
+
+/*
+ * Checkout, one page: where to deliver, the order by stall, how to pay (Cash
+ * on Delivery), then Place order. Everything shown is priced on the server;
+ * placing sends only the address, the fingerprint of what was reviewed and
+ * the human check. If anything changed (price, shipping, stock), the server
+ * stops, this page reloads with the new review and says what changed.
+ */
+const props = defineProps<CheckoutPageProps>();
+const page = usePage();
+
+const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
+
+const defaultAddress = props.addresses.find((a) => a.is_default);
+const form = useForm({
+    address_id: (defaultAddress ?? props.addresses[0])?.id ?? null,
+    fingerprint: props.fingerprint,
+    turnstile_token: '',
+});
+
+const turnstile = ref<InstanceType<typeof Turnstile> | null>(null);
+const checking = ref(false);
+const changeNotice = ref<HTMLElement | null>(null);
+
+const stallCount = computed(() => props.groups.length);
+const blocked = computed(() => props.problems > 0);
+// "basket" errors: the order changed between review and placing.
+const changed = computed(
+    () => (page.props.errors as Record<string, string>).basket,
+);
+
+async function placeOrder() {
+    if (checking.value || form.processing || blocked.value) return;
+    checking.value = true;
+    await turnstile.value?.whenReady();
+    checking.value = false;
+
+    // The review on screen is what's being agreed to.
+    form.fingerprint = props.fingerprint;
+    form.post(route('checkout.store'), {
+        preserveScroll: false,
+        onError: () => {
+            turnstile.value?.reset();
+            nextTick(() => changeNotice.value?.focus());
+        },
+    });
+}
+</script>
+
+<template>
+    <PageMeta title="Checkout" :meta="meta" />
+
+    <StorefrontLayout :aisle-nav="false">
+        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
+            <Link :href="route('basket')" class="text-link text-kraft-ink"
+                >Back to your basket</Link
+            >
+            <h1 class="sign mt-3 text-5xl md:text-6xl">Checkout</h1>
+            <p class="mt-2 text-lg">
+                {{ totals.count }}
+                {{ totals.count === 1 ? 'item' : 'items' }} from
+                {{ stallCount }} {{ stallCount === 1 ? 'stall' : 'stalls' }},
+                paid in cash on delivery.
+            </p>
+
+            <!-- What changed since the last look, or what blocks the order. -->
+            <div
+                ref="changeNotice"
+                tabindex="-1"
+                class="mt-6 space-y-3 empty:hidden focus:outline-none"
+            >
+                <div
+                    v-if="changed"
+                    role="alert"
+                    class="flex items-start gap-3 border-l-4 border-price bg-board px-4 py-3"
+                >
+                    <CircleAlert
+                        class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                        aria-hidden="true"
+                    />
+                    <p class="leading-snug">
+                        <span class="font-semibold"
+                            >Your order wasn’t placed.</span
+                        >
+                        {{ changed }}
+                    </p>
+                </div>
+                <div
+                    v-if="blocked"
+                    class="flex items-start gap-3 border-l-4 border-price bg-board px-4 py-3"
+                >
+                    <CircleAlert
+                        class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                        aria-hidden="true"
+                    />
+                    <p class="leading-snug">
+                        {{ problems }}
+                        {{ problems === 1 ? 'item' : 'items' }} in your basket
+                        can’t be bought now.
+                        <Link
+                            :href="route('basket')"
+                            class="text-link font-semibold"
+                            >Remove {{ problems === 1 ? 'it' : 'them' }} in your
+                            basket</Link
+                        >
+                        to place your order.
+                    </p>
+                </div>
+                <Notice v-for="notice in notices" :key="notice" tone="info">{{
+                    notice
+                }}</Notice>
+            </div>
+
+            <form
+                class="mt-6 grid gap-6 lg:grid-cols-3 lg:items-start lg:gap-8"
+                novalidate
+                @submit.prevent="placeOrder"
+            >
+                <div class="min-w-0 space-y-6 lg:col-span-2">
+                    <!-- 1. Deliver to -->
+                    <section class="board" aria-labelledby="deliver-title">
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink px-4 py-3"
+                        >
+                            <h2 id="deliver-title" class="sign text-2xl">
+                                <span class="text-board-muted">1.</span>
+                                Deliver to
+                            </h2>
+                            <Link
+                                v-if="addresses.length"
+                                :href="
+                                    route('account.addresses.create', {
+                                        return: 'checkout',
+                                    })
+                                "
+                                class="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
+                            >
+                                <Plus class="h-4 w-4" aria-hidden="true" />
+                                New address
+                            </Link>
+                        </div>
+
+                        <div v-if="!addresses.length" class="px-4 py-5">
+                            <p class="flex items-start gap-3">
+                                <MapPin
+                                    class="mt-0.5 h-5 w-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span
+                                    >Add where your parcels should go. It’s
+                                    saved for next time.</span
+                                >
+                            </p>
+                            <Button
+                                class="mt-4"
+                                :href="
+                                    route('account.addresses.create', {
+                                        return: 'checkout',
+                                    })
+                                "
+                            >
+                                Add a delivery address
+                            </Button>
+                            <p
+                                v-if="form.errors.address_id"
+                                class="mt-3 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            >
+                                <CircleAlert
+                                    class="mt-0.5 h-4 w-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{ form.errors.address_id }}
+                            </p>
+                        </div>
+
+                        <fieldset v-else class="px-4 py-4">
+                            <legend class="sr-only">Delivery address</legend>
+                            <div class="grid gap-3 md:grid-cols-2">
+                                <label
+                                    v-for="address in addresses"
+                                    :key="address.id"
+                                    class="flex cursor-pointer gap-3 border-2 px-3 py-3"
+                                    :class="
+                                        form.address_id === address.id
+                                            ? 'border-ink ring-2 ring-inset ring-ink'
+                                            : 'border-board-line hover:border-ink'
+                                    "
+                                >
+                                    <input
+                                        v-model="form.address_id"
+                                        type="radio"
+                                        name="address_id"
+                                        :value="address.id"
+                                        class="radio"
+                                    />
+                                    <span class="min-w-0 flex-1 space-y-1">
+                                        <span
+                                            class="flex flex-wrap items-center gap-2"
+                                        >
+                                            <span class="font-semibold">{{
+                                                address.label ||
+                                                address.recipient_name
+                                            }}</span>
+                                            <Badge
+                                                v-if="address.is_default"
+                                                tone="sun"
+                                                >Default</Badge
+                                            >
+                                        </span>
+                                        <span
+                                            class="block text-sm leading-relaxed"
+                                        >
+                                            <template v-if="address.label"
+                                                >{{ address.recipient_name }}
+                                                ·
+                                            </template>
+                                            <span class="tnum">{{
+                                                address.phone
+                                            }}</span>
+                                        </span>
+                                        <span
+                                            class="block text-sm leading-relaxed text-board-muted"
+                                            >{{
+                                                address.lines.join(', ')
+                                            }}</span
+                                        >
+                                    </span>
+                                </label>
+                            </div>
+                            <p
+                                v-if="form.errors.address_id"
+                                class="mt-3 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            >
+                                <CircleAlert
+                                    class="mt-0.5 h-4 w-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{ form.errors.address_id }}
+                            </p>
+                            <Link
+                                :href="route('account.addresses.index')"
+                                class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
+                            >
+                                <Pencil class="h-4 w-4" aria-hidden="true" />
+                                Edit addresses
+                            </Link>
+                        </fieldset>
+                    </section>
+
+                    <!-- 2. The order, by stall -->
+                    <section aria-labelledby="order-title" class="space-y-4">
+                        <h2 id="order-title" class="sign text-2xl">
+                            <span class="text-kraft-ink">2.</span>
+                            Your order, by stall
+                        </h2>
+                        <section
+                            v-for="group in groups"
+                            :key="group.store.slug"
+                            class="board"
+                            :aria-labelledby="`stall-${group.store.slug}`"
+                        >
+                            <div
+                                class="flex flex-wrap items-baseline justify-between gap-x-3 border-b-2 border-ink px-4 py-3"
+                            >
+                                <h3
+                                    :id="`stall-${group.store.slug}`"
+                                    class="sign text-xl"
+                                >
+                                    {{ group.store.name }}
+                                </h3>
+                                <p class="text-sm text-board-muted">
+                                    Stall {{ group.store.stall
+                                    }}<template v-if="group.store.town">
+                                        · ships from
+                                        {{ group.store.town }}</template
+                                    >
+                                </p>
+                            </div>
+                            <ul
+                                class="divide-y divide-dashed divide-board-line"
+                            >
+                                <li
+                                    v-for="(item, i) in group.items"
+                                    :key="item.slug"
+                                    class="flex items-center gap-3 px-4 py-3"
+                                >
+                                    <div
+                                        class="w-12 shrink-0 border-2 border-ink"
+                                        :class="{ 'opacity-60': item.problem }"
+                                    >
+                                        <ProductImage
+                                            :src="item.image_url"
+                                            :alt="item.name"
+                                            :icon="
+                                                categoryIcon(item.category_icon)
+                                            "
+                                            :tone="tones[i % tones.length]"
+                                        />
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-semibold leading-snug">
+                                            {{ item.name }}
+                                        </p>
+                                        <p
+                                            v-if="item.problem"
+                                            class="text-sm font-semibold text-price"
+                                        >
+                                            {{ item.problem }}, not included
+                                        </p>
+                                        <p
+                                            v-else
+                                            class="text-sm text-board-muted"
+                                        >
+                                            {{ item.quantity }} ×
+                                            <Price :cents="item.price_cents" />
+                                        </p>
+                                    </div>
+                                    <Price
+                                        v-if="!item.problem"
+                                        :cents="item.line_cents"
+                                        class="font-semibold"
+                                    />
+                                </li>
+                            </ul>
+                            <dl
+                                v-if="group.subtotal_cents > 0"
+                                class="space-y-1 border-t-2 border-ink px-4 py-3"
+                            >
+                                <div class="flex justify-between gap-4">
+                                    <dt>Shipping</dt>
+                                    <dd>
+                                        <span
+                                            v-if="group.shipping_cents === 0"
+                                            class="font-semibold"
+                                            >Free</span
+                                        >
+                                        <Price
+                                            v-else
+                                            :cents="group.shipping_cents"
+                                        />
+                                    </dd>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between gap-4 font-semibold"
+                                >
+                                    <dt class="flex items-center gap-2">
+                                        <Truck
+                                            class="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                        Pay when this parcel arrives
+                                    </dt>
+                                    <dd>
+                                        <Price
+                                            :cents="
+                                                group.subtotal_cents +
+                                                group.shipping_cents
+                                            "
+                                        />
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </section>
+
+                    <!-- 3. Payment -->
+                    <section class="board" aria-labelledby="pay-title">
+                        <h2
+                            id="pay-title"
+                            class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                        >
+                            <span class="text-board-muted">3.</span>
+                            Payment
+                        </h2>
+                        <div class="flex items-start gap-3 px-4 py-4">
+                            <Banknote
+                                class="mt-0.5 h-6 w-6 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <div class="space-y-1">
+                                <p class="font-semibold">Cash on Delivery</p>
+                                <p class="leading-relaxed">
+                                    <template v-if="stallCount > 1"
+                                        >Each stall ships its own parcel, so
+                                        you’ll pay {{ stallCount }} couriers in
+                                        cash, one per parcel, as shown above.
+                                        Have the exact amount ready if you
+                                        can.</template
+                                    >
+                                    <template v-else
+                                        >Pay the courier in cash when your
+                                        parcel arrives. Have the exact amount
+                                        ready if you can.</template
+                                    >
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Total and Place order -->
+                <aside
+                    class="board lg:sticky lg:top-6"
+                    aria-labelledby="total-title"
+                >
+                    <h2
+                        id="total-title"
+                        class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                    >
+                        Total
+                    </h2>
+                    <dl class="space-y-1 px-4 py-4">
+                        <div class="flex justify-between gap-4">
+                            <dt>Items</dt>
+                            <dd><Price :cents="totals.items_cents" /></dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>
+                                Shipping ({{ stallCount }}
+                                {{ stallCount === 1 ? 'stall' : 'stalls' }})
+                            </dt>
+                            <dd><Price :cents="totals.shipping_cents" /></dd>
+                        </div>
+                        <div
+                            class="flex items-baseline justify-between gap-4 border-t border-dashed border-board-line pt-3"
+                        >
+                            <dt class="sign text-2xl">Total</dt>
+                            <dd>
+                                <Price
+                                    :cents="totals.total_cents"
+                                    class="font-sign text-3xl font-extrabold text-price"
+                                />
+                            </dd>
+                        </div>
+                    </dl>
+                    <div class="space-y-4 border-t-2 border-ink px-4 py-4">
+                        <Turnstile
+                            ref="turnstile"
+                            v-model="form.turnstile_token"
+                            :error="form.errors.turnstile_token"
+                            action="checkout"
+                        />
+                        <Button
+                            type="submit"
+                            class="w-full"
+                            :loading="form.processing || checking"
+                            loading-label="Placing your order…"
+                            :disabled="blocked || !form.address_id"
+                        >
+                            Place order
+                        </Button>
+                        <p class="text-sm leading-relaxed text-board-muted">
+                            Nothing is charged now. You pay in cash when
+                            {{
+                                stallCount > 1
+                                    ? 'each parcel arrives'
+                                    : 'your parcel arrives'
+                            }}. We’ll email your order to
+                            {{ page.props.auth.user?.email }}.
+                        </p>
+                    </div>
+                </aside>
+            </form>
+        </div>
+
+        <LoadingOverlay :show="form.processing" message="Placing your order…" />
+    </StorefrontLayout>
+</template>

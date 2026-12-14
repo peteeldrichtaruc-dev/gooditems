@@ -1,3 +1,4 @@
+import type { AddressCard } from './account';
 /*
  * Storefront props. These mirror what the storefront controllers send
  * (StorefrontProductResource, StorefrontStoreResource and HandleInertiaRequests).
@@ -89,7 +90,7 @@ export interface BrowseFilters {
     min: string | null;
     max: string | null;
     in_stock: boolean;
-    sort: 'newest' | 'price_asc' | 'price_desc';
+    sort: 'newest' | 'popular' | 'price_asc' | 'price_desc';
 }
 
 export interface BrowsePageProps {
@@ -155,4 +156,10 @@ export interface BasketPageProps {
     };
     /** Lines that can't be bought now. */
     problems: number;
+}
+
+export interface CheckoutPageProps extends BasketPageProps {
+    addresses: AddressCard[];
+    /** What was reviewed; placing the order checks it again on the server. */
+    fingerprint: string;
 }

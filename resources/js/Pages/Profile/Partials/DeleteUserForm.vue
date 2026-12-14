@@ -7,6 +7,11 @@ import { useForm } from '@inertiajs/vue3';
 import { nextTick, ref } from 'vue';
 import ProfileSection from './ProfileSection.vue';
 
+defineProps<{
+    /** False while the person's store has orders: the orders need the account. */
+    canDelete: boolean;
+}>();
+
 const confirmingUserDeletion = ref(false);
 const passwordInput = ref<InstanceType<typeof TextInput> | null>(null);
 
@@ -43,10 +48,14 @@ const closeModal = () => {
 <template>
     <ProfileSection
         title="Delete account"
-        description="Your name, email and login are deleted for good, and you're signed out. This can't be undone."
+        :description="
+            canDelete
+                ? 'Your name, email and login are deleted for good, and you\'re signed out. Orders you placed stay with the stalls, with your delivery address. This can\'t be undone.'
+                : 'Your store has orders, so your account has to stay while they\'re open. Ask us to close your store first.'
+        "
         heading-id="profile-delete"
     >
-        <Button variant="danger" @click="confirmUserDeletion">
+        <Button v-if="canDelete" variant="danger" @click="confirmUserDeletion">
             Delete account
         </Button>
 

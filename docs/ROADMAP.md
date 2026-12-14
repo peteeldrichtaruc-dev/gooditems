@@ -94,7 +94,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Stores without a shipping fee: publishing requires the fee, and the basket refuses products from a store that has none (decided in chunk 4).
 - Built as the "basket" (`/basket`, `Cart`/`CartItem` in code). Lines that can't be bought now (sold out, unpublished, store closed) stay marked and out of the totals; quantities above stock are lowered with a notice. `App\Actions\Basket\SummarizeBasket` prices it on the server, for checkout to reuse.
 
-### [ ] 5. Checkout & orders (Cash on Delivery)
+### [x] 5. Checkout & orders (Cash on Delivery)
 - Saved customer addresses (PH format: region, province, city/municipality, barangay, street, postal code, phone).
 - Checkout: address, then review grouped by store, then place order. One `Order` is split into one `SubOrder` per store, with `OrderItem` snapshots.
 - Stock is decremented, and the order created, inside one DB transaction. Fail clearly if stock ran out. Re-check that no item belongs to the buyer's own store.
@@ -103,6 +103,8 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Account: order history and order detail showing each sub-order's status.
 
 - "Popular" sort on browse pages, from order counts.
+- Built as: `/account/addresses` (region from the 18-region list; province, city and barangay as text), `/checkout` (one page; Cash on Delivery is paid per parcel and the page says so), `App\Actions\Checkout\PlaceOrder` (locks products, re-checks every line and a fingerprint of what was reviewed; anything changed stops the order with a reason), `/account/orders`. "Popular" counts quantities ordered in the last 90 days, cancelled parcels excluded.
+- Account deletion: a shopper's orders stay with the buyer removed and the address copy kept; a seller whose store has orders can't delete their account yet.
 
 ### [ ] 6. Vendor fulfilment
 - Vendor sub-order list and detail (own store only).

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Enums\SubOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StorefrontProductResource;
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Support\Money;
 use App\Support\PageMeta;
@@ -23,7 +25,10 @@ class BrowseController extends Controller
 {
     public const PER_PAGE = 24;
 
-    public const SORTS = ['newest', 'price_asc', 'price_desc'];
+    public const SORTS = ['newest', 'popular', 'price_asc', 'price_desc'];
+
+    /** "Popular" counts what was ordered over this many days. */
+    public const POPULAR_DAYS = 90;
 
     public function index(Request $request): Response
     {
@@ -53,6 +58,14 @@ class BrowseController extends Controller
             ->when($filters['in_stock'], fn (Builder $query) => $query->where('stock', '>', 0));
 
         match ($filters['sort']) {
+            'popular' => $query->orderByDesc(
+                OrderItem::query()
+                    ->selectRaw('coalesce(sum(order_items.quantity), 0)')
+                    ->join('sub_orders', 'sub_orders.id', '=', 'order_items.sub_order_id')
+                    ->whereColumn('order_items.product_id', 'products.id')
+                    ->where('sub_orders.status', '!=', SubOrderStatus::Cancelled->value)
+                    ->where('order_items.created_at', '>=', now()->subDays(self::POPULAR_DAYS)),
+            )->latest('published_at')->latest('id'),
             'price_asc' => $query->orderBy('price_cents')->orderByDesc('id'),
             'price_desc' => $query->orderByDesc('price_cents')->orderByDesc('id'),
             default => $query->latest('published_at')->latest('id'),

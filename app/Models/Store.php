@@ -75,4 +75,10 @@ class Store extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    /** @return HasMany<SubOrder, $this> */
+    public function subOrders(): HasMany
+    {
+        return $this->hasMany(SubOrder::class);
+    }
 }

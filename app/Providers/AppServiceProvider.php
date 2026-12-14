@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
 
         Model::preventLazyLoading(! $this->app->isProduction());
 
+        // Sellers keep their account while their store has orders (the orders need it).
+        Gate::define('delete-account', fn (User $user): bool => ! $user->store()->whereHas('subOrders')->exists());
+
         // Staff abilities. Role checks live here and nowhere else; pages get them as `can` booleans.
         Gate::define('access-admin', fn (User $user): bool => $user->role->isStaff());
         Gate::define('manage-platform', fn (User $user): bool => $user->role === UserRole::Admin);

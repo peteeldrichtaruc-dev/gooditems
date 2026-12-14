@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { announce } from '@/announcer';
 import BusyLabel from '@/Components/BusyLabel.vue';
+import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import EmptyState from '@/Components/EmptyState.vue';
 import Notice from '@/Components/Notice.vue';
@@ -11,7 +12,7 @@ import QuantityInput from '@/Components/QuantityInput.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { BasketLine, BasketPageProps } from '@/types/storefront';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Clock, ShoppingBasket, Trash2 } from 'lucide-vue-next';
+import { CircleAlert, ShoppingBasket, Trash2 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 /*
@@ -19,7 +20,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
  * shipping fee, then one total. Everything is priced on the server from the
  * products as they are now; this page only sends quantities. Lines that
  * can't be bought now stay, marked, out of the totals, with Remove only.
- * Checkout (Cash on Delivery) arrives in chunk 5.
+ * Check out leads to /checkout (Cash on Delivery).
  */
 const props = defineProps<BasketPageProps>();
 const page = usePage();
@@ -318,7 +319,7 @@ const summaryLine = computed(() => {
                         id="total-title"
                         class="sign border-b-2 border-ink px-4 py-3 text-2xl"
                     >
-                        Total, paid once
+                        Total
                     </h2>
                     <dl class="space-y-1 px-4 py-4">
                         <div class="flex justify-between gap-4">
@@ -345,18 +346,27 @@ const summaryLine = computed(() => {
                         </div>
                     </dl>
                     <div class="space-y-3 border-t-2 border-ink px-4 py-4">
-                        <p class="flex items-start gap-2">
-                            <Clock
-                                class="mt-0.5 h-5 w-5 shrink-0"
+                        <Button
+                            v-if="problems === 0"
+                            :href="route('checkout.show')"
+                            class="w-full"
+                            >Check out</Button
+                        >
+                        <p v-else class="flex items-start gap-2">
+                            <CircleAlert
+                                class="mt-0.5 h-5 w-5 shrink-0 text-price"
                                 aria-hidden="true"
                             />
                             <span>
-                                <span class="font-semibold"
-                                    >Checkout opens soon.</span
-                                >
-                                You’ll pay once for every stall, with Cash on
-                                Delivery. Nothing is added to this total.
+                                Remove the
+                                {{ problems === 1 ? 'item' : 'items' }} that
+                                can’t be bought to check out.
                             </span>
+                        </p>
+                        <p class="text-sm leading-relaxed text-board-muted">
+                            One checkout for every stall. With Cash on Delivery,
+                            you pay each stall’s parcel when it arrives. Nothing
+                            is added to this total.
                         </p>
                         <Link
                             :href="route('products.index')"

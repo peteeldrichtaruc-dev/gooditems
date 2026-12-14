@@ -122,6 +122,7 @@ const empty = computed(() => {
 
 const sorts = [
     { value: 'newest', label: 'Newest' },
+    { value: 'popular', label: 'Popular' },
     { value: 'price_asc', label: 'Price: low to high' },
     { value: 'price_desc', label: 'Price: high to low' },
 ] as const;

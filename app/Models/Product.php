@@ -108,6 +108,12 @@ class Product extends Model
         return $this->status === ProductStatus::Published;
     }
 
+    /** The same rule as scopeVisible, for one loaded product (load its store). */
+    public function isVisible(): bool
+    {
+        return $this->isPublished() && $this->store->status === StoreStatus::Approved;
+    }
+
     /** The web address is fixed once the product has ever been published. */
     public function slugLocked(): bool
     {

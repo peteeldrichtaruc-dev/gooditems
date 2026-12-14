@@ -118,6 +118,14 @@ watch(basketCount, async (now, before) => {
                                 <DropdownLink :href="route('profile.edit')"
                                     >Your profile</DropdownLink
                                 >
+                                <DropdownLink
+                                    :href="route('account.orders.index')"
+                                    >Your orders</DropdownLink
+                                >
+                                <DropdownLink
+                                    :href="route('account.addresses.index')"
+                                    >Your addresses</DropdownLink
+                                >
                                 <button
                                     type="button"
                                     class="block w-full px-4 py-2.5 text-start text-base leading-5 text-ink transition-colors hover:bg-sun/40 focus:outline-none focus-visible:bg-sun/60"
@@ -252,6 +260,20 @@ watch(basketCount, async (now, before) => {
                                     :href="route('profile.edit')"
                                     class="underline-offset-4 hover:underline"
                                     >Your profile</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('account.orders.index')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Your orders</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('account.addresses.index')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Your addresses</Link
                                 >
                             </li>
                         </template>
