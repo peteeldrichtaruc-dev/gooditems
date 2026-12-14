@@ -35,9 +35,10 @@ const tabs: { status: Status; label: string }[] = [
 const columns: Column[] = [
     { key: 'photo', label: 'Photo', srOnlyLabel: true },
     { key: 'name', label: 'Product' },
-    { key: 'status', label: 'Status' },
-    { key: 'price', label: 'Price', align: 'right' },
-    { key: 'stock', label: 'Stock', align: 'right' },
+    // On phones the line under the name repeats these, so they drop out.
+    { key: 'status', label: 'Status', phoneHidden: true },
+    { key: 'price', label: 'Price', align: 'right', phoneHidden: true },
+    { key: 'stock', label: 'Stock', align: 'right', phoneHidden: true },
 ];
 
 const q = ref(props.filters.q);
@@ -183,7 +184,7 @@ function search() {
                                     .join(' · ')
                             }}
                         </span>
-                        <!-- Phones: the columns to the right start off-screen, so repeat what matters. -->
+                        <!-- Phones: Status, Price and Stock are hidden, so this line carries them. -->
                         <span
                             class="mt-1 flex flex-wrap items-center gap-x-2 text-sm sm:hidden"
                         >

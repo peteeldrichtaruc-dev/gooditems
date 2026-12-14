@@ -8,7 +8,7 @@ import { computed, useId } from 'vue';
  * - The caption names the table for screen readers (visually hidden unless
  *   `showCaption`).
  * - Wide tables scroll sideways inside a focusable region, so keyboard users
- *   can scroll it too. The region is `relative` so visually
+ *   can scroll it too. Columns marked `phoneHidden` drop out below 640px. The region is `relative` so visually
  *   hidden (sr-only) text inside cells stays inside it on narrow screens.
  * - `loading` shows skeleton rows in place (no spinner over content).
  * - No rows: the `#empty` slot, or `emptyText`, in a single full-width cell.
@@ -19,6 +19,12 @@ export interface Column {
     align?: 'left' | 'right';
     /** Hide the visible header text (the label still reaches screen readers). */
     srOnlyLabel?: boolean;
+    /**
+     * Leave the column out below 640px. Only for columns whose content the
+     * row already repeats on phones (e.g. a line under the name), so the
+     * table fits without scrolling sideways.
+     */
+    phoneHidden?: boolean;
 }
 
 const props = withDefaults(
@@ -73,7 +79,10 @@ function cell(row: T, key: string): unknown {
                         :key="column.key"
                         scope="col"
                         class="whitespace-nowrap px-4 py-2.5 text-sm font-semibold text-ink"
-                        :class="column.align === 'right' ? 'text-right' : ''"
+                        :class="[
+                            column.align === 'right' ? 'text-right' : '',
+                            { 'hidden sm:table-cell': column.phoneHidden },
+                        ]"
                     >
                         <span :class="column.srOnlyLabel ? 'sr-only' : ''">{{
                             column.label
@@ -91,6 +100,7 @@ function cell(row: T, key: string): unknown {
                         v-for="column in columns"
                         :key="column.key"
                         class="px-4 py-3"
+                        :class="{ 'hidden sm:table-cell': column.phoneHidden }"
                     >
                         <span
                             class="block h-4 w-3/4 bg-board-line motion-safe:animate-pulse"
@@ -108,9 +118,10 @@ function cell(row: T, key: string): unknown {
                         v-for="column in columns"
                         :key="column.key"
                         class="px-4 py-3 align-top"
-                        :class="
-                            column.align === 'right' ? 'tnum text-right' : ''
-                        "
+                        :class="[
+                            column.align === 'right' ? 'tnum text-right' : '',
+                            { 'hidden sm:table-cell': column.phoneHidden },
+                        ]"
                     >
                         <slot
                             :name="`cell-${column.key}`"
