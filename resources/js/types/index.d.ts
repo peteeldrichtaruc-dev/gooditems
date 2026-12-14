@@ -37,6 +37,8 @@ export type PageProps<
     turnstile: { siteKey: string | null };
     /** Dashboard navigation counts; only inside /admin for staff. */
     adminCounts: { pendingStores: number } | null;
+    /** Header basket count: total items. */
+    basket: { count: number };
     navCategories: StorefrontCategory[];
     ziggy: Config & { location: string };
 };
@@ -60,6 +62,6 @@ export interface Paginated<T> {
 
 /** A one-time message, flashed from the server with Inertia::flash('toast', [...]). */
 export interface Toast {
-    type: 'success' | 'error';
+    type: 'success' | 'info' | 'error';
     message: string;
 }

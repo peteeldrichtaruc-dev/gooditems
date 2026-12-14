@@ -138,7 +138,7 @@ describe('unpublishing', function () {
 
 describe('the seller afterwards', function () {
     it('sees the reason, and publishing again clears it but keeps the log', function () {
-        $product = Product::factory()->published()->create(['name' => 'Mug']);
+        $product = Product::factory()->for(Store::factory()->approved()->withShippingFee())->published()->create(['name' => 'Mug']);
         $seller = $product->store->user;
         $this->actingAs(User::factory()->moderator()->create())
             ->post("/admin/products/{$product->id}/unpublish", ['reason' => REASON]);

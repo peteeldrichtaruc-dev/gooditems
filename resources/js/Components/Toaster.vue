@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { announcement } from '@/announcer';
 import { dismissToast, pauseToast, scheduleToast, toasts } from '@/toasts';
-import { CircleAlert, CircleCheck, X } from 'lucide-vue-next';
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 
 /*
  * Renders the toast store (resources/js/toasts.ts), fed by `toast` flash data.
- * Success toasts are polite (role=status) and leave after 6 seconds, paused
+ * Success and info toasts are polite (role=status) and leave after 6 seconds, paused
  * while hovered or focused. Errors are assertive (role=alert) and stay until
  * dismissed. Both live regions are always in the DOM so screen readers hear
  * new messages. Mounted once in each layout.
@@ -16,8 +16,13 @@ import { onMounted, ref } from 'vue';
  * so showing it in the first client render would be a hydration mismatch.
  */
 const regions = [
-    { type: 'error', role: 'alert', live: 'assertive' },
-    { type: 'success', role: 'status', live: 'polite' },
+    { key: 'error', types: ['error'], role: 'alert', live: 'assertive' },
+    {
+        key: 'status',
+        types: ['success', 'info'],
+        role: 'status',
+        live: 'polite',
+    },
 ] as const;
 
 const mounted = ref(false);
@@ -30,7 +35,7 @@ onMounted(() => (mounted.value = true));
     >
         <TransitionGroup
             v-for="region in regions"
-            :key="region.type"
+            :key="region.key"
             tag="ul"
             :role="region.role"
             :aria-live="region.live"
@@ -42,7 +47,9 @@ onMounted(() => (mounted.value = true));
         >
             <li
                 v-for="toast in mounted
-                    ? toasts.filter((t) => t.type === region.type)
+                    ? toasts.filter((t) =>
+                          (region.types as readonly string[]).includes(t.type),
+                      )
                     : []"
                 :key="toast.id"
                 class="pointer-events-auto flex items-start gap-3 border-2 border-ink bg-board py-3 pl-4 pr-2 text-ink shadow-lift"
@@ -54,6 +61,11 @@ onMounted(() => (mounted.value = true));
                 <CircleAlert
                     v-if="toast.type === 'error'"
                     class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                    aria-hidden="true"
+                />
+                <Info
+                    v-else-if="toast.type === 'info'"
+                    class="mt-0.5 h-5 w-5 shrink-0 text-tarp"
                     aria-hidden="true"
                 />
                 <CircleCheck

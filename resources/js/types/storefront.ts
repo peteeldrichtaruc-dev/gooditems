@@ -77,7 +77,9 @@ export interface ProductPageProps {
     related?: StorefrontProduct[];
     /** Whether to hold space for related products (the product has a category). */
     hasRelated: boolean;
-    can: { edit: boolean };
+    can: { edit: boolean; addToBasket: boolean };
+    /** How many of this product are already in the shopper's basket. */
+    inBasket: number;
     /** Only for the product's own seller. */
     editUrl: string | null;
 }
@@ -116,4 +118,41 @@ export interface PageMeta {
     type: 'website' | 'product' | 'profile';
     robots: string | null;
     extra: Record<string, string>;
+}
+
+export interface BasketLine {
+    slug: string;
+    name: string;
+    image_url: string | null;
+    category_icon: CategoryIcon | null;
+    price_cents: number;
+    quantity: number;
+    stock: number;
+    /** 0 when the line can't be bought now. */
+    line_cents: number;
+    /** Why it can't be bought now ("Sold out", "No longer available"), or null. */
+    problem: string | null;
+}
+
+export interface BasketGroup {
+    store: { slug: string; name: string; stall: number; town: string };
+    items: BasketLine[];
+    subtotal_cents: number;
+    /** 0 when nothing in the group can be bought now. */
+    shipping_cents: number;
+}
+
+export interface BasketPageProps {
+    meta: PageMeta;
+    groups: BasketGroup[];
+    /** Quantities the server lowered to the stock left, in words. */
+    notices: string[];
+    totals: {
+        items_cents: number;
+        shipping_cents: number;
+        total_cents: number;
+        count: number;
+    };
+    /** Lines that can't be bought now. */
+    problems: number;
 }

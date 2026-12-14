@@ -107,6 +107,10 @@ class ProductRequest extends FormRequest
                 if ($this->publishing() && $this->imageEntries() === []) {
                     $validator->errors()->add('images', 'Add at least one photo to publish. You can save it as a draft without one.');
                 }
+                // Shoppers see the shipping fee before they buy, and the basket needs it.
+                if ($this->publishing() && $this->user()->store?->shipping_fee_cents === null) {
+                    $validator->errors()->add('status', 'Set your shipping fee in Store profile before publishing. Shoppers see it before they buy. You can save this as a draft for now.');
+                }
             },
         ];
     }

@@ -85,13 +85,14 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Search across product names and descriptions (plain database search, every word must match).
 - SEO basics: titles, meta descriptions, Open Graph tags on product, category and store pages (works with SSR).
 
-### [ ] 4. Cart
+### [x] 4. Cart
 - Works for guests (session) and signed-in users (database). The guest cart merges into the user's cart on login.
 - Add, update quantity, remove. Prices and stock are always re-checked on the server.
 - Vendors can't add their own products. If a guest cart holding a vendor's own products merges on login, those items are removed with a clear message.
 - Cart page groups items by store, with a subtotal and shipping fee per store and a grand total.
 - Header cart count; "added to cart" feedback. The add-to-cart button replaces "Ordering opens soon" on the product page.
-- Decide what happens with stores that haven't set a shipping fee (block adding to the basket, or require the fee before publishing).
+- Stores without a shipping fee: publishing requires the fee, and the basket refuses products from a store that has none (decided in chunk 4).
+- Built as the "basket" (`/basket`, `Cart`/`CartItem` in code). Lines that can't be bought now (sold out, unpublished, store closed) stay marked and out of the totals; quantities above stock are lowered with a notice. `App\Actions\Basket\SummarizeBasket` prices it on the server, for checkout to reuse.
 
 ### [ ] 5. Checkout & orders (Cash on Delivery)
 - Saved customer addresses (PH format: region, province, city/municipality, barangay, street, postal code, phone).

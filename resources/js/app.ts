@@ -20,7 +20,7 @@ createInertiaApp({
         ),
     setup({ el, App, props, plugin }) {
         appName = String(props.initialPage.props.appName ?? '');
-        listenForToasts(props.initialPage.flash);
+        listenForToasts();
         createSSRApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)

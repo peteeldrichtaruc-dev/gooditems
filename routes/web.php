@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Storefront\BasketController;
+use App\Http\Controllers\Storefront\BasketItemController;
 use App\Http\Controllers\Storefront\BrowseController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductPageController;
@@ -10,18 +12,11 @@ use App\Http\Controllers\Storefront\StoreApplicationController;
 use App\Http\Controllers\Storefront\StorePageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 /*
 | Storefront. The cart arrives in chunk 4.
 */
 Route::get('/', HomeController::class)->name('home');
-
-// Placeholders so every storefront link lands somewhere honest until its chunk ships.
-$comingSoon = fn (string $title, string $message) => Inertia::render('Storefront/ComingSoon', [
-    'title' => $title,
-    'message' => $message,
-]);
 
 // Browsing and search: /products?q=… is the search results page.
 Route::get('/products', [BrowseController::class, 'index'])->name('products.index');
@@ -33,10 +28,15 @@ Route::get('/products/{slug}', ProductPageController::class)->name('products.sho
 
 Route::get('/stores/{slug}', StorePageController::class)->name('stores.show');
 
-Route::get('/cart', fn () => $comingSoon(
-    'Your basket',
-    'Your basket will hold items from several stores and check out in one go. It opens soon.',
-))->name('cart');
+// Basket lines, for guests (session) and signed-in shoppers alike.
+Route::prefix('basket/items')->name('basket.items.')->middleware('throttle:60,1')->group(function () {
+    Route::post('/{product:slug}', [BasketItemController::class, 'store'])->name('store');
+    Route::patch('/{product:slug}', [BasketItemController::class, 'update'])->name('update');
+    Route::delete('/{product:slug}', [BasketItemController::class, 'destroy'])->name('destroy');
+});
+
+Route::get('/basket', BasketController::class)->name('basket');
+Route::redirect('/cart', '/basket', 301);
 
 // Selling: the landing page is public; applying needs a confirmed email.
 Route::get('/sell', SellController::class)->name('sell');

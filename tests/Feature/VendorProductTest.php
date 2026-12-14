@@ -16,7 +16,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     Storage::fake('public');
-    $this->store = Store::factory()->approved()->create();
+    $this->store = Store::factory()->approved()->withShippingFee()->create();
     $this->seller = $this->store->user;
     $this->category = Category::factory()->create();
 });

@@ -6,6 +6,7 @@ use App\Enums\StoreStatus;
 use App\Models\Category;
 use App\Models\Store;
 use App\Rules\Turnstile;
+use App\Support\Basket;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -47,6 +48,8 @@ class HandleInertiaRequests extends Middleware
             'turnstile' => fn () => [
                 'siteKey' => Turnstile::enabled() ? config('services.turnstile.site_key') : null,
             ],
+            // Header basket count: total items (2 mugs and a bag are 3).
+            'basket' => fn () => ['count' => Basket::for($request)->count()],
             // Top-level categories for the storefront aisle strip, home and footer.
             'navCategories' => fn () => Category::query()->topLevel()->ordered()
                 ->get(['slug', 'name', 'blurb', 'icon'])

@@ -585,6 +585,20 @@ const iconButton =
                         }}</span>
                     </span>
                 </label>
+                <p
+                    v-if="form.errors.status"
+                    id="status-error"
+                    data-error-anchor
+                    tabindex="-1"
+                    class="font-semibold text-price"
+                >
+                    {{ form.errors.status }}
+                    <Link
+                        :href="route('vendor.store.edit')"
+                        class="text-link ml-1 font-semibold text-ink"
+                        >Go to Store profile</Link
+                    >
+                </p>
             </fieldset>
 
             <div class="flex flex-wrap items-end justify-between gap-4">

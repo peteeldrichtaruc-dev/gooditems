@@ -8,7 +8,7 @@ import Wordmark from '@/Components/Wordmark.vue';
 import { logOut, signingOut } from '@/logout';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 /*
  * Storefront shell: tarp header with search, basket and account; scalloped
@@ -34,8 +34,15 @@ const user = computed(() => page.props.auth.user);
 const can = computed(() => page.props.auth.can);
 const categories = computed(() => page.props.navCategories);
 
-// Basket arrives in chunk 4; until then the count is always 0 and the badge stays hidden.
-const basketCount = 0;
+// Header basket count. It bumps once when it goes up (DESIGN.md › Motion: .bump).
+const basketCount = computed(() => page.props.basket.count);
+const bumping = ref(false);
+watch(basketCount, async (now, before) => {
+    if (now <= before) return;
+    bumping.value = false;
+    await nextTick();
+    bumping.value = true;
+});
 </script>
 
 <template>
@@ -138,7 +145,7 @@ const basketCount = 0;
                     </template>
 
                     <Link
-                        :href="route('cart')"
+                        :href="route('basket')"
                         class="relative flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
                     >
                         <ShoppingBasket class="h-6 w-6" aria-hidden="true" />
@@ -147,6 +154,8 @@ const basketCount = 0;
                         <span
                             v-if="basketCount > 0"
                             class="tnum absolute right-0 top-0 min-w-5 bg-sun px-1 text-center text-xs font-semibold text-ink"
+                            :class="{ bump: bumping }"
+                            @animationend="bumping = false"
                         >
                             {{ basketCount }}<span class="sr-only"> items</span>
                         </span>

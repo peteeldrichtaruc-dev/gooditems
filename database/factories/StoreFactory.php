@@ -57,6 +57,12 @@ class StoreFactory extends Factory
         ]);
     }
 
+    /** A flat shipping fee per order, needed to publish products and take orders. */
+    public function withShippingFee(int $cents = 15000): static
+    {
+        return $this->state(fn () => ['shipping_fee_cents' => $cents]);
+    }
+
     public function suspended(): static
     {
         return $this->approved()->state(fn () => ['status' => StoreStatus::Suspended]);

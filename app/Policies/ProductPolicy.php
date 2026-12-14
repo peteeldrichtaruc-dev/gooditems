@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\StoreStatus;
 use App\Models\Product;
 use App\Models\User;
 
@@ -37,5 +38,20 @@ class ProductPolicy
     public function unpublish(User $user, Product $product): bool
     {
         return $user->can('access-admin') && $product->isPublished();
+    }
+
+    /**
+     * Anyone (guests too) can put a product in their basket if it's on sale:
+     * published, from an approved store that has set its shipping fee, and not
+     * from the shopper's own store. Stock is checked by validation, not here.
+     */
+    public function addToBasket(?User $user, Product $product): bool
+    {
+        $product->loadMissing('store');
+
+        return $product->isPublished()
+            && $product->store->status === StoreStatus::Approved
+            && $product->store->shipping_fee_cents !== null
+            && ($user === null || $product->store->user_id !== $user->id);
     }
 }

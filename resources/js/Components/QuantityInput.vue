@@ -9,8 +9,14 @@ import { useId } from 'vue';
 const quantity = defineModel<number>({ required: true });
 
 const props = withDefaults(
-    defineProps<{ max: number; label?: string; disabled?: boolean }>(),
-    { label: 'Quantity', disabled: false },
+    defineProps<{
+        max: number;
+        label?: string;
+        disabled?: boolean;
+        /** Keep the label for screen readers only (e.g. in basket rows). */
+        hideLabel?: boolean;
+    }>(),
+    { label: 'Quantity', disabled: false, hideLabel: false },
 );
 
 const id = `qty-${useId()}`;
@@ -25,7 +31,11 @@ function set(value: number) {
 
 <template>
     <div>
-        <label :for="id" class="mb-1.5 block font-semibold">{{ label }}</label>
+        <label
+            :for="id"
+            :class="hideLabel ? 'sr-only' : 'mb-1.5 block font-semibold'"
+            >{{ label }}</label
+        >
         <div class="inline-flex items-stretch border-2 border-ink bg-board">
             <button
                 type="button"

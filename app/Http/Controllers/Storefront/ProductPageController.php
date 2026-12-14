@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\StorefrontProductResource;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Support\Basket;
 use App\Support\PageMeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,7 +79,11 @@ class ProductPageController extends Controller
             'can' => [
                 // The seller sees "This is your product" instead of the buy area.
                 'edit' => $canEdit,
+                // On sale to this shopper (the store has a shipping fee, not their own).
+                'addToBasket' => Gate::allows('addToBasket', $product),
             ],
+            // How many are already in the shopper's basket (caps the stepper).
+            'inBasket' => Basket::for($request)->quantityOf($product),
             'editUrl' => $canEdit ? route('vendor.products.edit', $product) : null,
         ]);
     }

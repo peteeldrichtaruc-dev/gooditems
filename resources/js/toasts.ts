@@ -25,9 +25,9 @@ export function dismissToast(id: number): void {
     toasts.value = toasts.value.filter((toast) => toast.id !== id);
 }
 
-/** Success toasts leave after 6 seconds; errors stay until dismissed. */
+/** Success and info toasts leave after 6 seconds; errors stay until dismissed. */
 export function scheduleToast(toast: ShownToast): void {
-    if (toast.type !== 'success') return;
+    if (toast.type === 'error') return;
     clearTimeout(timers.get(toast.id));
     timers.set(
         toast.id,
@@ -48,9 +48,11 @@ export function showToast(toast: Toast): void {
     scheduleToast(shown);
 }
 
-/** Call once in the browser with the first page's flash data. */
-export function listenForToasts(initialFlash?: { toast?: Toast }): void {
-    if (initialFlash?.toast) showToast(initialFlash.toast);
+/**
+ * Call once in the browser. Inertia fires `flash` for the first page too
+ * (after it mounts), so the first page's toast arrives here like any other.
+ */
+export function listenForToasts(): void {
     router.on('flash', (event) => {
         const toast = event.detail.flash.toast;
         if (toast) showToast(toast);

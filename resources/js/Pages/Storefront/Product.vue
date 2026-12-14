@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { announce } from '@/announcer';
+import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
@@ -8,22 +10,24 @@ import ProductImage from '@/Components/ProductImage.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { ProductPageProps } from '@/types/storefront';
-import { Deferred, Link } from '@inertiajs/vue3';
+import { Deferred, Link, useForm } from '@inertiajs/vue3';
 import {
     BadgeCheck,
+    Check,
     ChevronRight,
     Clock,
     MapPin,
     Pencil,
+    ShoppingBasket,
     Store,
     Truck,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 /*
  * A product's page: photos, the price tag, stock, the stall that sells it,
- * and more from the same aisle. The basket arrives in chunk 4; until then the
- * buy area says ordering opens soon instead of showing a button that can't work.
+ * and more from the same aisle. The price tag holds the quantity and "Add to
+ * basket"; the server re-checks stock, visibility and ownership on every add.
  */
 const props = defineProps<ProductPageProps>();
 
@@ -40,7 +44,35 @@ const stockLabel = computed(() => {
     return 'In stock';
 });
 
-const quantity = ref(1);
+// What's left to add: stock minus what's already in the basket.
+const addable = computed(() =>
+    Math.max(0, props.product.stock - props.inBasket),
+);
+
+const form = useForm({ quantity: 1 });
+watch(addable, (max) => {
+    if (max > 0 && form.quantity > max) form.quantity = max;
+});
+
+// "Added" for about 2 seconds after a successful add (DESIGN.md › Motion).
+const added = ref(false);
+let addedTimer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(addedTimer));
+
+function addToBasket() {
+    if (form.processing) return;
+    const quantity = form.quantity;
+    form.post(route('basket.items.store', props.product.slug), {
+        preserveScroll: true,
+        onSuccess: () => {
+            form.reset();
+            added.value = true;
+            announce(`Added ${quantity} to your basket.`);
+            clearTimeout(addedTimer);
+            addedTimer = setTimeout(() => (added.value = false), 2000);
+        },
+    });
+}
 </script>
 
 <template>
@@ -188,25 +220,88 @@ const quantity = ref(1);
                             >
                         </div>
                         <template v-if="!(can.edit && editUrl)">
-                            <QuantityInput
-                                v-model="quantity"
-                                :max="product.stock"
-                                :disabled="soldOut"
-                            />
-                            <p class="flex items-start gap-2">
+                            <!-- The stall can't take orders yet (no shipping fee). -->
+                            <p
+                                v-if="!can.addToBasket"
+                                class="flex items-start gap-2"
+                            >
                                 <Clock
                                     class="mt-0.5 h-5 w-5 shrink-0"
                                     aria-hidden="true"
                                 />
                                 <span>
                                     <span class="font-semibold"
-                                        >Ordering opens soon.</span
+                                        >Not taking orders yet.</span
                                     >
-                                    The basket is on its way: you’ll buy from
-                                    several stalls in one checkout, with Cash on
-                                    Delivery.
+                                    {{ product.store.name }} is still setting up
+                                    shipping. Check back soon.
                                 </span>
                             </p>
+                            <p v-else-if="soldOut" class="text-board-muted">
+                                None left right now. More from
+                                {{ product.store.name }} is below.
+                            </p>
+                            <p v-else-if="addable === 0" class="font-semibold">
+                                All {{ product.stock }} are in your basket.
+                                <Link :href="route('basket')" class="text-link"
+                                    >View basket</Link
+                                >
+                            </p>
+                            <form
+                                v-else
+                                class="space-y-3"
+                                novalidate
+                                @submit.prevent="addToBasket"
+                            >
+                                <div class="flex flex-wrap items-end gap-3">
+                                    <QuantityInput
+                                        v-model="form.quantity"
+                                        :max="addable"
+                                    />
+                                    <Button
+                                        type="submit"
+                                        :loading="form.processing"
+                                        loading-label="Adding…"
+                                        class="min-w-48"
+                                    >
+                                        <span
+                                            v-if="added"
+                                            class="inline-flex items-center gap-2"
+                                        >
+                                            <Check
+                                                class="h-5 w-5"
+                                                aria-hidden="true"
+                                            />
+                                            Added
+                                        </span>
+                                        <span
+                                            v-else
+                                            class="inline-flex items-center gap-2"
+                                        >
+                                            <ShoppingBasket
+                                                class="h-5 w-5"
+                                                aria-hidden="true"
+                                            />
+                                            Add to basket
+                                        </span>
+                                    </Button>
+                                </div>
+                                <p
+                                    v-if="form.errors.quantity"
+                                    role="alert"
+                                    class="font-semibold text-price"
+                                >
+                                    {{ form.errors.quantity }}
+                                </p>
+                                <p v-if="inBasket > 0" class="text-board-muted">
+                                    You have {{ inBasket }} in your basket.
+                                    <Link
+                                        :href="route('basket')"
+                                        class="text-link text-ink"
+                                        >View basket</Link
+                                    >
+                                </p>
+                            </form>
                         </template>
                     </div>
 

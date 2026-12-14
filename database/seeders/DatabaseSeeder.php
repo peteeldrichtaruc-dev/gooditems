@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'moderator@gooditems.test',
         ]);
 
-        User::factory()->create([
+        $shopper = User::factory()->create([
             'name' => 'Lia Mendoza',
             'email' => 'shopper@gooditems.test',
         ]);
@@ -72,6 +72,12 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->seedProducts();
+
+        // The shopper's basket: items from two stalls, so the basket page has something to show.
+        $basket = $shopper->cart()->create();
+        foreach (['LS-MUG-ASH' => 1, 'LS-BWL-24' => 1, 'SL-SOAP-CAL' => 3] as $sku => $quantity) {
+            $basket->items()->create(['product_id' => Product::where('sku', $sku)->value('id'), 'quantity' => $quantity]);
+        }
 
         // One product the moderator took down, so Habi Lane's seller sees the notice.
         $towels = Product::where('sku', 'HL-TWL-2')->firstOrFail();
