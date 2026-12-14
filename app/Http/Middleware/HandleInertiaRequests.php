@@ -3,9 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Enums\StoreStatus;
+use App\Models\Category;
 use App\Models\Store;
 use App\Rules\Turnstile;
-use App\Support\StorefrontDemoData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -47,11 +47,15 @@ class HandleInertiaRequests extends Middleware
             'turnstile' => fn () => [
                 'siteKey' => Turnstile::enabled() ? config('services.turnstile.site_key') : null,
             ],
-            // Categories for the storefront aisle strip and footer. Demo data in local
-            // only until chunk 2/3 brings real categories; empty everywhere else.
-            'navCategories' => fn () => StorefrontDemoData::enabled()
-                ? StorefrontDemoData::categories()
-                : [],
+            // Top-level categories for the storefront aisle strip, home and footer.
+            'navCategories' => fn () => Category::query()->topLevel()->ordered()
+                ->get(['slug', 'name', 'blurb', 'icon'])
+                ->map(fn (Category $category) => [
+                    'slug' => $category->slug,
+                    'name' => $category->name,
+                    'blurb' => $category->blurb,
+                    'icon' => $category->icon?->value,
+                ])->all(),
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),

@@ -187,6 +187,12 @@
         @apply disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line;
     }
 
+    /* Radio: round, same ink and focus treatment as .checkbox. */
+    .radio {
+        @apply mt-0.5 h-5 w-5 shrink-0 cursor-pointer border-2 border-ink bg-board text-ink shadow-none;
+        @apply focus:ring-0 focus:ring-offset-0;
+    }
+
     /* Scalloped tarpaulin edge that hangs under the header. */
     .awning {
         height: 1.25rem;

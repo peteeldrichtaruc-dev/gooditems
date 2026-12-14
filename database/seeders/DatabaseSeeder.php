@@ -3,11 +3,15 @@
 namespace Database\Seeders;
 
 use App\Enums\ModerationAction;
+use App\Enums\ProductStatus;
+use App\Models\Category;
 use App\Models\ModerationLog;
+use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,6 +26,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->seedCategories();
+
         User::factory()->admin()->create([
             'name' => 'Ana Reyes',
             'email' => 'admin@gooditems.test',
@@ -65,6 +71,17 @@ class DatabaseSeeder extends Seeder
             ModerationLog::record($moderator, ModerationAction::StoreApproved, $store);
         }
 
+        $this->seedProducts();
+
+        // One product the moderator took down, so Habi Lane's seller sees the notice.
+        $towels = Product::where('sku', 'HL-TWL-2')->firstOrFail();
+        $towels->forceFill([
+            'status' => ProductStatus::Draft,
+            'unpublished_reason' => 'The photo shows a single towel, but the listing is for a set of 2. Add a photo of both towels so shoppers know what arrives.',
+            'unpublished_at' => now()->subDay(),
+        ])->save();
+        ModerationLog::record($moderator, ModerationAction::ProductUnpublished, $towels, $towels->unpublished_reason);
+
         // Seller applications waiting on staff.
         Store::factory()
             ->for(User::factory()->create(['name' => 'Marites Dizon', 'email' => 'pending-seller@gooditems.test']))
@@ -102,5 +119,100 @@ class DatabaseSeeder extends Seeder
                 'submitted_at' => now()->subDays(6),
                 'reviewed_at' => now()->subDays(4),
             ]);
+    }
+
+    /** The storefront's six aisles, with a few subcategories each. */
+    private function seedCategories(): void
+    {
+        $aisles = [
+            ['Coffee & pantry', 'coffee-pantry', 'Beans, tablea, jams', 'coffee', ['Coffee', 'Tablea & cacao', 'Jams & spreads']],
+            ['Kitchen & table', 'kitchen-table', 'Stoneware, wood, linen', 'kitchen', ['Mugs & cups', 'Plates & bowls', 'Table linen']],
+            ['Bags & woven goods', 'bags-woven', 'Bayong, totes, banig', 'bag', ['Bayong', 'Totes & pouches', 'Mats & throws']],
+            ['Bath & body', 'bath-body', 'Soap, oils, balms', 'bath', ['Soap', 'Oils & balms']],
+            ['Home & decor', 'home-decor', 'Lamps, candles, prints', 'lamp', ['Lamps & lighting', 'Candles', 'Prints']],
+            ['Snacks & pasalubong', 'snacks-pasalubong', 'Pili, otap, dried mango', 'snack', ['Nuts & pili', 'Biscuits & otap', 'Dried fruit']],
+        ];
+
+        foreach ($aisles as $position => [$name, $slug, $blurb, $icon, $children]) {
+            $aisle = Category::factory()->create([
+                'name' => $name, 'slug' => $slug, 'blurb' => $blurb, 'icon' => $icon, 'position' => $position + 1,
+            ]);
+
+            foreach ($children as $childPosition => $childName) {
+                Category::factory()->childOf($aisle)->create([
+                    'name' => $childName,
+                    'slug' => str($childName)->slug()->toString(),
+                    'position' => $childPosition + 1,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Products for the four stalls. Kape Bukid (the seller@ account) has only
+     * drafts, so its setup checklist still has work in it. Photos are plain
+     * generated tiles in the category's colour; sellers upload real ones.
+     */
+    private function seedProducts(): void
+    {
+        Storage::disk('public')->deleteDirectory('products');
+
+        // [store, name, category, price, compare-at, stock, sku, published?, photos]
+        $products = [
+            ['kape-bukid', 'Benguet arabica, medium roast, 250 g', 'coffee', 42000, null, 18, 'KB-ARA-250', false, 1],
+            ['kape-bukid', 'Tablea tsokolate, 10 pieces', 'tablea-cacao', 26000, null, 0, 'KB-TAB-10', false, 0],
+            ['luwad-studio', 'Stoneware mug, ash glaze, 350 ml', 'mugs-cups', 65000, null, 2, 'LS-MUG-ASH', true, 3],
+            ['luwad-studio', 'Serving bowl, speckled white, 24 cm', 'plates-bowls', 148000, 168000, 4, 'LS-BWL-24', true, 2],
+            ['luwad-studio', 'Dinner plate, iron glaze, 26 cm', 'plates-bowls', 98000, null, 12, 'LS-PLT-26', true, 1],
+            ['luwad-studio', 'Espresso cups, set of 2', 'mugs-cups', 72000, null, 0, 'LS-ESP-2', true, 1],
+            ['luwad-studio', 'Pitcher, celadon, 1 L', 'plates-bowls', 185000, null, 3, null, false, 0],
+            ['habi-lane', 'Inabel table runner, binakol weave', 'table-linen', 129900, null, 6, 'HL-RUN-BIN', true, 2],
+            ['habi-lane', 'Inabel coin pouch with zip', 'totes-pouches', 32000, null, 25, 'HL-POU-COIN', true, 1],
+            ['habi-lane', 'Inabel throw blanket, indigo', 'mats-throws', 285000, 320000, 5, 'HL-THR-IND', true, 3],
+            ['habi-lane', 'Hand towels, set of 2', 'table-linen', 54000, null, 14, 'HL-TWL-2', true, 1],
+            ['sabon-ni-lola', 'Calamansi and coconut soap bar', 'soap', 18500, null, 40, 'SL-SOAP-CAL', true, 1],
+            ['sabon-ni-lola', 'Tanglad body oil, 100 ml', 'oils-balms', 39500, null, 9, 'SL-OIL-TAN', true, 2],
+            ['sabon-ni-lola', 'Oatmeal and honey soap bar', 'soap', 18500, null, 22, 'SL-SOAP-OAT', true, 1],
+            ['sabon-ni-lola', 'Lavender lip balm', 'oils-balms', 12000, null, 30, 'SL-LIP-LAV', true, 1],
+            ['sabon-ni-lola', 'Soap gift box, 4 bars', 'soap', 72000, 80000, 0, 'SL-BOX-4', true, 1],
+        ];
+
+        $tints = ['coffee' => [196, 160, 112], 'tablea-cacao' => [150, 110, 80], 'mugs-cups' => [214, 204, 186], 'plates-bowls' => [228, 222, 208],
+            'table-linen' => [70, 98, 150], 'totes-pouches' => [190, 140, 90], 'mats-throws' => [60, 80, 130], 'soap' => [240, 210, 120], 'oils-balms' => [200, 220, 170]];
+
+        $stores = Store::query()->pluck('id', 'slug');
+        $categories = Category::query()->pluck('id', 'slug');
+
+        foreach ($products as [$storeSlug, $name, $categorySlug, $price, $compareAt, $stock, $sku, $published, $photos]) {
+            $product = new Product([
+                'name' => $name, 'category_id' => $categories[$categorySlug], 'price_cents' => $price,
+                'compare_at_cents' => $compareAt, 'stock' => $stock, 'sku' => $sku,
+                'description' => "{$name}. Made in small batches; each one varies a little.",
+            ]);
+            $product->store_id = $stores[$storeSlug];
+            $product->slug = Product::uniqueSlug($name);
+            $product->status = $published ? ProductStatus::Published : ProductStatus::Draft;
+            $product->published_at = $published ? now()->subDays(10) : null;
+            $product->save();
+
+            for ($n = 0; $n < $photos; $n++) {
+                $path = "products/{$product->id}/seed-{$n}.jpg";
+                Storage::disk('public')->put($path, $this->tile($tints[$categorySlug], $n));
+                $product->images()->create(['path' => $path, 'position' => $n, 'alt' => null]);
+            }
+        }
+    }
+
+    /** A plain 800 × 800 JPEG in the given colour, a shade darker for each extra photo. */
+    private function tile(array $rgb, int $shade): string
+    {
+        $image = imagecreatetruecolor(800, 800);
+        [$r, $g, $b] = array_map(fn (int $c) => max(0, $c - $shade * 18), $rgb);
+        imagefill($image, 0, 0, imagecolorallocate($image, $r, $g, $b));
+        ob_start();
+        imagejpeg($image, null, 80);
+        imagedestroy($image);
+
+        return (string) ob_get_clean();
     }
 }

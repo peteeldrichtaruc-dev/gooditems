@@ -19,10 +19,12 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 - Needs `127.0.0.1 gooditems.test` in the Windows hosts file. Regenerate cert: `mkcert -cert-file docker/nginx/certs/gooditems.test.pem -key-file docker/nginx/certs/gooditems.test-key.pem gooditems.test localhost 127.0.0.1`
 
 ## Commands
-- Artisan / Composer: `docker compose exec app php artisan ...`, `docker compose exec app composer ...`
-- Tests: `docker compose exec app php artisan test` (filter: `--filter=StorefrontHome`)
-- PHP format: `docker compose exec app ./vendor/bin/pint`
-- Fresh DB + seed: `docker compose exec app php artisan migrate:fresh --seed`
+- Run every command in `app` as `www-data` (`-u www-data`), the user php-fpm runs as. As root, artisan creates files and folders in `storage/` (logs, uploads, seeded photos) that the web server can't write to.
+- Artisan / Composer: `docker compose exec -u www-data app php artisan ...`, `docker compose exec -u www-data app composer ...`
+- Tests: `docker compose exec -u www-data app php artisan test` (filter: `--filter=StorefrontHome`)
+- PHP format: `docker compose exec -u www-data app ./vendor/bin/pint`
+- Fresh DB + seed: `docker compose exec -u www-data app php artisan migrate:fresh --seed`
+- Fix ownership left by an earlier root command: `docker compose exec app chown -R www-data:www-data storage bootstrap/cache`
 - Type check: `npx vue-tsc --noEmit` · Lint: `npm run lint` (run on the host)
 - Production build check: `npm run build` (client + SSR bundles)
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from '@/Components/Button.vue';
 import Price from '@/Components/Price.vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { VendorDashboardProps } from '@/types/vendor';
@@ -78,7 +79,11 @@ const remaining = computed(
                 <ul class="divide-y divide-board-line border border-board-line">
                     <li v-for="item in checklist" :key="item.key">
                         <Link
-                            :href="route('vendor.store.edit')"
+                            :href="
+                                item.key === 'product'
+                                    ? route('vendor.products.create')
+                                    : route('vendor.store.edit')
+                            "
                             class="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-feedback ease-market hover:bg-board-line/50"
                         >
                             <CircleCheck
@@ -115,27 +120,63 @@ const remaining = computed(
             </section>
 
             <section aria-labelledby="products-heading" class="space-y-3">
-                <h2 id="products-heading" class="text-lg font-semibold">
-                    Products
-                </h2>
                 <div
-                    class="flex items-start gap-4 border border-board-line px-5 py-6"
+                    class="flex flex-wrap items-baseline justify-between gap-3"
+                >
+                    <h2 id="products-heading" class="text-lg font-semibold">
+                        Products
+                    </h2>
+                    <Link
+                        v-if="products.total"
+                        :href="route('vendor.products.index')"
+                        class="inline-flex h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                    >
+                        All products
+                        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                </div>
+                <dl
+                    v-if="products.total"
+                    class="grid grid-cols-3 divide-x divide-board-line border border-board-line"
+                >
+                    <div class="px-5 py-4">
+                        <dt class="text-board-muted">Published</dt>
+                        <dd class="tnum text-2xl font-semibold">
+                            {{ products.published }}
+                        </dd>
+                    </div>
+                    <div class="px-5 py-4">
+                        <dt class="text-board-muted">Drafts</dt>
+                        <dd class="tnum text-2xl font-semibold">
+                            {{ products.drafts }}
+                        </dd>
+                    </div>
+                    <div class="px-5 py-4">
+                        <dt class="text-board-muted">Sold out</dt>
+                        <dd class="tnum text-2xl font-semibold">
+                            {{ products.sold_out }}
+                        </dd>
+                    </div>
+                </dl>
+                <div
+                    v-else
+                    class="flex flex-wrap items-start gap-4 border border-board-line px-5 py-6"
                 >
                     <Package
                         class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
                         stroke-width="1.75"
                         aria-hidden="true"
                     />
-                    <div class="space-y-1">
-                        <p class="font-semibold">
-                            Product listings open in the next update
-                        </p>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <p class="font-semibold">No products yet</p>
                         <p class="max-w-prose text-board-muted">
-                            You’ll add products here with photos, prices and
-                            stock. Until then your store page shows your details
-                            and says that products are on the way.
+                            Add your first product with photos, a price and
+                            stock. Save it as a draft until it’s ready.
                         </p>
                     </div>
+                    <Button size="sm" :href="route('vendor.products.create')">
+                        Add a product
+                    </Button>
                 </div>
             </section>
         </div>

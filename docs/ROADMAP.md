@@ -69,7 +69,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Vendors edit their store profile. Public store page at `/stores/{slug}` (approved stores only).
 - Seed several approved stores, plus one pending and one rejected.
 
-### [ ] 2. Categories & vendor product management
+### [x] 2. Categories & vendor product management
 - Admins manage categories (name, slug, optional parent, one level deep, image).
 - Vendors create, edit and delete their own products: name, slug, description, category, price, optional compare-at price, stock quantity, SKU, multiple images (reorderable, one primary), status `draft`/`published`.
 - Vendor product list with search, status filter and stock indicator.

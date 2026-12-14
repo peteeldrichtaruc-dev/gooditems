@@ -67,3 +67,16 @@ export const manilaDate = (iso: string | null, withTime = false) =>
               timeZone: 'Asia/Manila',
           }).format(new Date(iso))
         : '—';
+
+export interface AdminCategory {
+    id: number;
+    name: string;
+    slug: string;
+    blurb: string | null;
+    icon: string | null;
+    parent_id: number | null;
+}
+
+export interface AdminCategoryWithChildren extends AdminCategory {
+    children: AdminCategory[];
+}

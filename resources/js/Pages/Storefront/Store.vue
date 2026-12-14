@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { categoryIcon } from '@/Components/categoryIcons';
 import EmptyState from '@/Components/EmptyState.vue';
 import Price from '@/Components/Price.vue';
+import ProductBoard from '@/Components/ProductBoard.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
-import type { PublicStore } from '@/types/vendor';
+import type { PublicStore, PublicStoreProduct } from '@/types/vendor';
 import { Head, Link } from '@inertiajs/vue3';
 import { BadgeCheck, MapPin, Package, Pencil, Truck } from 'lucide-vue-next';
 
@@ -10,9 +12,11 @@ import { BadgeCheck, MapPin, Package, Pencil, Truck } from 'lucide-vue-next';
  * A store's public page: banner, the stall sign, who they are, and their
  * products (from chunk 2; an honest empty state until then).
  */
+const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
+
 defineProps<{
     store: PublicStore;
-    products: unknown[];
+    products: PublicStoreProduct[];
     isOwner: boolean;
 }>();
 </script>
@@ -130,7 +134,32 @@ defineProps<{
                 <h2 id="products-title" class="sign text-4xl md:text-5xl">
                     On the boards
                 </h2>
+                <ul
+                    v-if="products.length"
+                    v-reveal.stagger
+                    class="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
+                >
+                    <li
+                        v-for="(product, i) in products"
+                        :key="product.slug"
+                        class="lift flex"
+                    >
+                        <ProductBoard
+                            class="w-full"
+                            :href="route('products.show', product.slug)"
+                            :name="product.name"
+                            :price-cents="product.price_cents"
+                            :stock="product.stock"
+                            :store-name="product.store.name"
+                            :stall="product.store.stall"
+                            :image-src="product.image_url"
+                            :icon="categoryIcon(product.category_icon)"
+                            :tone="tones[i % tones.length]"
+                        />
+                    </li>
+                </ul>
                 <EmptyState
+                    v-else
                     class="mt-6"
                     :icon="Package"
                     title="Stocking the stall"

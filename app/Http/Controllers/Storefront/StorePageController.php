@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,8 +35,20 @@ class StorePageController extends Controller
                 'banner_url' => $store->bannerUrl(),
                 'shipping_fee_cents' => $store->shipping_fee_cents,
             ],
-            // Products arrive in chunk 2.
-            'products' => [],
+            'products' => $store->products()->visible()
+                ->with(['primaryImage', 'category.parent'])
+                ->latest('published_at')
+                ->latest('id')
+                ->get()
+                ->map(fn (Product $product) => [
+                    'slug' => $product->slug,
+                    'name' => $product->name,
+                    'price_cents' => $product->price_cents,
+                    'stock' => $product->stock,
+                    'image_url' => $product->primaryImage?->url(),
+                    'category_icon' => ($product->category?->icon ?? $product->category?->parent?->icon)?->value,
+                    'store' => ['slug' => $store->slug, 'name' => $store->name, 'stall' => $store->stall_number],
+                ])->all(),
             'isOwner' => $request->user()?->id === $store->user_id,
         ]);
     }

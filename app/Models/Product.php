@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ProductStatus;
+use App\Enums\StoreStatus;
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
+
+/**
+ * A store's product. Prices are integer centavos. Drafts can be incomplete;
+ * publishing needs a category, a price and at least one photo.
+ */
+#[Fillable(['name', 'description', 'category_id', 'price_cents', 'compare_at_cents', 'stock', 'sku'])]
+class Product extends Model
+{
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory;
+
+    /** Stock at or below this (and above 0) shows as "low". */
+    public const LOW_STOCK = 5;
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ProductStatus::class,
+            'price_cents' => 'integer',
+            'compare_at_cents' => 'integer',
+            'stock' => 'integer',
+            'published_at' => 'datetime',
+            'unpublished_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Store, $this> */
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
+    }
+
+    /** @return BelongsTo<Category, $this> */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /** @return HasMany<ProductImage, $this> */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('position');
+    }
+
+    /** @return HasOne<ProductImage, $this> */
+    public function primaryImage(): HasOne
+    {
+        return $this->hasOne(ProductImage::class)->where('position', 0);
+    }
+
+    /**
+     * What shoppers can see: published, from an approved store.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeVisible(Builder $query): void
+    {
+        $query->where('status', ProductStatus::Published)
+            ->whereHas('store', fn (Builder $store) => $store->where('status', StoreStatus::Approved));
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === ProductStatus::Published;
+    }
+
+    /** The web address is fixed once the product has ever been published. */
+    public function slugLocked(): bool
+    {
+        return $this->published_at !== null;
+    }
+
+    /** @return 'in_stock'|'low'|'sold_out' */
+    public function stockState(): string
+    {
+        return match (true) {
+            $this->stock === 0 => 'sold_out',
+            $this->stock <= self::LOW_STOCK => 'low',
+            default => 'in_stock',
+        };
+    }
+
+    /** A site-wide unique slug from $base: "mug", then "mug-2", "mug-3"… */
+    public static function uniqueSlug(string $base, ?int $ignoreId = null): string
+    {
+        $base = Str::limit(Str::slug($base), 130, '') ?: 'product';
+        $taken = self::query()
+            ->where(fn ($query) => $query->where('slug', $base)->orWhere('slug', 'like', $base.'-%'))
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->pluck('slug')
+            ->all();
+
+        if (! in_array($base, $taken, true)) {
+            return $base;
+        }
+
+        for ($n = 2; in_array("{$base}-{$n}", $taken, true); $n++);
+
+        return "{$base}-{$n}";
+    }
+}

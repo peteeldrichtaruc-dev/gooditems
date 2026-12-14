@@ -15,19 +15,6 @@ class StorefrontDemoData
         return app()->isLocal() && config('gooditems.demo_data');
     }
 
-    /** @return list<array{slug: string, name: string, blurb: string|null, icon: string|null}> */
-    public static function categories(): array
-    {
-        return [
-            ['slug' => 'coffee-pantry', 'name' => 'Coffee & pantry', 'blurb' => 'Beans, tablea, jams', 'icon' => 'coffee'],
-            ['slug' => 'kitchen-table', 'name' => 'Kitchen & table', 'blurb' => 'Stoneware, wood, linen', 'icon' => 'kitchen'],
-            ['slug' => 'bags-woven', 'name' => 'Bags & woven goods', 'blurb' => 'Bayong, totes, banig', 'icon' => 'bag'],
-            ['slug' => 'bath-body', 'name' => 'Bath & body', 'blurb' => 'Soap, oils, balms', 'icon' => 'bath'],
-            ['slug' => 'home-decor', 'name' => 'Home & decor', 'blurb' => 'Lamps, candles, prints', 'icon' => 'lamp'],
-            ['slug' => 'snacks-pasalubong', 'name' => 'Snacks & pasalubong', 'blurb' => 'Pili, otap, dried mango', 'icon' => 'snack'],
-        ];
-    }
-
     /** @return list<array{slug: string, name: string, stall: int, town: string, tagline: string, shipping_fee_cents: int}> */
     public static function stores(): array
     {

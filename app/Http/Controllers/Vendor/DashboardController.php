@@ -16,6 +16,9 @@ class DashboardController extends Controller
     public function __invoke(Request $request): Response
     {
         $store = $request->user()->store;
+        $products = $store->products()->toBase()
+            ->selectRaw("count(*) as total, sum(case when status = 'published' then 1 else 0 end) as published, sum(case when status = 'published' and stock = 0 then 1 else 0 end) as sold_out")
+            ->first();
 
         return Inertia::render('Vendor/Dashboard', [
             'store' => [
@@ -30,6 +33,13 @@ class DashboardController extends Controller
                 ['key' => 'logo', 'label' => 'Add your logo', 'done' => $store->logo_path !== null],
                 ['key' => 'banner', 'label' => 'Add a banner for your store page', 'done' => $store->banner_path !== null],
                 ['key' => 'shipping', 'label' => 'Set your shipping fee', 'done' => $store->shipping_fee_cents !== null],
+                ['key' => 'product', 'label' => 'Publish your first product', 'done' => (int) $products->published > 0],
+            ],
+            'products' => [
+                'total' => (int) $products->total,
+                'published' => (int) $products->published,
+                'drafts' => (int) $products->total - (int) $products->published,
+                'sold_out' => (int) $products->sold_out,
             ],
         ]);
     }

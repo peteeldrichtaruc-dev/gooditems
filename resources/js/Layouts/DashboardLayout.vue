@@ -9,7 +9,9 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    Package,
     Store,
+    Tags,
     X,
     type LucideIcon,
 } from 'lucide-vue-next';
@@ -60,6 +62,19 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 ability: 'reviewStores',
                 count: 'pendingStores',
             },
+            {
+                label: 'Products',
+                route: 'admin.products.index',
+                current: 'admin.products.*',
+                icon: Package,
+            },
+            {
+                label: 'Categories',
+                route: 'admin.categories.index',
+                current: 'admin.categories.*',
+                icon: Tags,
+                ability: 'managePlatform',
+            },
         ],
     },
     vendor: {
@@ -70,6 +85,12 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 label: 'Dashboard',
                 route: 'vendor.dashboard',
                 icon: LayoutDashboard,
+            },
+            {
+                label: 'Products',
+                route: 'vendor.products.index',
+                current: 'vendor.products.*',
+                icon: Package,
             },
             {
                 label: 'Store profile',

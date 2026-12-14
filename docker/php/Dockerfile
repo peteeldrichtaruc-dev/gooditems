@@ -1,7 +1,8 @@
 FROM php:8.4-fpm-alpine
 
 # fcgi: lets the healthcheck talk to php-fpm's /ping endpoint directly.
-RUN apk add --no-cache fcgi git unzip
+RUN apk add --no-cache fcgi git unzip \
+    && git config --system --add safe.directory /var/www/html
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 # gd: store images (logo, banner) are checked and, from chunk 11, resized.

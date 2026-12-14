@@ -66,8 +66,7 @@ it('returns demo data in the local environment', function () {
                 ->whereType('town', 'string')
                 ->whereType('tagline', 'string')
                 ->missing('shipping_fee_cents'))
-            ->has('exampleBasket.groups', 2)
-            ->has('navCategories', count(StorefrontDemoData::categories())));
+            ->has('exampleBasket.groups', 2));
 });
 
 it('builds the example basket from two different stores with their shipping fees', function () {

@@ -23,6 +23,8 @@ services:
   queue:
     image: gooditems-php
     restart: unless-stopped
+    # Same user as php-fpm, so files it writes in storage/ stay writable by the web server.
+    user: www-data
     command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
     volumes:
       - .:/var/www/html
@@ -63,6 +65,8 @@ services:
       - "443:443"
     volumes:
       - ./public:/var/www/html/public:ro
+      # Uploads (logos, banners, product photos), reached through the public/storage symlink.
+      - ./storage/app/public:/var/www/html/storage/app/public:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./docker/nginx/certs:/etc/nginx/certs:ro
     depends_on:

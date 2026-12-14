@@ -397,6 +397,27 @@ A control for `Field`: the native file input with its button styled as a seconda
 ### Borders
 Use Tailwind's `border-2` / `border-b-2` for the 2px rule. There is no `board` border-width token: `border-board` is the board **colour**, and a width token with the same name made side borders (`border-b-board`) take the board colour.
 
+### Ordered lists (reorder buttons)
+Where order matters (categories now, product photos next), each row has a pair of 44px icon buttons, ArrowUp and ArrowDown, with screen-reader text naming the item ("Move Coffee up"). The first row's up and the last row's down are disabled, not hidden, so the pair keeps its place. No drag-and-drop: the buttons work by keyboard and touch, and the server renumbers the siblings 1..n on every move.
+
+### Category tree (admin)
+Top-level categories are bordered groups (icon, linked name, slug and blurb in muted text); their subcategories are divided rows indented to line up with the name, then an "Add a subcategory to …" link as the group's last row. Slugs hide below 640px for subcategories so names never wrap mid-address.
+
+### Product photos (seller form)
+An ordered grid (one column on phones, two from 640px) of bordered tiles: the square photo, a sun "Main photo" badge on the first, then a description field (alt text, optional, with an example) and a row of actions: ArrowLeft and ArrowRight icon buttons ("Move photo 2 earlier"), "Make main photo" with a Star, and "Remove" in price red pushed to the right. New photos are added with one secondary "Add photos" button (multiple files); at the limit the button gives way to a sentence saying so. Nothing saves until the form does; the server stores the list in the submitted order.
+
+### Stock in seller lists
+Sold out is an ink badge on its own. Low stock (5 or fewer) is a sun "Low" badge plus "3 left"; anything more is plain "12 left". Products without a photo show a dashed square with ImageOff. On phones the table scrolls sideways, so the name cell repeats status, price and stock under the name (`sm:hidden`).
+
+### Draft or published
+A fieldset of two bordered radio cards (`.radio`, ink): the chosen card gets a 2px ink border. The submit button names what will happen: "Save draft", "Publish product", "Save changes", or "Move to drafts".
+
+### Staff decision notice (seller side)
+When staff act on something a seller owns (an unpublished product now), the seller's edit page opens with a sun-tinted panel (`border-l-4 border-sun bg-sun/20`): a semibold line saying who did what and when ("Our team unpublished this Dec 13, 2026"), the reason exactly as staff wrote it, then one muted line on what happens next. In lists, a sun badge ("Unpublished by staff") sits beside the status badge. Staff write the reason in a modal (at least 20 characters) and the button that confirms it is the danger variant.
+
+### Dashboard tables on phones
+Tables scroll sideways, so the first text column repeats the columns that start off-screen (status, price, stock, store) as one small line under the name, and the row's main action (like "Unpublish") as a small button, both `sm:hidden`. Thumbnails keep their 48px size (`min-w-12`).
+
 ### Store fields (`StoreFields`)
 The store's details in four sections (the store, logo and banner, how we reach you, pickup address), shared by the seller application and the seller dashboard's store profile. It follows the register: boards with sign headings in the storefront, quiet panels with Barlow 600 headings in the dashboard. The web address is editable only before the store opens; afterwards it shows as text with the reason it stays the same.
 
