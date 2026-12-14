@@ -74,6 +74,35 @@ class Product extends Model
             ->whereHas('store', fn (Builder $store) => $store->where('status', StoreStatus::Approved));
     }
 
+    /**
+     * What a price-tag board needs (StorefrontProductResource).
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeForBoards(Builder $query): void
+    {
+        $query->with(['store:id,slug,name,stall_number', 'primaryImage', 'category.parent']);
+    }
+
+    /**
+     * Words in the name or description. Every word must appear somewhere
+     * (so "ash mug" finds "Stoneware mug, ash glaze").
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeSearch(Builder $query, string $terms): void
+    {
+        $words = array_slice(array_filter(preg_split('/\s+/', trim($terms)) ?: []), 0, 6);
+
+        foreach ($words as $word) {
+            // "!" escapes LIKE wildcards the same way on MySQL and SQLite.
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word).'%';
+            $query->where(fn (Builder $query) => $query
+                ->whereRaw("name LIKE ? ESCAPE '!'", [$like])
+                ->orWhereRaw("description LIKE ? ESCAPE '!'", [$like]));
+        }
+    }
+
     public function isPublished(): bool
     {
         return $this->status === ProductStatus::Published;

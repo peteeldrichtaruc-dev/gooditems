@@ -2,55 +2,98 @@
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
-use App\Support\StorefrontDemoData;
+use App\Http\Resources\StorefrontProductResource;
+use App\Http\Resources\StorefrontStoreResource;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Store;
+use App\Support\PageMeta;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class HomeController extends Controller
 {
     /**
-     * Storefront home. Until chunk 3 the data comes from StorefrontDemoData in the
-     * local environment only; everywhere else the sections are empty and the page
-     * shows its empty states. Chunk 3 swaps these arrays for Eloquent queries.
+     * Storefront home: aisles with something on them, the newest products,
+     * stores with products, and a worked one-basket example. Each section is
+     * empty (and shows its empty state) until sellers have published products.
      */
     public function __invoke(): Response
     {
-        $demo = StorefrontDemoData::enabled();
+        $products = Product::query()->visible()->forBoards()
+            ->latest('published_at')->latest('id')
+            ->limit(8)
+            ->get();
 
-        $products = $demo ? StorefrontDemoData::products() : [];
-        $stores = $demo ? StorefrontDemoData::stores() : [];
+        $stores = Store::query()
+            ->where('status', StoreStatus::Approved)
+            ->whereHas('products', fn (Builder $query) => $query->visible())
+            ->withMax(['products' => fn ($query) => $query->visible()], 'published_at')
+            ->orderByDesc('products_max_published_at')
+            ->limit(4)
+            ->get();
+
+        $app = config('app.name');
 
         return Inertia::render('Storefront/Home', [
-            'featuredProducts' => $products,
-            'featuredStores' => array_map(
-                fn (array $store) => collect($store)->except('shipping_fee_cents')->all(),
-                $stores,
+            'meta' => PageMeta::make(
+                description: "{$app} is a market of independent Filipino stores, each checked before it opens. Fill one basket from many stores and pay once, including cash on delivery.",
+                canonical: route('home'),
             ),
-            'exampleBasket' => $this->exampleBasket($products, $stores),
+            'featuredCategories' => $this->featuredCategories(),
+            'featuredProducts' => StorefrontProductResource::collection($products)->resolve(),
+            'featuredStores' => StorefrontStoreResource::collection($stores)->resolve(),
+            'exampleBasket' => $this->exampleBasket($products),
         ]);
     }
 
     /**
-     * A worked one-checkout example built from the first product of the first two
-     * stores that have featured products. Null when fewer than two stores qualify.
+     * Top-level categories (in the admins' order) with at least one visible
+     * product in them or in one of their subcategories.
      *
-     * @param  list<array<string, mixed>>  $products
-     * @param  list<array<string, mixed>>  $stores
+     * @return list<array<string, mixed>>
+     */
+    private function featuredCategories(): array
+    {
+        $hasProducts = fn (Builder $query) => $query->visible();
+
+        return Category::query()->topLevel()->ordered()
+            ->where(fn (Builder $query) => $query
+                ->whereHas('products', $hasProducts)
+                ->orWhereHas('children.products', $hasProducts))
+            ->get()
+            ->map(fn (Category $category) => [
+                'slug' => $category->slug,
+                'name' => $category->name,
+                'blurb' => $category->blurb,
+                'icon' => $category->icon?->value,
+            ])->all();
+    }
+
+    /**
+     * A worked one-checkout example: the first in-stock product of the first two
+     * stores (with a shipping fee) among the newest products. Null when fewer than
+     * two stores qualify.
+     *
+     * @param  Collection<int, Product>  $products
      * @return array{groups: list<array<string, mixed>>}|null
      */
-    private function exampleBasket(array $products, array $stores): ?array
+    private function exampleBasket(Collection $products): ?array
     {
-        $shippingBySlug = collect($stores)->pluck('shipping_fee_cents', 'slug');
+        $fees = Store::query()->whereIn('id', $products->pluck('store_id'))->pluck('shipping_fee_cents', 'id');
 
-        $groups = collect($products)
-            ->filter(fn (array $product) => $product['stock'] > 0 && $shippingBySlug->has($product['store']['slug']))
-            ->unique(fn (array $product) => $product['store']['slug'])
+        $groups = $products
+            ->filter(fn (Product $product) => $product->stock > 0 && $fees->get($product->store_id) !== null)
+            ->unique('store_id')
             ->take(2)
-            ->map(fn (array $product) => [
-                'store' => $product['store'],
-                'items' => [['name' => $product['name'], 'qty' => 1, 'price_cents' => $product['price_cents']]],
-                'shipping_cents' => $shippingBySlug[$product['store']['slug']],
+            ->map(fn (Product $product) => [
+                'store' => ['slug' => $product->store->slug, 'name' => $product->store->name, 'stall' => $product->store->stall_number],
+                'items' => [['name' => $product->name, 'qty' => 1, 'price_cents' => $product->price_cents]],
+                'shipping_cents' => $fees[$product->store_id],
             ])
             ->values();
 

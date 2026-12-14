@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Storefront\BrowseController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\ProductPageController;
 use App\Http\Controllers\Storefront\SellController;
 use App\Http\Controllers\Storefront\StoreApplicationController;
 use App\Http\Controllers\Storefront\StorePageController;
@@ -11,8 +13,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 /*
-| Storefront. Stores, products, search and the cart arrive in roadmap chunks 1–4;
-| until then the home page shows demo data locally and empty states elsewhere.
+| Storefront. The cart arrives in chunk 4.
 */
 Route::get('/', HomeController::class)->name('home');
 
@@ -22,22 +23,13 @@ $comingSoon = fn (string $title, string $message) => Inertia::render('Storefront
     'message' => $message,
 ]);
 
-Route::get('/search', fn (Request $request) => $comingSoon(
-    'Search',
-    $request->filled('q')
-        ? 'Search isn’t open yet, so we couldn’t look for “'.str($request->string('q'))->limit(60).'”. It arrives once the first stalls are stocked.'
-        : 'Search isn’t open yet. It arrives once the first stalls are stocked.',
-))->name('search');
+// Browsing and search: /products?q=… is the search results page.
+Route::get('/products', [BrowseController::class, 'index'])->name('products.index');
+Route::get('/categories/{slug}', [BrowseController::class, 'category'])->name('categories.show');
+// Old search address; keeps the query.
+Route::get('/search', fn (Request $request) => redirect()->route('products.index', $request->query()))->name('search');
 
-Route::get('/categories/{slug}', fn () => $comingSoon(
-    'Aisles',
-    'Aisles open once sellers start listing products.',
-))->name('categories.show');
-
-Route::get('/products/{slug}', fn () => $comingSoon(
-    'Products',
-    'Product pages open soon.',
-))->name('products.show');
+Route::get('/products/{slug}', ProductPageController::class)->name('products.show');
 
 Route::get('/stores/{slug}', StorePageController::class)->name('stores.show');
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { Search } from 'lucide-vue-next';
 import { ref, useId } from 'vue';
 
@@ -17,18 +17,23 @@ withDefaults(
     },
 );
 
-const q = ref('');
+// Keep the current search in the box on the results page (SSR-safe: reads the page URL).
+const current = new URLSearchParams(usePage().url.split('?')[1] ?? '').get('q');
+const q = ref(current ?? '');
 const id = useId();
 
 const submit = () => {
-    router.get(route('search'), q.value.trim() ? { q: q.value.trim() } : {});
+    router.get(
+        route('products.index'),
+        q.value.trim() ? { q: q.value.trim() } : {},
+    );
 };
 </script>
 
 <template>
     <form
         role="search"
-        :action="route('search')"
+        :action="route('products.index')"
         method="get"
         class="flex w-full"
         @submit.prevent="submit"

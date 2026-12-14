@@ -77,12 +77,12 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Only `published` products from approved stores are public.
 - Later: variants (size, colour).
 
-### [ ] 3. Storefront browsing
+### [x] 3. Storefront browsing
 - Home: featured categories, new arrivals, featured stores.
-- **Replace the demo data:** `App\Support\StorefrontDemoData` (local only) currently feeds `HomeController` (`featuredProducts`, `featuredStores`, `exampleBasket`) and the shared `navCategories` prop in `HandleInertiaRequests`. Swap each for Eloquent queries through API Resources that return the same shapes as `resources/js/types/storefront.ts` (published products from approved stores; the store's stall number and flat shipping fee). Move the demo content into seeders so it still shows locally, then delete `StorefrontDemoData`, the `gooditems.demo_data` config flag and `GOODITEMS_DEMO_DATA`. Keep `StorefrontHomeTest` passing: an empty database must still render the empty states.
-- Category page and all-products page: filters (category, price range, in stock), sort (newest, price, popular), pagination.
-- Product page: image gallery, price, stock state, store card, quantity selector, add to cart, related products. On their own products, vendors see "This is your product" with an edit link instead of add to cart.
-- Search across product names and descriptions (database search; Scout with the database driver is fine).
+- Real data on the home page (featured categories, new arrivals, featured stores, the example basket); the demo-data class is gone and demo content lives in the seeders.
+- Category page and all-products page: filters (category, price range, in stock), sort (newest, price), pagination. "Popular" sort waits for orders (after chunk 5).
+- Product page: image gallery, price, stock state, store card, quantity selector, related products. On their own products, vendors see "This is your product" with an edit link. The add-to-cart button arrives with the cart in chunk 4 (until then: "Ordering opens soon").
+- Search across product names and descriptions (plain database search, every word must match).
 - SEO basics: titles, meta descriptions, Open Graph tags on product, category and store pages (works with SSR).
 
 ### [ ] 4. Cart
@@ -90,7 +90,8 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Add, update quantity, remove. Prices and stock are always re-checked on the server.
 - Vendors can't add their own products. If a guest cart holding a vendor's own products merges on login, those items are removed with a clear message.
 - Cart page groups items by store, with a subtotal and shipping fee per store and a grand total.
-- Header cart count; "added to cart" feedback.
+- Header cart count; "added to cart" feedback. The add-to-cart button replaces "Ordering opens soon" on the product page.
+- Decide what happens with stores that haven't set a shipping fee (block adding to the basket, or require the fee before publishing).
 
 ### [ ] 5. Checkout & orders (Cash on Delivery)
 - Saved customer addresses (PH format: region, province, city/municipality, barangay, street, postal code, phone).
@@ -99,6 +100,8 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Turnstile (interaction-only) on the place-order step, as on login and sign-up.
 - Payment method: COD. Order confirmation page and email to the customer; new-order email to each vendor.
 - Account: order history and order detail showing each sub-order's status.
+
+- "Popular" sort on browse pages, from order counts.
 
 ### [ ] 6. Vendor fulfilment
 - Vendor sub-order list and detail (own store only).

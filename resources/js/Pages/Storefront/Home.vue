@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { categoryIcon } from '@/Components/categoryIcons';
 import EmptyState from '@/Components/EmptyState.vue';
+import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
 import ProductBoard from '@/Components/ProductBoard.vue';
 import SearchForm from '@/Components/SearchForm.vue';
 import StoreStall from '@/Components/StoreStall.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { HomePageProps } from '@/types/storefront';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
     BadgeCheck,
@@ -20,7 +21,7 @@ import { computed } from 'vue';
 
 const props = defineProps<HomePageProps>();
 
-const categories = computed(() => usePage().props.navCategories);
+const categories = computed(() => props.featuredCategories);
 
 // Image fallback tints cycle so a row of photo-less boards doesn't read as one block.
 const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
@@ -40,13 +41,7 @@ const basketTotalCents = computed(() =>
 </script>
 
 <template>
-    <Head>
-        <title>Independent Filipino stores, one basket</title>
-        <meta
-            name="description"
-            :content="`${$page.props.appName} is a market of independent Filipino stores, each checked before it opens. Fill one basket from many stores and pay once, including cash on delivery.`"
-        />
-    </Head>
+    <PageMeta title="Independent Filipino stores, one basket" :meta="meta" />
 
     <StorefrontLayout :header-search="false" :aisle-nav="false" flush-footer>
         <!-- Hero: the market sign, the promise, the search. -->

@@ -183,7 +183,12 @@ class DatabaseSeeder extends Seeder
         $stores = Store::query()->pluck('id', 'slug');
         $categories = Category::query()->pluck('id', 'slug');
 
+        // Publish times interleave the stalls, so the newest products aren't all from one store.
+        $perStore = [];
+
         foreach ($products as [$storeSlug, $name, $categorySlug, $price, $compareAt, $stock, $sku, $published, $photos]) {
+            $round = $perStore[$storeSlug] = ($perStore[$storeSlug] ?? -1) + 1;
+
             $product = new Product([
                 'name' => $name, 'category_id' => $categories[$categorySlug], 'price_cents' => $price,
                 'compare_at_cents' => $compareAt, 'stock' => $stock, 'sku' => $sku,
@@ -192,7 +197,7 @@ class DatabaseSeeder extends Seeder
             $product->store_id = $stores[$storeSlug];
             $product->slug = Product::uniqueSlug($name);
             $product->status = $published ? ProductStatus::Published : ProductStatus::Draft;
-            $product->published_at = $published ? now()->subDays(10) : null;
+            $product->published_at = $published ? now()->subDays($round + 1)->subMinutes($stores[$storeSlug]) : null;
             $product->save();
 
             for ($n = 0; $n < $photos; $n++) {

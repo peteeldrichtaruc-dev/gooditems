@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers\Storefront;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\StorefrontProductResource;
+use App\Models\Category;
+use App\Models\Product;
+use App\Support\Money;
+use App\Support\PageMeta;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Browsing the market: every product (/products, which is also search with
+ * ?q=) and one aisle or subcategory (/categories/{slug}). Same page, same
+ * filters: price range, in stock only, and sort. Filters live in the URL and
+ * anything malformed is ignored rather than turned into an error.
+ */
+class BrowseController extends Controller
+{
+    public const PER_PAGE = 24;
+
+    public const SORTS = ['newest', 'price_asc', 'price_desc'];
+
+    public function index(Request $request): Response
+    {
+        return $this->render($request, null);
+    }
+
+    public function category(Request $request, string $slug): Response
+    {
+        $category = Category::query()->with(['parent', 'children'])->where('slug', $slug)->firstOrFail();
+
+        return $this->render($request, $category);
+    }
+
+    private function render(Request $request, ?Category $category): Response
+    {
+        $filters = $this->filters($request);
+
+        $query = Product::query()->visible()->forBoards()
+            ->when($category, function (Builder $query) use ($category) {
+                // An aisle includes its subcategories' products.
+                $ids = $category->children->pluck('id')->push($category->id);
+                $query->whereIn('category_id', $ids);
+            })
+            ->when($filters['q'] !== '', fn (Builder $query) => $query->search($filters['q']))
+            ->when($filters['min'] !== null, fn (Builder $query) => $query->where('price_cents', '>=', Money::pesosToCentavos($filters['min'])))
+            ->when($filters['max'] !== null, fn (Builder $query) => $query->where('price_cents', '<=', Money::pesosToCentavos($filters['max'])))
+            ->when($filters['in_stock'], fn (Builder $query) => $query->where('stock', '>', 0));
+
+        match ($filters['sort']) {
+            'price_asc' => $query->orderBy('price_cents')->orderByDesc('id'),
+            'price_desc' => $query->orderByDesc('price_cents')->orderByDesc('id'),
+            default => $query->latest('published_at')->latest('id'),
+        };
+
+        $products = $query->paginate(self::PER_PAGE)->withQueryString();
+
+        // The aisle's subcategories (or, on a subcategory, its siblings) to narrow by.
+        $aisle = $category?->parent ?? $category;
+
+        // Filters and sort don't make a new page for search engines: the canonical
+        // URL keeps only the page number. Search results aren't indexed.
+        $canonical = $category ? route('categories.show', $category->slug) : route('products.index');
+        if ($products->currentPage() > 1) {
+            $canonical .= '?page='.$products->currentPage();
+        }
+        $app = config('app.name');
+        $description = $category
+            ? ($category->blurb ? "{$category->name}: {$category->blurb}. " : "{$category->name}. ")."From independent Filipino stores at {$app}, each checked before it opens."
+            : "Everything on the boards at {$app}: products from independent Filipino stores, each checked before it opens.";
+
+        return Inertia::render('Storefront/Browse', [
+            'meta' => PageMeta::make(
+                description: $description,
+                canonical: $canonical,
+                image: $category?->imageUrl(),
+                index: $filters['q'] === '',
+            ),
+            'category' => $category ? [
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'blurb' => $category->blurb,
+                'icon' => ($category->icon ?? $category->parent?->icon)?->value,
+                'parent' => $category->parent ? ['name' => $category->parent->name, 'slug' => $category->parent->slug] : null,
+            ] : null,
+            'aisle' => $aisle ? [
+                'name' => $aisle->name,
+                'slug' => $aisle->slug,
+                'children' => $aisle->children()->get(['name', 'slug'])
+                    ->map(fn (Category $child) => ['name' => $child->name, 'slug' => $child->slug])->all(),
+            ] : null,
+            'filters' => $filters,
+            'products' => [
+                ...$products->toArray(),
+                'data' => StorefrontProductResource::collection($products->getCollection())->resolve(),
+            ],
+        ]);
+    }
+
+    /** @return array{q: string, min: string|null, max: string|null, in_stock: bool, sort: string} */
+    private function filters(Request $request): array
+    {
+        $peso = function (mixed $value): ?string {
+            $value = is_string($value) ? str_replace([',', ' ', '₱'], '', trim($value)) : null;
+
+            return $value !== null && $value !== '' && preg_match(Money::PESOS_PATTERN, $value) ? $value : null;
+        };
+
+        $min = $peso($request->query('min'));
+        $max = $peso($request->query('max'));
+        if ($min !== null && $max !== null && Money::pesosToCentavos($min) > Money::pesosToCentavos($max)) {
+            [$min, $max] = [$max, $min];
+        }
+
+        $q = $request->query('q');
+        $sort = $request->query('sort');
+
+        return [
+            'q' => is_string($q) ? mb_substr(trim($q), 0, 100) : '',
+            'min' => $min,
+            'max' => $max,
+            'in_stock' => $request->boolean('in_stock'),
+            'sort' => in_array($sort, self::SORTS, true) ? $sort : 'newest',
+        ];
+    }
+}

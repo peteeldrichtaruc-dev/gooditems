@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
-use App\Models\Product;
+use App\Http\Resources\StorefrontProductResource;
 use App\Models\Store;
+use App\Support\PageMeta;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,7 +24,15 @@ class StorePageController extends Controller
             ->where('status', StoreStatus::Approved)
             ->firstOrFail();
 
+        $app = config('app.name');
+
         return Inertia::render('Storefront/Store', [
+            'meta' => PageMeta::make(
+                description: rtrim($store->tagline, '. ').". Stall {$store->stall_number} at {$app}, shipping from {$store->town()}. ".($store->description ?? ''),
+                canonical: route('stores.show', $store->slug),
+                image: $store->bannerUrl() ?? $store->logoUrl(),
+                type: 'profile',
+            ),
             'store' => [
                 'name' => $store->name,
                 'slug' => $store->slug,
@@ -35,20 +44,9 @@ class StorePageController extends Controller
                 'banner_url' => $store->bannerUrl(),
                 'shipping_fee_cents' => $store->shipping_fee_cents,
             ],
-            'products' => $store->products()->visible()
-                ->with(['primaryImage', 'category.parent'])
-                ->latest('published_at')
-                ->latest('id')
-                ->get()
-                ->map(fn (Product $product) => [
-                    'slug' => $product->slug,
-                    'name' => $product->name,
-                    'price_cents' => $product->price_cents,
-                    'stock' => $product->stock,
-                    'image_url' => $product->primaryImage?->url(),
-                    'category_icon' => ($product->category?->icon ?? $product->category?->parent?->icon)?->value,
-                    'store' => ['slug' => $store->slug, 'name' => $store->name, 'stall' => $store->stall_number],
-                ])->all(),
+            'products' => StorefrontProductResource::collection(
+                $store->products()->visible()->forBoards()->latest('published_at')->latest('id')->get(),
+            )->resolve(),
             'isOwner' => $request->user()?->id === $store->user_id,
         ]);
     }

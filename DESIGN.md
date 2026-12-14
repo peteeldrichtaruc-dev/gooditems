@@ -424,6 +424,18 @@ The store's details in four sections (the store, logo and banner, how we reach y
 ### Setup checklist (seller dashboard)
 A quiet panel list: each row is a link (min-h-14) with a Lucide Circle (to do, board-muted) or CircleCheck (done, tarp) and the task as a short imperative ("Set your shipping fee"). Done rows go board-muted with a line-through and drop their arrow; screen readers hear "(done)" or "(to do)". The heading counts what's left ("Finish setting up · 2 left") and says so when nothing is.
 
+### Page meta (`PageMeta`)
+Every storefront page renders its title and search/sharing tags through `PageMeta`, from a `meta` prop built on the server by `App\Support\PageMeta`, so they're in the SSR head. The description is plain and specific (whitespace collapsed, about 160 characters): the product's own description, the aisle's blurb, or the store's tagline, stall and town; never a generic line. Canonical URLs drop filters and sort and keep only `?page=N` past page 1. Search results carry `noindex, follow`. Open Graph: `og:type` is `product` (with price in PHP and availability) or `profile` for stores; the image is the main product photo or the store's banner (logo as fallback). Twitter uses `summary_large_image` only when there is an image.
+
+### Browse and search (`Storefront/Browse`)
+One page for all products, an aisle, a subcategory and search results (`/products?q=`). A breadcrumb on category pages ending in the current page (semibold, `aria-current`); the heading is a large sign: the category name, "All products", or "Results for “mug”"; under it the blurb and a semibold count ("5 products", announced politely). Subcategories are a row of 44px chips (2px ink border; the current one ink-filled with `aria-current`), starting with "All {aisle}"; switching keeps the other filters. Filters (sort, price range in pesos, in stock only) sit on a board in a 16rem sidebar from 1024px; below that they fold behind a "Filter and sort" button (`aria-expanded`) that shows an ink "On" tag while a filter is active. Filters apply on "Show results", live in the URL (only non-defaults), and anything malformed is ignored rather than shown as an error. Results use the product board grid (2 columns, 3 from 768px) under a screen-reader-only "Products" h2 (keeps the heading outline h1 → h2 → h3), no reveal motion, and `Pagination` of 24. Headings use `text-balance`. No results: `EmptyState` that names the query and suggests what to change, with "Clear filters" when filters are on.
+
+### Product page (`Storefront/Product`)
+A breadcrumb (Home › aisle › subcategory, kraft-ink, small), then two columns from 768px (so the price and buy area share the first screen with the photo on tablets): the photo on a board with thumbnail buttons under it (2px ink border on the one shown, `aria-pressed`), and the price tag: the stall sign (ink, sun "Stall 7") linking to the store, the name as a large balanced sign, then **one board** holding the price in price red Barlow Condensed 4xl, the compare-at price crossed out after it ("Was" for screen readers), the stock state, and the quantity. Price red sits on the board, never straight on kraft: on kraft it measures 2.8:1 and fails even as large text; the store's facts follow as an icon list (shipping per order, where it ships from, checked by us), then "About it", then a "Sold by" stall card. Related products ("More from this aisle") use the standard product board grid. A seller looking at their own product gets the tarp-soft note "This is your product" with an edit link in place of the buy area. Photos without a description use the product name as alt text.
+
+### Quantity (`QuantityInput`)
+A 2px ink stepper: − and + as 44px buttons, the number between them (typing works, clamped to 1..stock). Disabled when sold out. Until the basket exists (chunk 4) it sits above a plain "Ordering opens soon" line, not a button that can't work.
+
 ### Store page (`Storefront/Store`)
 One board: the banner (4:1, ink rule under it) or a small awning when there's none; then the logo, the stall number as an ink sign with sun text, the name as a large sign, the tagline, and a row of facts with Lucide icons (ships from, checked by us, shipping per order via `Price`). Products follow under "On the boards", with `EmptyState` until there are some. The owner sees a tarp-soft note above it ("This is your store page, as shoppers see it.") with a link to edit. Only the town and province of the address are ever public.
 
@@ -444,7 +456,7 @@ The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 
 
 ### Do:
 - **Do** store money as integer centavos and render it only through `Price` (`₱1,299.00`).
-- **Do** keep demo data behind `StorefrontDemoData::enabled()` (local only). Never present fictional stores, products, counts or ratings in production; show the empty state instead.
+- **Do** show only real stores, products and counts. Local demo content lives in the seeders; never present fictional stores, products, counts or ratings to shoppers. When a section has nothing yet, show its empty state.
 - **Do** give every listing section an `EmptyState` that looks like part of the market, never a blank gap or a grey "No results".
 - **Do** give every store its stall number, and show "Checked by Gooditems" only for approved stores.
 - **Do** use only the contrast pairs listed under Colors, and keep price red and board-muted text on board, never on kraft.

@@ -26,16 +26,5 @@ it('lands every storefront link on an honest placeholder', function (string $nam
             ->has('title')
             ->has('message'));
 })->with([
-    'search' => ['search', []],
-    'category' => ['categories.show', ['slug' => 'coffee-pantry']],
-    'product' => ['products.show', ['slug' => 'benguet-arabica-250g']],
     'cart' => ['cart', []],
 ]);
-
-it('echoes the search term back without running a search', function () {
-    $this->get(route('search', ['q' => 'kape']))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Storefront/ComingSoon')
-            ->where('message', fn (string $message) => str_contains($message, '“kape”')));
-});

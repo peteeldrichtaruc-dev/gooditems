@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { categoryIcon } from '@/Components/categoryIcons';
 import EmptyState from '@/Components/EmptyState.vue';
+import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
 import ProductBoard from '@/Components/ProductBoard.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
+import type { PageMeta as PageMetaProps } from '@/types/storefront';
 import type { PublicStore, PublicStoreProduct } from '@/types/vendor';
-import { Head, Link } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { BadgeCheck, MapPin, Package, Pencil, Truck } from 'lucide-vue-next';
 
 /*
@@ -18,17 +20,12 @@ defineProps<{
     store: PublicStore;
     products: PublicStoreProduct[];
     isOwner: boolean;
+    meta: PageMetaProps;
 }>();
 </script>
 
 <template>
-    <Head :title="store.name">
-        <meta
-            head-key="description"
-            name="description"
-            :content="`${store.tagline}. Stall ${store.stall} at ${$page.props.appName}, shipping from ${store.town}.`"
-        />
-    </Head>
+    <PageMeta :title="store.name" :meta="meta" />
 
     <StorefrontLayout>
         <div class="mx-auto max-w-market px-4 pt-6 md:px-6 md:pt-10">

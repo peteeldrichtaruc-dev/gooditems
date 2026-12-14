@@ -32,7 +32,6 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 - Routes by area: `routes/web.php` (storefront), `routes/vendor.php` (`/vendor`), `routes/admin.php` (`/admin`). Create the vendor/admin files when those areas arrive.
 - Controllers: `app/Http/Controllers/{Storefront,Vendor,Admin}`. Shared Inertia props: `app/Http/Middleware/HandleInertiaRequests.php`.
 - Vue: pages in `resources/js/Pages/{Storefront,Vendor,Admin}`, layouts in `resources/js/Layouts`, shared components in `resources/js/Components`, directives in `resources/js/directives` (`v-reveal`), shared types in `resources/js/types` (must match what controllers return).
-- `app/Support/StorefrontDemoData.php` is temporary local-only demo content for the home page. Production gets empty sections and the designed empty states. Delete the class in chunk 3 when real queries replace it.
 
 ## Design is part of every feature
 Design is built with the feature, never added later. A feature is not done until its UI is finished.
