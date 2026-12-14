@@ -15,7 +15,12 @@ export interface User {
 export interface Abilities {
     accessAdmin: boolean;
     managePlatform: boolean;
+    reviewStores: boolean;
+    /** Owns an approved store: the seller dashboard is open. */
+    accessVendor: boolean;
 }
+
+export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 
 export type PageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
@@ -24,10 +29,14 @@ export type PageProps<
     appName: string;
     auth: {
         user: User | null;
+        /** The signed-in user's own store, if they have applied. */
+        store: { name: string; status: StoreStatus } | null;
         can: Abilities;
     };
     /** Cloudflare Turnstile site key; null when the check is switched off. */
     turnstile: { siteKey: string | null };
+    /** Dashboard navigation counts; only inside /admin for staff. */
+    adminCounts: { pendingStores: number } | null;
     navCategories: StorefrontCategory[];
     ziggy: Config & { location: string };
 };

@@ -37,7 +37,7 @@ const submit = () => {
             >Search {{ $page.props.appName }}</label
         >
         <div
-            class="flex min-w-0 flex-1 items-center gap-2 border-board border-r-0 border-ink bg-board px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
+            class="flex min-w-0 flex-1 items-center gap-2 border-2 border-r-0 border-ink bg-board px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
             :class="[
                 size === 'lg' ? 'h-14' : 'h-11',
                 onTarp
@@ -62,7 +62,7 @@ const submit = () => {
         </div>
         <button
             type="submit"
-            class="sign shrink-0 border-board border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep"
+            class="sign shrink-0 border-2 border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep"
             :class="size === 'lg' ? 'h-14 text-2xl' : 'h-11 text-xl'"
         >
             Find

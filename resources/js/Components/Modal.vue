@@ -100,7 +100,7 @@ const maxWidthClass = computed(
             >
                 <div
                     v-show="show"
-                    class="relative w-full border-board border-ink bg-board text-ink"
+                    class="relative w-full border-2 border-ink bg-board text-ink"
                     :class="maxWidthClass"
                 >
                     <div

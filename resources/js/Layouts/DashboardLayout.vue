@@ -9,13 +9,14 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    Store,
     X,
     type LucideIcon,
 } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 /*
- * Dashboard shell for /admin now and /vendor from chunk 1 (product register):
+ * Dashboard shell for /admin and /vendor (product register):
  * ink sidebar on desktop, ink top bar with a menu disclosure on mobile, and a
  * plain board work area. No awning, scallops or entrance motion.
  *
@@ -23,13 +24,17 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
  * role only sees what it can open. Add an item with `ability` when its chunk
  * ships; never filter by role.
  */
-type Area = 'admin';
+type Area = 'admin' | 'vendor';
 
 interface NavItem {
     label: string;
     route: string;
     icon: LucideIcon;
     ability?: keyof Abilities;
+    /** Route pattern that marks the item current (defaults to `route`). */
+    current?: string;
+    /** A shared adminCounts key shown as a count beside the label. */
+    count?: 'pendingStores';
 }
 
 const props = defineProps<{
@@ -47,6 +52,30 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 route: 'admin.overview',
                 icon: LayoutDashboard,
             },
+            {
+                label: 'Stores',
+                route: 'admin.stores.index',
+                current: 'admin.stores.*',
+                icon: Store,
+                ability: 'reviewStores',
+                count: 'pendingStores',
+            },
+        ],
+    },
+    vendor: {
+        label: 'Seller',
+        home: 'vendor.dashboard',
+        items: [
+            {
+                label: 'Dashboard',
+                route: 'vendor.dashboard',
+                icon: LayoutDashboard,
+            },
+            {
+                label: 'Store profile',
+                route: 'vendor.store.edit',
+                icon: Store,
+            },
         ],
     },
 };
@@ -62,6 +91,9 @@ const navItems = computed(() =>
         (item) => !item.ability || page.props.auth.can[item.ability],
     ),
 );
+
+const countFor = (item: NavItem) =>
+    item.count ? (page.props.adminCounts?.[item.count] ?? 0) : 0;
 
 const menuOpen = ref(false);
 const menuButton = ref<HTMLButtonElement | null>(null);
@@ -148,12 +180,14 @@ onBeforeUnmount(() => {
                             :href="route(item.route)"
                             class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market"
                             :class="
-                                route().current(item.route)
+                                route().current(item.current ?? item.route)
                                     ? 'bg-board text-ink'
                                     : 'text-board hover:bg-tarp'
                             "
                             :aria-current="
-                                route().current(item.route) ? 'page' : undefined
+                                route().current(item.current ?? item.route)
+                                    ? 'page'
+                                    : undefined
                             "
                         >
                             <component
@@ -162,6 +196,13 @@ onBeforeUnmount(() => {
                                 aria-hidden="true"
                             />
                             {{ item.label }}
+                            <span
+                                v-if="countFor(item) > 0"
+                                class="tnum ml-auto min-w-6 bg-sun px-1.5 text-center text-sm text-ink"
+                            >
+                                {{ countFor(item)
+                                }}<span class="sr-only"> waiting</span>
+                            </span>
                         </Link>
                     </li>
                 </ul>
@@ -172,8 +213,10 @@ onBeforeUnmount(() => {
                     <span class="block truncate font-semibold">{{
                         user.name
                     }}</span>
-                    <span class="block text-sm text-board/70">{{
-                        user.role_label
+                    <span class="block truncate text-sm text-board/70">{{
+                        props.area === 'vendor'
+                            ? (page.props.auth.store?.name ?? '')
+                            : user.role_label
                     }}</span>
                 </p>
                 <Link

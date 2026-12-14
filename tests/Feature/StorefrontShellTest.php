@@ -29,9 +29,7 @@ it('lands every storefront link on an honest placeholder', function (string $nam
     'search' => ['search', []],
     'category' => ['categories.show', ['slug' => 'coffee-pantry']],
     'product' => ['products.show', ['slug' => 'benguet-arabica-250g']],
-    'store' => ['stores.show', ['slug' => 'kape-bukid']],
     'cart' => ['cart', []],
-    'sell' => ['sell', []],
 ]);
 
 it('echoes the search term back without running a search', function () {

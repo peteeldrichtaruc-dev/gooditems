@@ -42,7 +42,7 @@ const register = useRegister();
 const inactive = computed(() => props.disabled || props.loading);
 
 const classes = computed(() => [
-    'inline-flex items-center justify-center gap-2 border-board border-ink transition-colors duration-feedback ease-market',
+    'inline-flex items-center justify-center gap-2 border-2 border-ink transition-colors duration-feedback ease-market',
     'disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line disabled:text-board-muted',
     register === 'brand'
         ? [

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\StoreStatus;
+use App\Models\Store;
 use App\Rules\Turnstile;
 use App\Support\StorefrontDemoData;
 use Illuminate\Http\Request;
@@ -37,6 +39,10 @@ class HandleInertiaRequests extends Middleware
             // The one source for the product name in UI text and titles (APP_NAME).
             'appName' => config('app.name'),
             'auth' => fn () => $this->auth($request),
+            // Counts for the dashboard navigation, only inside /admin.
+            'adminCounts' => fn () => $request->routeIs('admin.*') && $request->user()?->can('viewAny', Store::class)
+                ? ['pendingStores' => Store::query()->where('status', StoreStatus::Pending)->count()]
+                : null,
             // Public site key for the Turnstile widget; null when the check is off.
             'turnstile' => fn () => [
                 'siteKey' => Turnstile::enabled() ? config('services.turnstile.site_key') : null,
@@ -62,6 +68,7 @@ class HandleInertiaRequests extends Middleware
     private function auth(Request $request): array
     {
         $user = $request->user();
+        $store = $user?->store;
 
         return [
             'user' => $user ? [
@@ -71,9 +78,16 @@ class HandleInertiaRequests extends Middleware
                 'email_verified_at' => $user->email_verified_at?->toIso8601String(),
                 'role_label' => $user->role->label(),
             ] : null,
+            // The user's own store, for the account menu ("Your application").
+            'store' => $store ? [
+                'name' => $store->name,
+                'status' => $store->status->value,
+            ] : null,
             'can' => [
                 'accessAdmin' => $user?->can('access-admin') ?? false,
                 'managePlatform' => $user?->can('manage-platform') ?? false,
+                'reviewStores' => $user?->can('viewAny', Store::class) ?? false,
+                'accessVendor' => $user?->can('access-vendor') ?? false,
             ],
         ];
     }

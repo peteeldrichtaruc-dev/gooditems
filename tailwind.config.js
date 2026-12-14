@@ -51,9 +51,6 @@ export default {
             outlineWidth: {
                 focus: '3px',
             },
-            borderWidth: {
-                board: '2px',
-            },
             boxShadow: {
                 lift: '0 8px 20px -8px rgb(27 27 27 / 0.45)',
             },

@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\StoreStatus;
+use Database\Factories\StoreFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * A seller's store. Status, stall number, review fields and the owner are never
+ * mass-assigned: they change only through explicit code.
+ */
+#[Fillable([
+    'name', 'slug', 'tagline', 'description', 'logo_path', 'banner_path',
+    'contact_email', 'contact_phone',
+    'address_street', 'address_barangay', 'address_city', 'address_province',
+    'address_region', 'address_postal_code',
+])]
+class Store extends Model
+{
+    /** @use HasFactory<StoreFactory> */
+    use HasFactory;
+
+    protected $attributes = [
+        'status' => 'pending',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => StoreStatus::class,
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+            'shipping_fee_cents' => 'integer',
+            'stall_number' => 'integer',
+        ];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @param Builder<Store> $query */
+    public function scopeApproved(Builder $query): void
+    {
+        $query->where('status', StoreStatus::Approved);
+    }
+
+    /** "La Trinidad, Benguet": the only part of the address shown publicly. */
+    public function town(): string
+    {
+        return $this->address_city.', '.$this->address_province;
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+    }
+
+    public function bannerUrl(): ?string
+    {
+        return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;
+    }
+}

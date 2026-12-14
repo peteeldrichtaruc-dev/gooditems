@@ -37,7 +37,7 @@ const stockLabel = computed(() => {
             >
             <span class="truncate">{{ storeName }}</span>
         </p>
-        <div class="border-y-board border-ink">
+        <div class="border-y-2 border-ink">
             <ProductImage
                 :src="imageSrc"
                 :alt="imageSrc ? name : `${name} (no photo yet)`"

@@ -18,7 +18,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="border-board border-dashed border-kraft-deep">
+    <div class="border-2 border-dashed border-kraft-deep">
         <div class="awning-sm" aria-hidden="true" />
         <div
             class="flex flex-col items-start gap-4 px-5 pb-8 pt-6 md:flex-row md:items-center md:gap-8 md:px-8 md:py-10"
@@ -40,7 +40,7 @@ defineProps<{
             <Link
                 v-if="actionHref && actionLabel"
                 :href="actionHref"
-                class="sign inline-flex h-12 shrink-0 items-center gap-2 border-board border-ink bg-sun px-5 text-xl text-ink transition-colors duration-feedback ease-market hover:bg-sun-deep"
+                class="sign inline-flex h-12 shrink-0 items-center gap-2 border-2 border-ink bg-sun px-5 text-xl text-ink transition-colors duration-feedback ease-market hover:bg-sun-deep"
             >
                 {{ actionLabel }}
                 <ArrowRight class="h-5 w-5" aria-hidden="true" />

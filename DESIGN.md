@@ -228,7 +228,7 @@ The world is flat, and depth comes from borders and colour bands, not shadows. T
 ## Shapes
 
 - Every corner is square (0px radius), on boards, buttons, inputs, tags and dropdowns. No `rounded-*` appears anywhere in the storefront.
-- Borders are `border-board` (2px) in ink on every board, button and input. Inside a board, the image is framed by 2px ink rules above and below, and line groups are separated by a 1px dashed board-line.
+- Borders are `border-2` (2px) in ink on every board, button and input. Inside a board, the image is framed by 2px ink rules above and below, and line groups are separated by a 1px dashed board-line.
 - **Tags** are small square rectangles: an ink fill with board text ("Sold out"), or a board fill with a 1px ink border ("No photo yet").
 - **Awning** (`.awning`, 20px; `.awning-sm`, 12px inside stall cards): repeating tarp and board stripes, masked into scallops, hanging under a tarp band.
 - **Scallop-up** (`.scallop-up`, 12px): tarp scallops rising out of kraft into a tarp band (the seller invitation).
@@ -376,6 +376,38 @@ Inline links in running text: Barlow 600, ink, underlined (4px offset); the unde
 - **Sign-in, sign-up and password pages** (`AuthLayout`): the full storefront header and footer (no aisle row), so nobody feels they left the market. One 28rem column: the page title as a sign (`text-4xl`, `text-5xl` from md), an optional one-sentence intro in kraft-ink, the form on one board, then the links to neighbouring pages under the board ("New here? Create an account"). The primary button spans the board.
 - **Profile** (`Profile/Edit`): storefront shell, a sign title, then one `ProfileSection` per task (details, password, delete). Each section has a sign heading (`text-3xl`) and one line of context on kraft, and its form on a board; side by side from md (1/3 and 2/3), stacked on phones. Saves are confirmed with a success toast, not inline text. Deleting the account uses the ink danger button and a `Modal` that asks for the password.
 - Copy is plain and specific: "Email me a reset link", "Type the password again", "Save details". Password fields carry the rule as a hint ("At least 8 characters."). Password-only forms include a hidden `autocomplete="username"` field so password managers pick the right account.
+
+### Image upload (`ImageInput`)
+A control for `Field`: the native file input with its button styled as a secondary button (Barlow 600, 2px ink border), next to a preview at the shape the image is shown in (96px square for logos, a 4:1 strip for banners). The preview shows the current image or the newly chosen one, or a Lucide ImageUp on a faint kraft fill when there is none. The hint states type, minimum size and maximum file size; the server checks all three and says which one failed.
+
+### Long forms (seller application)
+- One 42rem column on kraft: a sign title, one sentence of context, then one board per topic ("Your store", "Logo and banner", "How we reach you", "Pickup address"), each with a sign heading (`text-3xl`) and an optional one-line explanation in board-muted.
+- Short related fields pair up from sm (barangay and city, province and region); everything else is full width.
+- After a failed submit the page keeps its scroll, focus moves to the first invalid field, and one line above the button says "Some details need fixing. They’re marked in red above."
+- Suggested values stay editable: the web address follows the name until the seller types their own.
+- A decision from staff that needs action (a rejection reason) sits on a board with an 8px ink left rule, headed "What our team said", above the form and on the status page.
+
+### Review screens (dashboards)
+- **Status tabs** above a list: a row of links (h-11, Barlow 600) with the count in brackets; the current one has a 2px ink underline and `aria-current="page"`, the rest are board-muted. They scroll sideways on phones instead of wrapping.
+- **Queues** list the oldest first and say so under the table. Narrow columns don't wrap names, towns or dates; the first column keeps a 12rem minimum and the table scrolls sideways.
+- **Navigation counts**: a sun tag with the number beside the item ("Stores 3"), with "waiting" for screen readers. Shown only when there is something waiting.
+- **Decisions** sit in a quiet panel at the top of the item while one is possible: one sentence saying what each choice does, the yes action (sun) and the no action (secondary). Approving asks for confirmation in a `Modal` because it can't be undone from the dashboard; sending back opens a `Modal` with a required reason that the seller will read. Toasts confirm what happened and who was told.
+- **History** is a plain list with a 2px board-line left rule: who, what, when (Manila time), and the reason in quotes.
+
+### Borders
+Use Tailwind's `border-2` / `border-b-2` for the 2px rule. There is no `board` border-width token: `border-board` is the board **colour**, and a width token with the same name made side borders (`border-b-board`) take the board colour.
+
+### Store fields (`StoreFields`)
+The store's details in four sections (the store, logo and banner, how we reach you, pickup address), shared by the seller application and the seller dashboard's store profile. It follows the register: boards with sign headings in the storefront, quiet panels with Barlow 600 headings in the dashboard. The web address is editable only before the store opens; afterwards it shows as text with the reason it stays the same.
+
+### Setup checklist (seller dashboard)
+A quiet panel list: each row is a link (min-h-14) with a Lucide Circle (to do, board-muted) or CircleCheck (done, tarp) and the task as a short imperative ("Set your shipping fee"). Done rows go board-muted with a line-through and drop their arrow; screen readers hear "(done)" or "(to do)". The heading counts what's left ("Finish setting up · 2 left") and says so when nothing is.
+
+### Store page (`Storefront/Store`)
+One board: the banner (4:1, ink rule under it) or a small awning when there's none; then the logo, the stall number as an ink sign with sun text, the name as a large sign, the tagline, and a row of facts with Lucide icons (ships from, checked by us, shipping per order via `Price`). Products follow under "On the boards", with `EmptyState` until there are some. The owner sees a tarp-soft note above it ("This is your store page, as shoppers see it.") with a link to edit. Only the town and province of the address are ever public.
+
+### Money input
+Pesos are typed into a text field (`inputmode="decimal"`) behind a fixed ₱ prefix cell; the server parses the string to integer centavos (`App\Support\Money`), never through floats, and accepts "120", "120.50" or "₱1,000.00".
 
 ### Human check (`Turnstile`)
 Cloudflare Turnstile in managed mode, on the server through the `App\Rules\Turnstile` rule on a `turnstile_token` field (fails closed: no token, a rejected token or an unreachable Cloudflare all block the request).

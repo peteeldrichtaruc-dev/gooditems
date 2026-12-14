@@ -60,7 +60,7 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Placeholder home page in the storefront layout.
 - Seed an admin, a moderator and a few users.
 
-### [ ] 1. Vendor onboarding & stores
+### [x] 1. Vendor onboarding & stores
 - "Sell on Gooditems": a signed-in user applies by creating a store (name, slug, description, logo, banner, contact email or phone, pickup address). One store per user.
 - Store status: `pending`, `approved`, `rejected`, `suspended` (enum). Moderators and admins approve or reject applications (with a reason for rejection), and the owner is emailed the result. Each decision is written to `ModerationLog`.
 - The vendor side of the shared `DashboardLayout` (vendor navigation) and the "Seller dashboard" link in the account menu, moved here from chunk 0 because there was nothing to link to yet.

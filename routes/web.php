@@ -3,6 +3,9 @@
 use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\SellController;
+use App\Http\Controllers\Storefront\StoreApplicationController;
+use App\Http\Controllers\Storefront\StorePageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -36,20 +39,23 @@ Route::get('/products/{slug}', fn () => $comingSoon(
     'Product pages open soon.',
 ))->name('products.show');
 
-Route::get('/stores/{slug}', fn () => $comingSoon(
-    'Stores',
-    'Store pages open soon.',
-))->name('stores.show');
+Route::get('/stores/{slug}', StorePageController::class)->name('stores.show');
 
 Route::get('/cart', fn () => $comingSoon(
     'Your basket',
     'Your basket will hold items from several stores and check out in one go. It opens soon.',
 ))->name('cart');
 
-Route::get('/sell', fn () => $comingSoon(
-    'Sell on '.config('app.name'),
-    'Seller applications open soon. You’ll apply with your store name, what you sell and where you ship from, and our team reviews every application before your stall opens.',
-))->name('sell');
+// Selling: the landing page is public; applying needs a confirmed email.
+Route::get('/sell', SellController::class)->name('sell');
+
+Route::middleware(['auth', 'verified'])->prefix('sell')->name('sell.')->group(function () {
+    Route::get('/apply', [StoreApplicationController::class, 'create'])->name('apply');
+    Route::post('/apply', [StoreApplicationController::class, 'store'])->name('apply.store');
+    Route::get('/application', [StoreApplicationController::class, 'show'])->name('application');
+    Route::get('/application/edit', [StoreApplicationController::class, 'edit'])->name('application.edit');
+    Route::put('/application', [StoreApplicationController::class, 'update'])->name('application.update');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

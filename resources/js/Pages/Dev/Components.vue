@@ -162,7 +162,7 @@ const product = props.register === 'product';
                     Form fields
                 </h2>
                 <form
-                    class="max-w-xl space-y-5 border-board border-ink bg-board p-5 md:p-6"
+                    class="max-w-xl space-y-5 border-2 border-ink bg-board p-5 md:p-6"
                     novalidate
                     @submit.prevent
                 >
@@ -250,7 +250,7 @@ const product = props.register === 'product';
                 </h2>
                 <div
                     class="space-y-4 bg-board p-4"
-                    :class="product ? '' : 'border-board border-ink'"
+                    :class="product ? '' : 'border-2 border-ink'"
                 >
                     <DataTable
                         caption="Stores"

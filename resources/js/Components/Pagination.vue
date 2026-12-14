@@ -23,7 +23,7 @@ const props = withDefaults(
 const pages = computed(() => props.page.links.slice(1, -1));
 
 const step =
-    'flex h-11 min-w-11 items-center justify-center gap-1 border-board px-3 font-semibold transition-colors duration-feedback ease-market';
+    'flex h-11 min-w-11 items-center justify-center gap-1 border-2 px-3 font-semibold transition-colors duration-feedback ease-market';
 </script>
 
 <template>

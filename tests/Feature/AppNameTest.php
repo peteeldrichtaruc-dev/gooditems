@@ -23,10 +23,11 @@ it('follows a changed app name in the shared prop, page title and server copy', 
         ->assertSee('<title data-inertia>Test Market</title>', escape: false)
         ->assertInertia(fn (Assert $page) => $page->where('appName', 'Test Market'));
 
+    // The sell page builds "Sell on …" from the shared prop.
     $this->get(route('sell'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('appName', 'Test Market')
-            ->where('title', 'Sell on Test Market'));
+            ->component('Storefront/Sell')
+            ->where('appName', 'Test Market'));
 });
 
 it('names the app in password reset mail', function () {

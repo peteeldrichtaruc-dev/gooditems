@@ -183,7 +183,7 @@ const basketTotalCents = computed(() =>
             </div>
             <figure v-if="exampleBasket" v-reveal class="board lg:col-span-3">
                 <figcaption
-                    class="flex items-center justify-between border-b-board border-ink px-4 py-3"
+                    class="flex items-center justify-between border-b-2 border-ink px-4 py-3"
                 >
                     <span class="sign text-2xl">For example</span>
                     <span class="text-sm text-board-muted"
@@ -300,7 +300,7 @@ const basketTotalCents = computed(() =>
                 <div class="lg:justify-self-end">
                     <Link
                         :href="route('sell')"
-                        class="sign inline-flex h-14 items-center gap-3 border-board border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
+                        class="sign inline-flex h-14 items-center gap-3 border-2 border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
                     >
                         Apply to sell
                         <ArrowRight class="h-6 w-6" aria-hidden="true" />

@@ -4,7 +4,8 @@ FROM php:8.4-fpm-alpine
 RUN apk add --no-cache fcgi git unzip
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_mysql intl zip bcmath pcntl opcache
+# gd: store images (logo, banner) are checked and, from chunk 11, resized.
+RUN install-php-extensions pdo_mysql intl zip bcmath pcntl opcache gd
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 

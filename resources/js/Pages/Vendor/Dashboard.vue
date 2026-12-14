@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import Price from '@/Components/Price.vue';
+import DashboardLayout from '@/Layouts/DashboardLayout.vue';
+import type { VendorDashboardProps } from '@/types/vendor';
+import { Head, Link } from '@inertiajs/vue3';
+import {
+    ArrowRight,
+    Circle,
+    CircleCheck,
+    ExternalLink,
+    Package,
+} from 'lucide-vue-next';
+import { computed } from 'vue';
+
+/*
+ * Seller home: the stall at a glance and what's left to set up. Products,
+ * orders and earnings join it in later chunks.
+ */
+const props = defineProps<VendorDashboardProps>();
+
+const remaining = computed(
+    () => props.checklist.filter((item) => !item.done).length,
+);
+</script>
+
+<template>
+    <Head title="Seller dashboard" />
+
+    <DashboardLayout area="vendor" title="Dashboard">
+        <template #actions>
+            <Link
+                :href="route('stores.show', store.slug)"
+                class="inline-flex h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+            >
+                See your store page
+                <ExternalLink class="h-4 w-4" aria-hidden="true" />
+            </Link>
+        </template>
+
+        <div class="max-w-4xl space-y-10">
+            <section
+                aria-labelledby="stall-heading"
+                class="flex flex-wrap items-center gap-5"
+            >
+                <img
+                    v-if="store.logo_url"
+                    :src="store.logo_url"
+                    :alt="`${store.name} logo`"
+                    width="64"
+                    height="64"
+                    class="h-16 w-16 border border-board-line object-cover"
+                />
+                <div>
+                    <h2 id="stall-heading" class="text-lg font-semibold">
+                        {{ store.name }}
+                    </h2>
+                    <p class="text-board-muted">
+                        <span class="tnum">Stall {{ store.stall_number }}</span>
+                        · {{ store.town }} ·
+                        <template v-if="store.shipping_fee_cents !== null">
+                            Shipping
+                            <Price :cents="store.shipping_fee_cents" />
+                            per order
+                        </template>
+                        <template v-else>No shipping fee set</template>
+                    </p>
+                </div>
+            </section>
+
+            <section aria-labelledby="setup-heading" class="space-y-3">
+                <h2 id="setup-heading" class="text-lg font-semibold">
+                    {{
+                        remaining === 0
+                            ? 'Your store is set up'
+                            : `Finish setting up · ${remaining} left`
+                    }}
+                </h2>
+                <ul class="divide-y divide-board-line border border-board-line">
+                    <li v-for="item in checklist" :key="item.key">
+                        <Link
+                            :href="route('vendor.store.edit')"
+                            class="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-feedback ease-market hover:bg-board-line/50"
+                        >
+                            <CircleCheck
+                                v-if="item.done"
+                                class="h-5 w-5 shrink-0 text-tarp"
+                                aria-hidden="true"
+                            />
+                            <Circle
+                                v-else
+                                class="h-5 w-5 shrink-0 text-board-muted"
+                                aria-hidden="true"
+                            />
+                            <span
+                                class="flex-1"
+                                :class="
+                                    item.done
+                                        ? 'text-board-muted line-through'
+                                        : 'font-semibold'
+                                "
+                            >
+                                {{ item.label }}
+                                <span class="sr-only">{{
+                                    item.done ? '(done)' : '(to do)'
+                                }}</span>
+                            </span>
+                            <ArrowRight
+                                v-if="!item.done"
+                                class="h-5 w-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="products-heading" class="space-y-3">
+                <h2 id="products-heading" class="text-lg font-semibold">
+                    Products
+                </h2>
+                <div
+                    class="flex items-start gap-4 border border-board-line px-5 py-6"
+                >
+                    <Package
+                        class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                        stroke-width="1.75"
+                        aria-hidden="true"
+                    />
+                    <div class="space-y-1">
+                        <p class="font-semibold">
+                            Product listings open in the next update
+                        </p>
+                        <p class="max-w-prose text-board-muted">
+                            You’ll add products here with photos, prices and
+                            stock. Until then your store page shows your details
+                            and says that products are on the way.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </DashboardLayout>
+</template>

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\StoreStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -31,5 +32,7 @@ class AppServiceProvider extends ServiceProvider
         // Staff abilities. Role checks live here and nowhere else; pages get them as `can` booleans.
         Gate::define('access-admin', fn (User $user): bool => $user->role->isStaff());
         Gate::define('manage-platform', fn (User $user): bool => $user->role === UserRole::Admin);
+        // Vendor is store ownership, not a role: the user's store must be approved.
+        Gate::define('access-vendor', fn (User $user): bool => $user->store?->status === StoreStatus::Approved);
     }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
-import { Head, usePage } from '@inertiajs/vue3';
-import { Check, Inbox } from 'lucide-vue-next';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { ArrowRight, Check, Inbox } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 /*
@@ -12,6 +12,9 @@ import { computed } from 'vue';
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const can = computed(() => page.props.auth.can);
+const pendingStores = computed(
+    () => page.props.adminCounts?.pendingStores ?? 0,
+);
 
 const moderation = [
     'Review store applications and approve or reject them, with a reason',
@@ -44,7 +47,30 @@ const platform = [
                 <h2 id="queue-heading" class="text-lg font-semibold">
                     Waiting for review
                 </h2>
+                <Link
+                    v-if="pendingStores > 0"
+                    :href="route('admin.stores.index')"
+                    class="flex items-center gap-4 border border-board-line px-5 py-4 transition-colors duration-feedback ease-market hover:bg-board-line/50"
+                >
+                    <span
+                        class="tnum min-w-8 bg-sun px-2 py-1 text-center text-lg font-semibold"
+                        >{{ pendingStores }}</span
+                    >
+                    <span class="flex-1">
+                        <span class="block font-semibold">{{
+                            pendingStores === 1
+                                ? 'Store application in review'
+                                : 'Store applications in review'
+                        }}</span>
+                        <span class="block text-board-muted"
+                            >Oldest first. Approve them or send them back with a
+                            reason.</span
+                        >
+                    </span>
+                    <ArrowRight class="h-5 w-5 shrink-0" aria-hidden="true" />
+                </Link>
                 <div
+                    v-else
                     class="flex items-start gap-4 border border-board-line px-5 py-6"
                 >
                     <Inbox
@@ -55,8 +81,9 @@ const platform = [
                     <div class="space-y-1">
                         <p class="font-semibold">Nothing to review</p>
                         <p class="max-w-prose text-board-muted">
-                            Store applications, unpublished products and hidden
-                            reviews will be listed here for your team to act on.
+                            New store applications show up here. Unpublished
+                            products and hidden reviews join them in later
+                            updates.
                         </p>
                     </div>
                 </div>

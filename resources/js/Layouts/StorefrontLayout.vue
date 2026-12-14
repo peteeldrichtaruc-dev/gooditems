@@ -96,6 +96,16 @@ const basketCount = 0;
                                     :href="route('admin.overview')"
                                     >Admin</DropdownLink
                                 >
+                                <DropdownLink
+                                    v-if="can.accessVendor"
+                                    :href="route('vendor.dashboard')"
+                                    >Seller dashboard</DropdownLink
+                                >
+                                <DropdownLink
+                                    v-else-if="$page.props.auth.store"
+                                    :href="route('sell.application')"
+                                    >Your application</DropdownLink
+                                >
                                 <DropdownLink :href="route('profile.edit')"
                                     >Your profile</DropdownLink
                                 >
@@ -152,7 +162,7 @@ const basketCount = 0;
         <nav
             v-if="aisleNav && categories.length"
             aria-label="Aisles"
-            class="border-b-board border-kraft-deep"
+            class="border-b-2 border-kraft-deep"
         >
             <ul
                 class="scroll-cue mx-auto flex max-w-market gap-1 overflow-x-auto px-2 py-2 md:px-4"

@@ -16,6 +16,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    // Pages render without the built Vite manifest, so tests never depend on a front-end build.
+    ->beforeEach(fn () => $this->withoutVite())
     ->in('Feature');
 
 /*

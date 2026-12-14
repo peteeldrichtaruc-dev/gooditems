@@ -17,7 +17,7 @@ defineProps<{ title: string; message: string }>();
                 <p class="mt-4 text-lg leading-relaxed">{{ message }}</p>
                 <Link
                     :href="route('home')"
-                    class="sign mt-8 inline-flex h-12 items-center gap-2 border-board border-ink bg-sun px-5 text-xl text-ink transition-colors hover:bg-sun-deep"
+                    class="sign mt-8 inline-flex h-12 items-center gap-2 border-2 border-ink bg-sun px-5 text-xl text-ink transition-colors hover:bg-sun-deep"
                 >
                     <ArrowLeft class="h-5 w-5" aria-hidden="true" />
                     Back to the market

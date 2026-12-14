@@ -174,7 +174,7 @@
        board fill. Focus uses the global outline; the forms plugin's blue ring
        and border are cancelled. Invalid fields get a price-red border. */
     .control {
-        @apply block w-full rounded-none border-board border-ink bg-board px-3 text-base text-ink shadow-none placeholder:text-board-muted;
+        @apply block w-full rounded-none border-2 border-ink bg-board px-3 text-base text-ink shadow-none placeholder:text-board-muted;
         @apply focus:border-ink focus:ring-0;
         @apply disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line disabled:text-board-muted;
         @apply aria-[invalid=true]:border-price aria-[invalid=true]:focus:border-price;
@@ -182,7 +182,7 @@
 
     /* Square checkbox: board box, ink fill with a board tick when checked. */
     .checkbox {
-        @apply h-5 w-5 shrink-0 cursor-pointer rounded-none border-board border-ink bg-board text-ink shadow-none;
+        @apply h-5 w-5 shrink-0 cursor-pointer rounded-none border-2 border-ink bg-board text-ink shadow-none;
         @apply focus:ring-0 focus:ring-offset-0;
         @apply disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line;
     }
@@ -244,7 +244,7 @@
 
     /* A price-tag board: the market's only container. Never nest one in another. */
     .board {
-        @apply border-board border-ink bg-board text-ink;
+        @apply border-2 border-ink bg-board text-ink;
     }
 
     /* Inline text link: ink, underlined, the underline drops on hover. Works on kraft and board. */

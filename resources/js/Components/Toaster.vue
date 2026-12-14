@@ -34,7 +34,7 @@ const regions = [
             <li
                 v-for="toast in toasts.filter((t) => t.type === region.type)"
                 :key="toast.id"
-                class="pointer-events-auto flex items-start gap-3 border-board border-ink bg-board py-3 pl-4 pr-2 text-ink shadow-lift"
+                class="pointer-events-auto flex items-start gap-3 border-2 border-ink bg-board py-3 pl-4 pr-2 text-ink shadow-lift"
                 @mouseenter="pauseToast(toast)"
                 @mouseleave="scheduleToast(toast)"
                 @focusin="pauseToast(toast)"
