@@ -67,4 +67,24 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Address::class)->orderByDesc('is_default')->orderBy('id');
     }
+
+    /** How shoppers see the author of a review: "Ana R." (first name, last initial). */
+    public function publicName(): string
+    {
+        $parts = preg_split('/\s+/', trim($this->name)) ?: [];
+        // Titles and suffixes aren't names: "Dr. Ana Reyes Jr." is "Ana R.".
+        $titles = ['mr', 'mrs', 'ms', 'miss', 'dr', 'prof', 'sir', 'madam'];
+        $suffixes = ['jr', 'sr', 'ii', 'iii', 'iv', 'v', 'phd', 'md', 'dds', 'dvm'];
+        $bare = fn (string $word) => strtolower(rtrim($word, '.,'));
+        while (count($parts) > 1 && in_array($bare($parts[0]), $titles, true)) {
+            array_shift($parts);
+        }
+        while (count($parts) > 1 && in_array($bare(end($parts)), $suffixes, true)) {
+            array_pop($parts);
+        }
+        $first = $parts[0] ?? '';
+        $last = count($parts) > 1 ? mb_strtoupper(mb_substr(end($parts), 0, 1)).'.' : '';
+
+        return trim("{$first} {$last}");
+    }
 }

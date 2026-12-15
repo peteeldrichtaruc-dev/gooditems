@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\OrderController;
+use App\Http\Controllers\Account\ReviewController;
 use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Storefront\BasketController;
@@ -80,6 +81,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/orders/{order:number}', [OrderController::class, 'show'])->name('account.orders.show');
     Route::post('/account/orders/{order:number}/pay', [OrderController::class, 'pay'])
         ->middleware('throttle:10,1')->name('account.orders.pay');
+
+    Route::get('/account/reviews', [ReviewController::class, 'index'])->name('account.reviews.index');
+    Route::get('/account/reviews/new/{item}', [ReviewController::class, 'create'])->name('account.reviews.create');
+    Route::post('/account/reviews/new/{item}', [ReviewController::class, 'store'])
+        ->middleware('throttle:10,1')->name('account.reviews.store');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

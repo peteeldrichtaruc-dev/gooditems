@@ -26,7 +26,7 @@ dataset('staff', [
     'admin' => fn () => User::factory()->admin()->create(),
 ]);
 
-const REASON = 'Add a description of what you make yourselves and where.';
+const REJECT_REASON = 'Add a description of what you make yourselves and where.';
 
 describe('access', function () {
     it('sends guests to log in', function () {
@@ -44,7 +44,7 @@ describe('access', function () {
         $this->actingAs($user)->get('/admin/stores')->assertForbidden();
         $this->actingAs($user)->get("/admin/stores/{$store->id}")->assertForbidden();
         $this->actingAs($user)->post("/admin/stores/{$store->id}/approve")->assertForbidden();
-        $this->actingAs($user)->post("/admin/stores/{$store->id}/reject", ['reason' => REASON])->assertForbidden();
+        $this->actingAs($user)->post("/admin/stores/{$store->id}/reject", ['reason' => REJECT_REASON])->assertForbidden();
 
         expect($store->fresh()->status)->toBe(StoreStatus::Pending);
     })->with([
@@ -197,18 +197,18 @@ describe('sending back', function () {
     it('rejects with a reason, logs it and emails the owner', function (User $staff) {
         $store = Store::factory()->create();
 
-        $this->actingAs($staff)->post("/admin/stores/{$store->id}/reject", ['reason' => REASON])
+        $this->actingAs($staff)->post("/admin/stores/{$store->id}/reject", ['reason' => REJECT_REASON])
             ->assertRedirect(route('admin.stores.index'))
             ->assertInertiaFlash('toast.message', "Sent {$store->name} back with your reason. We emailed the owner.");
 
         $store->refresh();
         expect($store->status)->toBe(StoreStatus::Rejected)
-            ->and($store->rejection_reason)->toBe(REASON)
+            ->and($store->rejection_reason)->toBe(REJECT_REASON)
             ->and($store->stall_number)->toBeNull();
 
         expect(ModerationLog::sole())
             ->action->toBe(ModerationAction::StoreRejected)
-            ->reason->toBe(REASON)
+            ->reason->toBe(REJECT_REASON)
             ->actor_id->toBe($staff->id);
 
         Notification::assertSentTo($store->user, StoreRejected::class);
@@ -233,7 +233,7 @@ describe('sending back', function () {
         $store = Store::factory()->approved()->create();
 
         $this->actingAs(User::factory()->moderator()->create())
-            ->post("/admin/stores/{$store->id}/reject", ['reason' => REASON])
+            ->post("/admin/stores/{$store->id}/reject", ['reason' => REJECT_REASON])
             ->assertForbidden();
     });
 
@@ -241,7 +241,7 @@ describe('sending back', function () {
         $staff = User::factory()->moderator()->create(['name' => 'Paolo Santos']);
         $store = Store::factory()->create();
 
-        $this->actingAs($staff)->post("/admin/stores/{$store->id}/reject", ['reason' => REASON]);
+        $this->actingAs($staff)->post("/admin/stores/{$store->id}/reject", ['reason' => REJECT_REASON]);
         $this->actingAs($store->user)->put('/sell/application', [
             ...$store->only(['name', 'slug', 'tagline', 'description', 'contact_email', 'contact_phone',
                 'address_street', 'address_barangay', 'address_city', 'address_province', 'address_region', 'address_postal_code']),
@@ -253,7 +253,7 @@ describe('sending back', function () {
                 ->has('history', 2)
                 ->where('history.0.action', 'store.approved')
                 ->where('history.1.action', 'store.rejected')
-                ->where('history.1.reason', REASON)
+                ->where('history.1.reason', REJECT_REASON)
                 ->where('history.1.actor', 'Paolo Santos'));
     });
 });
@@ -269,12 +269,12 @@ describe('emails', function () {
     });
 
     it('quotes the reason and links to the fix', function () {
-        $store = Store::factory()->rejected(REASON)->create(['name' => 'Island Finds PH']);
+        $store = Store::factory()->rejected(REJECT_REASON)->create(['name' => 'Island Finds PH']);
 
         $mail = (new StoreRejected($store))->toMail($store->user);
 
         expect($mail->subject)->toBe('We couldn’t approve Island Finds PH yet')
-            ->and($mail->introLines)->toContain(REASON)
+            ->and($mail->introLines)->toContain(REJECT_REASON)
             ->and($mail->actionUrl)->toBe(route('sell.application.edit'));
     });
 

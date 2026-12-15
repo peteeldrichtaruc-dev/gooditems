@@ -9,6 +9,7 @@ use App\Exceptions\PayMongoUnavailable;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Review;
 use App\Models\SubOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -42,7 +43,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load('payment', 'subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent');
+        $order->load('payment', 'subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent', 'subOrders.items.review');
 
         return Inertia::render('Account/Orders/Show', [
             'justPlaced' => (bool) $request->session()->get('order_placed'),
@@ -82,6 +83,8 @@ class OrderController extends Controller
                     'timeline' => $s->setRelation('order', $order)->timeline(),
                     'items' => $s->items->map(fn (OrderItem $i) => [
                         'id' => $i->id,
+                        'review' => $i->review ? ['rating' => $i->review->rating] : null,
+                        'can_review' => $request->user()->can('create', [Review::class, $i->setRelation('subOrder', $s->setRelation('order', $order))]),
                         'name' => $i->product_name,
                         // Link only while the product is still for sale.
                         'slug' => $i->product?->isVisible() ? $i->product->slug : null,

@@ -43,6 +43,7 @@ class StorePageController extends Controller
                 'logo_url' => $store->logoUrl(),
                 'banner_url' => $store->bannerUrl(),
                 'shipping_fee_cents' => $store->shipping_fee_cents,
+                'rating' => $store->ratingSummary(),
             ],
             'products' => StorefrontProductResource::collection(
                 $store->products()->visible()->forBoards()->latest('published_at')->latest('id')->get(),

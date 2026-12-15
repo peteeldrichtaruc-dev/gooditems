@@ -4,6 +4,7 @@ import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import Price from '@/Components/Price.vue';
 import ProductImage from '@/Components/ProductImage.vue';
+import StarRating from '@/Components/StarRating.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import {
     manilaTime,
@@ -22,6 +23,7 @@ import {
     LoaderCircle,
     MapPin,
     Phone,
+    Star,
     Truck,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -519,6 +521,32 @@ onMounted(() => {
                                         {{ item.quantity }} ×
                                         <Price :cents="item.unit_price_cents" />
                                     </p>
+                                    <p
+                                        v-if="item.review"
+                                        class="mt-1 flex items-center gap-2 text-sm"
+                                    >
+                                        You rated it
+                                        <StarRating
+                                            :value="item.review.rating"
+                                        />
+                                    </p>
+                                    <Link
+                                        v-else-if="item.can_review"
+                                        :href="
+                                            route(
+                                                'account.reviews.create',
+                                                item.id,
+                                            )
+                                        "
+                                        class="text-link mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
+                                        :aria-label="`Rate ${item.name}`"
+                                    >
+                                        <Star
+                                            class="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                        Rate it
+                                    </Link>
                                 </div>
                                 <Price
                                     :cents="item.line_cents"

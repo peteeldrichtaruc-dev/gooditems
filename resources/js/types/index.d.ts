@@ -40,7 +40,7 @@ export type PageProps<
     /** Dashboard navigation counts; only inside /admin for staff. */
     adminCounts: { pendingStores: number; pendingPayouts: number } | null;
     /** Seller navigation counts; only inside /vendor. */
-    vendorCounts: { newOrders: number } | null;
+    vendorCounts: { newOrders: number; unrepliedReviews: number } | null;
     /** Header basket count: total items. */
     basket: { count: number };
     navCategories: StorefrontCategory[];

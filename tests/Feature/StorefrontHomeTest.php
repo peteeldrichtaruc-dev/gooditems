@@ -41,6 +41,7 @@ it('shows the newest visible products as boards', function () {
                 'price_cents' => 65000,
                 'stock' => 2,
                 'image_url' => $newer->images()->first()->url(),
+                'rating' => null,
                 'category_icon' => null,
                 'store' => ['slug' => $newer->store->slug, 'name' => $newer->store->name, 'stall' => $newer->store->stall_number],
             ])

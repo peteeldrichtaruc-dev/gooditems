@@ -13,8 +13,10 @@ use App\Models\Address;
 use App\Models\Category;
 use App\Models\ModerationLog;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Refund;
+use App\Models\Review;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
@@ -106,6 +108,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->seedOrders($shopper, $customers);
+        $this->seedReviews($shopper);
 
         // One product the moderator took down, so Habi Lane's seller sees the notice.
         $towels = Product::where('sku', 'HL-TWL-2')->firstOrFail();
@@ -319,6 +322,72 @@ class DatabaseSeeder extends Seeder
      * Luwad: one payout sent last week and one waiting for an admin, so the
      * queue has work in it. Sabon ni Lola: an early one that was declined.
      */
+    /**
+     * Reviews on delivered items from the demo customers: mostly good, a few
+     * critical ones with stall replies, and one hidden by the moderator. The
+     * seeded shopper's own items stay unrated, to try the form.
+     */
+    private function seedReviews(User $shopper): void
+    {
+        $moderator = User::where('email', 'moderator@gooditems.test')->sole();
+        $samples = [
+            [5, 'Arrived well wrapped and exactly like the photos. Will buy again.', null],
+            [4, 'Good quality for the price. Took a few days longer than I expected to ship.', 'Salamat! The courier was slow that week. We’ve switched to a faster one.'],
+            [5, 'Bought it as a gift and my tita loved it. You can tell it’s handmade.', null],
+            [2, 'Smaller than I pictured. The photos could show the size better.', 'Sorry about that! We’ve added the measurements to the description and a photo next to a hand.'],
+            [5, null, null],
+            [4, 'Nice and sturdy. The colour is a little darker in person.', null],
+            [3, 'Okay overall. One corner was scuffed when it arrived.', 'We’re sorry it came scuffed. Message us your order number and we’ll make it right.'],
+            [5, 'Second time ordering. Consistent every time.', null],
+        ];
+
+        $items = OrderItem::query()
+            ->whereNotNull('product_id')
+            ->whereHas('subOrder', fn ($q) => $q->where('status', SubOrderStatus::Delivered))
+            ->whereHas('subOrder.order', fn ($q) => $q->whereNotNull('user_id')->where('user_id', '!=', $shopper->id))
+            ->with('subOrder.order.user', 'product.store')
+            ->orderBy('id')
+            ->get()
+            ->reject(fn (OrderItem $item) => $item->product->store->user_id === $item->subOrder->order->user_id)
+            ->values();
+
+        foreach ($items as $i => $item) {
+            [$rating, $body, $reply] = $samples[$i % count($samples)];
+            $at = ($item->subOrder->delivered_at ?? $item->subOrder->created_at)->copy()->addDays(2);
+
+            $review = new Review(['rating' => $rating, 'body' => $body]);
+            $review->forceFill([
+                'product_id' => $item->product_id,
+                'order_item_id' => $item->id,
+                'user_id' => $item->subOrder->order->user_id,
+                'reply' => $reply,
+                'replied_at' => $reply ? $at->copy()->addDay() : null,
+                'created_at' => $at,
+                'updated_at' => $at,
+            ])->save();
+        }
+
+        // One review that breaks the rules, hidden with a reason.
+        // On a demo customer's item, not one of the sign-in accounts.
+        $spam = $items->reverse()->first(fn (OrderItem $item) => ! str_ends_with($item->subOrder->order->user->email, '@gooditems.test'));
+        if ($spam) {
+            $review = Review::where('order_item_id', $spam->id)->sole();
+            $review->forceFill([
+                'rating' => 1,
+                'body' => 'Message me on 0917 555 0199 for cheaper ones, same item!!',
+                'reply' => null,
+                'replied_at' => null,
+                'hidden_at' => $review->created_at->copy()->addHours(3),
+                'hidden_by' => $moderator->id,
+                'hide_reason' => 'It shares a phone number and points shoppers away from the stall, so it isn’t a review of the product.',
+            ])->save();
+            $log = ModerationLog::record($moderator, ModerationAction::ReviewHidden, $review, $review->hide_reason);
+            $log->forceFill(['created_at' => $review->hidden_at])->save();
+        }
+
+        Product::query()->whereHas('reviews')->get()->each->refreshRating();
+    }
+
     private function seedPayouts(): void
     {
         $admin = User::where('email', 'admin@gooditems.test')->sole();

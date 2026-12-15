@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import Price from '@/Components/Price.vue';
 import ProductImage from '@/Components/ProductImage.vue';
+import StarRating from '@/Components/StarRating.vue';
+import type { RatingSummary } from '@/types/storefront';
 import { Link } from '@inertiajs/vue3';
 import { computed, type Component } from 'vue';
 
 /*
- * A product on its price-tag board: picture, stall, name, exact price, stock.
+ * A product on its price-tag board: picture, stall, name, stars (once rated),
+ * exact price, stock.
  * The whole board is one link (stretched from the name) so it stays a single tab stop.
  */
 const props = defineProps<{
@@ -18,6 +21,8 @@ const props = defineProps<{
     imageSrc?: string | null;
     icon?: Component;
     tone?: 'sun' | 'tarp' | 'kraft' | 'price';
+    /** Shown only once the product has ratings. */
+    rating?: RatingSummary | null;
 }>();
 
 const stockLabel = computed(() => {
@@ -55,6 +60,19 @@ const stockLabel = computed(() => {
                     {{ name }}
                 </Link>
             </h3>
+            <p v-if="rating" class="flex items-center gap-1.5 text-sm">
+                <StarRating :value="rating.average" />
+                <span aria-hidden="true"
+                    >{{ rating.average.toFixed(1) }}
+                    <span class="text-board-muted"
+                        >({{ rating.count }})</span
+                    ></span
+                >
+                <span class="sr-only"
+                    >, {{ rating.count }}
+                    {{ rating.count === 1 ? 'rating' : 'ratings' }}</span
+                >
+            </p>
             <div
                 class="mt-auto flex flex-col gap-1 pt-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
             >

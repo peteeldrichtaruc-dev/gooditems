@@ -4,6 +4,7 @@ import EmptyState from '@/Components/EmptyState.vue';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
 import ProductBoard from '@/Components/ProductBoard.vue';
+import StarRating from '@/Components/StarRating.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { PageMeta as PageMetaProps } from '@/types/storefront';
 import type { PublicStore, PublicStoreProduct } from '@/types/vendor';
@@ -79,6 +80,27 @@ defineProps<{
                         <p class="mt-2 text-lg font-semibold">
                             {{ store.tagline }}
                         </p>
+                        <p
+                            v-if="store.rating"
+                            class="mt-3 flex flex-wrap items-center gap-2"
+                        >
+                            <StarRating
+                                :value="store.rating.average"
+                                size="md"
+                            />
+                            <span aria-hidden="true" class="font-semibold">{{
+                                store.rating.average.toFixed(1)
+                            }}</span>
+                            <span class="text-board-muted"
+                                >from {{ store.rating.count }}
+                                {{
+                                    store.rating.count === 1
+                                        ? 'rating'
+                                        : 'ratings'
+                                }}
+                                across its products</span
+                            >
+                        </p>
                         <ul
                             class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-board-muted"
                         >
@@ -150,6 +172,7 @@ defineProps<{
                             :store-name="product.store.name"
                             :stall="product.store.stall"
                             :image-src="product.image_url"
+                            :rating="product.rating"
                             :icon="categoryIcon(product.category_icon)"
                             :tone="tones[i % tones.length]"
                         />

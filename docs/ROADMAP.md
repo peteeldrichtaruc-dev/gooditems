@@ -129,12 +129,15 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - `App\Support\StoreEarnings`: delivered online parcels are available and undelivered ones pending. Commission on delivered Cash on Delivery parcels comes off the balance, and so do payouts requested or paid. Below zero, the stall owes Gooditems; collecting that is left for later.
 - `/vendor/earnings` (balance, list of parcels, payouts) and `/vendor/payout-account` (bank or GCash, number encrypted and masked). Payouts: at least ₱500, up to the balance, one open at a time (`App\Actions\Payouts\RequestPayout` locks the store). `/admin/payouts` is admins only: mark paid with the reference, or decline with a reason (`DecidePayout`, logged, seller emailed).
 
-### [ ] 9. Reviews & ratings
+### [x] 9. Reviews & ratings
 - Customers can review a product (1–5 stars plus text) only after their sub-order is delivered, once per order item. Store owners can never review their own products.
 - Average rating and count on product cards and product pages. Store rating is the average of its products.
 - Turnstile (always visible) on review submission.
 - Vendors can reply once to each review on their products.
 - Moderators and admins can hide reviews with a reason (logged).
+- Built as: one `Review` per order item (`reviews.order_item_id` unique), stars required and text optional (2,000 characters), final once posted. `ReviewPolicy::create` allows it on your own delivered item, product still there, not your own store, not rated yet. "Rate it" on the shopper's order page and `/account/reviews` (waiting, written, hidden with the reason); the always-visible Turnstile on the form.
+- Products keep `rating_count` and `rating_sum` from visible reviews (`Product::refreshRating()`), so boards need no extra queries. The store's rating counts every visible review across its products (decided instead of an average of averages). Shoppers see first name and last initial ("Ana R.").
+- Product page: average and a 5-to-1 breakdown in the server HTML; the reviews are deferred, 10 at a time. Sellers reply once at `/vendor/reviews` (the shopper is emailed); staff hide at `/admin/reviews` with a reason (`HideReview`, logged, no email).
 
 ### [ ] 10. Admin dashboard
 - Metrics: sales, orders, new users, pending store applications, pending payouts (with date ranges). Moderators see moderation metrics only; admins see everything.

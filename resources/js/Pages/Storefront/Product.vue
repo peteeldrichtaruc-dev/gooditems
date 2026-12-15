@@ -7,7 +7,9 @@ import Price from '@/Components/Price.vue';
 import ProductBoard from '@/Components/ProductBoard.vue';
 import ProductBoardSkeleton from '@/Components/ProductBoardSkeleton.vue';
 import ProductImage from '@/Components/ProductImage.vue';
+import ProductReviews from '@/Components/ProductReviews.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
+import StarRating from '@/Components/StarRating.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { ProductPageProps } from '@/types/storefront';
 import { Deferred, Link, useForm } from '@inertiajs/vue3';
@@ -176,6 +178,22 @@ function addToBasket() {
                         >
                             {{ product.name }}
                         </h1>
+                        <a
+                            v-if="rating"
+                            href="#reviews"
+                            class="mt-3 inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+                        >
+                            <StarRating :value="rating.average" size="md" />
+                            <span aria-hidden="true" class="font-semibold">{{
+                                rating.average.toFixed(1)
+                            }}</span>
+                            <span class="text-kraft-ink"
+                                >{{ rating.count }}
+                                {{
+                                    rating.count === 1 ? 'rating' : 'ratings'
+                                }}</span
+                            >
+                        </a>
                     </div>
 
                     <!--
@@ -412,6 +430,12 @@ function addToBasket() {
                 </div>
             </div>
 
+            <ProductReviews
+                :rating="rating"
+                :reviews="reviews"
+                :store-name="product.store.name"
+            />
+
             <!--
                 Related products are deferred: they load right after the page.
                 Until then the section holds four skeleton boards in the same
@@ -459,6 +483,7 @@ function addToBasket() {
                                 :store-name="item.store.name"
                                 :stall="item.store.stall"
                                 :image-src="item.image_url"
+                                :rating="item.rating"
                                 :icon="categoryIcon(item.category_icon)"
                                 :tone="tones[i % tones.length]"
                             />

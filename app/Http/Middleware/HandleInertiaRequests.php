@@ -8,6 +8,7 @@ use App\Enums\SubOrderStatus;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Payout;
+use App\Models\Review;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Rules\Turnstile;
@@ -55,7 +56,11 @@ class HandleInertiaRequests extends Middleware
                 : null,
             // Counts for the seller navigation, only inside /vendor.
             'vendorCounts' => fn () => $request->routeIs('vendor.*') && $request->user()?->can('viewAny', SubOrder::class)
-                ? ['newOrders' => $request->user()->store->subOrders()->where('status', SubOrderStatus::Pending)->count()]
+                ? [
+                    'newOrders' => $request->user()->store->subOrders()->where('status', SubOrderStatus::Pending)->count(),
+                    'unrepliedReviews' => Review::query()->visible()->whereNull('reply')
+                        ->whereHas('product', fn ($q) => $q->where('store_id', $request->user()->store->id))->count(),
+                ]
                 : null,
             // Public site key for the Turnstile widget; null when the check is off.
             'turnstile' => fn () => [

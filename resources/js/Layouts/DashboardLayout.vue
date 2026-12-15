@@ -12,6 +12,7 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    MessageSquareText,
     Package,
     ReceiptText,
     Settings,
@@ -42,7 +43,8 @@ interface NavItem {
     /** Route pattern that marks the item current (defaults to `route`). */
     current?: string;
     /** A shared adminCounts or vendorCounts key shown as a count beside the label. */
-    count?: 'pendingStores' | 'pendingPayouts' | 'newOrders';
+    count?:
+        'pendingStores' | 'pendingPayouts' | 'newOrders' | 'unrepliedReviews';
 }
 
 const props = defineProps<{
@@ -80,6 +82,12 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 route: 'admin.products.index',
                 current: 'admin.products.*',
                 icon: Package,
+            },
+            {
+                label: 'Reviews',
+                route: 'admin.reviews.index',
+                current: 'admin.reviews.*',
+                icon: MessageSquareText,
             },
             {
                 label: 'Categories',
@@ -128,6 +136,13 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 icon: Package,
             },
             {
+                label: 'Reviews',
+                route: 'vendor.reviews.index',
+                current: 'vendor.reviews.*',
+                icon: MessageSquareText,
+                count: 'unrepliedReviews',
+            },
+            {
                 label: 'Earnings',
                 route: 'vendor.earnings.index',
                 current: 'vendor.earnings.*',
@@ -161,6 +176,8 @@ const countFor = (item: NavItem) => {
         return page.props.adminCounts?.pendingPayouts ?? 0;
     if (item.count === 'newOrders')
         return page.props.vendorCounts?.newOrders ?? 0;
+    if (item.count === 'unrepliedReviews')
+        return page.props.vendorCounts?.unrepliedReviews ?? 0;
     return 0;
 };
 

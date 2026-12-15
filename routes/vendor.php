@@ -7,6 +7,7 @@ use App\Http\Controllers\Vendor\OrderController;
 use App\Http\Controllers\Vendor\PayoutAccountController;
 use App\Http\Controllers\Vendor\PayoutController;
 use App\Http\Controllers\Vendor\ProductController;
+use App\Http\Controllers\Vendor\ReviewController;
 use App\Http\Controllers\Vendor\StoreProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,10 @@ Route::post('/orders/{subOrder:number}/ship', [FulfilmentController::class, 'shi
 Route::put('/orders/{subOrder:number}/tracking', [FulfilmentController::class, 'tracking'])->name('orders.tracking');
 Route::post('/orders/{subOrder:number}/deliver', [FulfilmentController::class, 'deliver'])->name('orders.deliver');
 Route::post('/orders/{subOrder:number}/cancel', [FulfilmentController::class, 'cancel'])->name('orders.cancel');
+
+// Reviews of the stall's products, with one reply each.
+Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+Route::put('/reviews/{review}/reply', [ReviewController::class, 'reply'])->middleware('throttle:30,1')->name('reviews.reply');
 
 // Earnings and where payouts go.
 Route::get('/earnings', [EarningsController::class, 'index'])->name('earnings.index');

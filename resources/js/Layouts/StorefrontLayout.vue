@@ -126,6 +126,10 @@ watch(basketCount, async (now, before) => {
                                     :href="route('account.addresses.index')"
                                     >Your addresses</DropdownLink
                                 >
+                                <DropdownLink
+                                    :href="route('account.reviews.index')"
+                                    >Your reviews</DropdownLink
+                                >
                                 <button
                                     type="button"
                                     class="block w-full px-4 py-2.5 text-start text-base leading-5 text-ink transition-colors hover:bg-sun/40 focus:outline-none focus-visible:bg-sun/60"
@@ -274,6 +278,13 @@ watch(basketCount, async (now, before) => {
                                     :href="route('account.addresses.index')"
                                     class="underline-offset-4 hover:underline"
                                     >Your addresses</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('account.reviews.index')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Your reviews</Link
                                 >
                             </li>
                         </template>

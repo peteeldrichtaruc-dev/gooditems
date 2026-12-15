@@ -521,6 +521,30 @@ Every storefront page renders its title and search/sharing tags through `PageMet
 - **Admin queue** (`/admin/payouts`, admins only, with a sun count in the sidebar): tabs To send, Paid and Declined. To send lists the oldest first.
 - **Admin payout page:** "Send" shows the amount large and the full account number spaced for reading out ("0918 987 6543"), shown in full only while the payout still has to be sent. Under it: the reference field with **Mark as paid**, and **Decline**, which opens a dialog asking for a reason the seller reads. Once decided, the page shows who decided it, when, and the reference or the reason.
 
+### Stars (`StarRating`, `StarRatingInput`)
+- **Showing a rating:** `StarRating` draws five Lucide stars with an ink outline; the sun fill covers the exact share of the row (4.6 fills 92%), so averages never round up to a full star. It's one image to screen readers ("Rated 4.6 out of 5"). `sm` (16px) in lists, `md` (20px) beside a review.
+- **Choosing a rating:** `StarRatingInput` is a fieldset of five native radios (arrow keys move between them) in 44px targets, each labelled "4 stars, Very good" for screen readers. Hover previews the fill; the chosen word shows beside the row ("4 of 5: Very good"). Unchosen stars are board-filled, not empty outlines on kraft. Errors sit under the row like a `Field` error, and focus on error goes to the first radio, never the fieldset.
+- Never show "0 stars": a product with no reviews shows no stars at all.
+
+### Ratings for shoppers
+- **Product boards:** once rated, a line under the name: small stars, then "4.3 (4)" (the count muted). Screen readers hear "Rated 4.3 out of 5, 4 ratings". Unrated products show no line.
+- **Product page:** under the name, a link to `#reviews` with stars, the average and "4 ratings" (server-rendered). Below the stall card, "What shoppers say": a board with the large average, stars, count and a 5-to-1 breakdown (2px ink bars with a sun fill and the count), plus "Only shoppers whose parcel was delivered can rate." Beside it the reviews, newest first, each on its own board: stars and date, "Ana R. · Bought Dec 2026", the text, and the stall's reply indented behind a 4px tarp rule. The reviews load right after the page (`<Deferred>`, two skeleton boards); "Show more reviews" loads 10 more. With no ratings the section is one sentence explaining that ratings come from delivered orders.
+- **Store page:** stars, the average and "from 23 ratings across its products" under the tagline. The store's rating is every visible review across its products, not an average of averages.
+- **Names:** first name and last initial ("Ana R."); a deleted account shows "A former shopper".
+
+### Seller reviews (`/vendor/reviews`)
+- Tabs "All" and "Waiting for a reply" (sun count, also on the sidebar item). One bordered list: product (linked while on sale) and order number, stars with name and date, the text or "Stars only, no words.", then "Your reply" behind the tarp rule, or a secondary "Reply" button.
+- "Reply" opens one inline form at a time (focus moves into it): a text box with a hint that the reply is public, emailed and final, then "Post reply" and "Cancel". Errors focus the box. Hidden reviews don't appear. Empty state: "No reviews yet" explaining that ratings start once parcels are delivered.
+
+### Staff reviews (`/admin/reviews`)
+- For moderators and admins. A short intro on what to hide (abuse, personal details, spam, not about the product), tabs "Showing", "1–2 stars" (where problems surface first) and "Hidden" with counts, and a search over the words, product and store.
+- The same bordered list as the seller page, with a secondary "Hide" button per review (its accessible name includes the author and product). Hiding opens a dialog that says what happens (leaves the page and the rating; the author still sees it with the reason; can't be undone here), a reason written for the shopper (10–500 characters), and a danger "Hide review". Errors focus the reason. Hidden reviews show a sun notice: "Hidden by {staff}, {date}: {reason}". No email goes out.
+
+### Rating something you bought
+- **Where:** each delivered item on the shopper's order page gets a small "Rate it" link with a star (44px tall), which becomes "You rated it ★★★★☆" once done. `/account/reviews` lists "Waiting for your rating" (one secondary "Rate it" button per item) above "What you’ve written"; with neither, an `EmptyState` points to the orders.
+- **Form:** one board headed by the item (photo, name, "From {stall}, delivered {date}"), then the stars (required), an optional text box with a hint on what helps other shoppers and that the first name and last initial show, a characters-left count only in the last 200, the always-visible human check, the plain note "Ratings can’t be changed once posted. The stall can reply once.", and "Post your rating". Success returns to the order with a toast.
+- **Hidden by staff:** the author still sees their review, with a sun notice "Hidden by our team: {reason} Only you can see it."
+
 ### Address book and address fields
 - **`AddressFields`** (shared by the address book and checkout): recipient and mobile number side by side from 640px, then street, then barangay, city, province, region (a select of the 18 regions, prompting "Choose a region"), postal code and an optional label, then "Use as my default address". Autocomplete tokens on every field, `type="tel"` for the mobile number. Hints carry the examples ("Like 0917 123 4567"), never placeholders that look like filled-in values.
 - **Phone numbers** are accepted however people write them (+63, spaces, dashes, brackets) and stored as 09XXXXXXXXX; shown as "0917 123 4567".

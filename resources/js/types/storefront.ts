@@ -22,12 +22,33 @@ export interface StallRef {
     stall: number;
 }
 
+/** An average and how many ratings; null with none (never "0 stars"). */
+export interface RatingSummary {
+    average: number;
+    count: number;
+}
+
+/** A shopper's review as other shoppers see it. */
+export interface PublicReview {
+    id: number;
+    rating: number;
+    body: string | null;
+    /** "Ana R." or "A former shopper" */
+    author: string;
+    created_at: string;
+    /** Month and year the order was placed */
+    bought_at: string;
+    reply: string | null;
+    replied_at: string | null;
+}
+
 export interface StorefrontProduct {
     slug: string;
     name: string;
     price_cents: number;
     stock: number;
     image_url: string | null;
+    rating: RatingSummary | null;
     category_icon: CategoryIcon | null;
     store: StallRef;
 }
@@ -78,6 +99,11 @@ export interface ProductPageProps {
     related?: StorefrontProduct[];
     /** Whether to hold space for related products (the product has a category). */
     hasRelated: boolean;
+    rating:
+        | (RatingSummary & { breakdown: { stars: number; count: number }[] })
+        | null;
+    /** Deferred: the newest visible reviews (10, then more on request). */
+    reviews?: PublicReview[];
     can: { edit: boolean; addToBasket: boolean };
     /** How many of this product are already in the shopper's basket. */
     inBasket: number;

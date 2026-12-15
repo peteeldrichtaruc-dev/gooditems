@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StoreController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,9 @@ Route::middleware('can:manage-platform')->group(function () {
 });
 
 // Products on the storefront (moderators and admins).
+Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+Route::post('/reviews/{review}/hide', [ReviewController::class, 'hide'])->name('reviews.hide');
+
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::post('/products/{product}/unpublish', [ProductController::class, 'unpublish'])->name('products.unpublish');
 

@@ -1,5 +1,15 @@
 <?php
 
+use App\Enums\PaymentMethod;
+use App\Enums\PhRegion;
+use App\Enums\SubOrderStatus;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\Store;
+use App\Models\SubOrder;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -54,4 +64,56 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+| Shared helpers
+*/
+
+/** One line bought by $buyer from $product's store, its parcel in $status. */
+function boughtItem(User $buyer, ?Product $product = null, SubOrderStatus $status = SubOrderStatus::Delivered): OrderItem
+{
+    $product ??= Product::factory()
+        ->for(Store::factory()->approved()->withShippingFee(10000))
+        ->published()->create(['price_cents' => 50000]);
+
+    $order = new Order;
+    $order->forceFill([
+        'number' => Order::newNumber(), 'user_id' => $buyer->id,
+        'payment_method' => PaymentMethod::CashOnDelivery,
+        'items_cents' => 50000, 'shipping_cents' => 10000, 'total_cents' => 60000,
+        'recipient_name' => 'Ana Reyes', 'phone' => '09171234567', 'street' => '12 Mabini St.',
+        'barangay' => 'San Antonio', 'city' => 'Quezon City', 'province' => 'Metro Manila',
+        'region' => PhRegion::Ncr, 'postal_code' => '1105',
+    ])->save();
+
+    $parcel = new SubOrder;
+    $parcel->forceFill([
+        'order_id' => $order->id, 'store_id' => $product->store_id, 'number' => $order->number.'-1',
+        'status' => $status, 'items_cents' => 50000, 'shipping_cents' => 10000, 'total_cents' => 60000,
+        'delivered_at' => $status === SubOrderStatus::Delivered ? now() : null,
+    ])->save();
+
+    return $parcel->items()->create([
+        'product_id' => $product->id, 'product_name' => $product->name, 'sku' => 'SKU-1',
+        'unit_price_cents' => 50000, 'quantity' => 1, 'line_cents' => 50000,
+    ]);
+}
+
+/** A review of $product with $stars, by a new shopper named $name. */
+function reviewOf(Product $product, int $stars, array $attributes = [], string $name = 'Ana Reyes'): Review
+{
+    $item = boughtItem(User::factory()->create(['name' => $name]), $product);
+    $review = new Review(['rating' => $stars, 'body' => $attributes['body'] ?? 'Good.']);
+    $review->forceFill(['product_id' => $product->id, 'order_item_id' => $item->id, 'user_id' => $item->subOrder->order->user_id, ...$attributes])->save();
+    $product->refreshRating();
+
+    return $review;
+}
+
+function ratedProduct(?Store $store = null): Product
+{
+    $store ??= Store::factory()->approved()->withShippingFee(10000)->create();
+
+    return Product::factory()->for($store)->published()->create();
 }

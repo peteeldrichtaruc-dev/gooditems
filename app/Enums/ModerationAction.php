@@ -11,6 +11,7 @@ enum ModerationAction: string
     case StoreCommissionChanged = 'store.commission_changed';
     case PayoutPaid = 'payout.paid';
     case PayoutDeclined = 'payout.declined';
+    case ReviewHidden = 'review.hidden';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum ModerationAction: string
             self::StoreCommissionChanged => 'Changed the store’s commission',
             self::PayoutPaid => 'Paid the payout',
             self::PayoutDeclined => 'Declined the payout',
+            self::ReviewHidden => 'Hid the review',
         };
     }
 }

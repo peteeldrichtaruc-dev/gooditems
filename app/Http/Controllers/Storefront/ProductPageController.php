@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\StorefrontProductResource;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\Review;
 use App\Support\Basket;
 use App\Support\PageMeta;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ use Inertia\Response;
 class ProductPageController extends Controller
 {
     public const RELATED = 4;
+
+    public const REVIEWS = 10;
 
     public function __invoke(Request $request, string $slug): Response
     {
@@ -76,6 +79,13 @@ class ProductPageController extends Controller
             // page, with skeleton boards in its place (DESIGN.md › Loading & feedback).
             'related' => Inertia::defer(fn () => StorefrontProductResource::collection($this->related($product))->resolve()),
             'hasRelated' => $product->category_id !== null,
+            // In the server HTML (search engines and the first look); the reviews
+            // themselves load right after the page.
+            'rating' => $product->ratingSummary() ? [
+                ...$product->ratingSummary(),
+                'breakdown' => $this->breakdown($product),
+            ] : null,
+            'reviews' => Inertia::defer(fn () => $this->reviews($product, $request)),
             'can' => [
                 // The seller sees "This is your product" instead of the buy area.
                 'edit' => $canEdit,
@@ -86,6 +96,37 @@ class ProductPageController extends Controller
             'inBasket' => Basket::for($request)->quantityOf($product),
             'editUrl' => $canEdit ? route('vendor.products.edit', $product) : null,
         ]);
+    }
+
+    /** How many visible reviews gave 5, 4, 3, 2 and 1 stars. */
+    private function breakdown(Product $product): array
+    {
+        $counts = $product->reviews()->visible()->toBase()
+            ->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating');
+
+        return collect([5, 4, 3, 2, 1])->map(fn (int $stars) => ['stars' => $stars, 'count' => (int) ($counts[$stars] ?? 0)])->all();
+    }
+
+    /** The newest visible reviews; "Show more" asks for 10 more at a time. */
+    private function reviews(Product $product, Request $request): array
+    {
+        $shown = min(max((int) $request->query('reviews', self::REVIEWS), self::REVIEWS), 200);
+
+        return $product->reviews()->visible()
+            ->with('user', 'orderItem.subOrder.order')
+            ->latest()->latest('id')
+            ->limit($shown)
+            ->get()
+            ->map(fn (Review $r) => [
+                'id' => $r->id,
+                'rating' => $r->rating,
+                'body' => $r->body,
+                'author' => $r->user?->publicName() ?? 'A former shopper',
+                'created_at' => $r->created_at->timezone('Asia/Manila')->format('j M Y'),
+                'bought_at' => $r->orderItem->subOrder->order->created_at->timezone('Asia/Manila')->format('M Y'),
+                'reply' => $r->reply,
+                'replied_at' => $r->replied_at?->timezone('Asia/Manila')->format('j M Y'),
+            ])->all();
     }
 
     /**

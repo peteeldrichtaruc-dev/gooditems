@@ -45,6 +45,10 @@ export interface OrderSummary {
 
 export interface OrderItemLine {
     id: number;
+    /** The shopper's rating, once given */
+    review: { rating: number } | null;
+    /** Delivered, not rated yet, not from their own store */
+    can_review: boolean;
     name: string;
     /** null once the product is no longer for sale */
     slug: string | null;
@@ -107,4 +111,35 @@ export interface OrderDetail {
         timeline: ParcelStep[];
         items: OrderItemLine[];
     }[];
+}
+
+/** Something delivered that the shopper can rate. */
+export interface ReviewableItem {
+    id: number;
+    name: string;
+    image_url: string | null;
+    category_icon: CategoryIcon | null;
+    delivered_at: string | null;
+}
+
+export interface ReviewFormItem extends ReviewableItem {
+    store_name: string;
+    order_number: string;
+}
+
+/** A review on the author's own "Your reviews" page. */
+export interface OwnReview {
+    id: number;
+    name: string;
+    /** null once the product is no longer for sale */
+    slug: string | null;
+    image_url: string | null;
+    category_icon: CategoryIcon | null;
+    rating: number;
+    body: string | null;
+    created_at: string;
+    reply: string | null;
+    store_name: string;
+    /** Set when staff hid it */
+    hidden_reason: string | null;
 }

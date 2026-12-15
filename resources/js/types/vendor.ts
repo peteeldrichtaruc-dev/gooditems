@@ -1,5 +1,5 @@
 import type { ParcelStep, SubOrderStatus } from '@/types/account';
-import type { StorefrontProduct } from '@/types/storefront';
+import type { RatingSummary, StorefrontProduct } from '@/types/storefront';
 
 /*
  * Seller dashboard and public store page props.
@@ -90,6 +90,7 @@ export interface PublicStore {
     logo_url: string | null;
     banner_url: string | null;
     shipping_fee_cents: number | null;
+    rating: RatingSummary | null;
 }
 
 /** One parcel in the seller's order list. */
@@ -204,4 +205,20 @@ export interface PayoutPanel {
     /** Why a payout can't be asked for right now; null when it can. */
     blocked: 'no_account' | 'open' | 'below_minimum' | null;
     history: PayoutRow[];
+}
+
+/** A review on the seller's reviews page. */
+export interface VendorReviewRow {
+    id: number;
+    product: string;
+    /** null once the product is off sale */
+    product_url: string | null;
+    rating: number;
+    body: string | null;
+    author: string;
+    created_at: string;
+    order_number: string;
+    reply: string | null;
+    replied_at: string | null;
+    can_reply: boolean;
 }

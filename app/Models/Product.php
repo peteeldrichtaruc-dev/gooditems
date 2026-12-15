@@ -34,6 +34,8 @@ class Product extends Model
             'price_cents' => 'integer',
             'compare_at_cents' => 'integer',
             'stock' => 'integer',
+            'rating_count' => 'integer',
+            'rating_sum' => 'integer',
             'published_at' => 'datetime',
             'unpublished_at' => 'datetime',
         ];
@@ -147,5 +149,35 @@ class Product extends Model
         for ($n = 2; in_array("{$base}-{$n}", $taken, true); $n++);
 
         return "{$base}-{$n}";
+    }
+
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /** Recounts the rating from visible reviews (after a review is added or hidden). */
+    public function refreshRating(): void
+    {
+        $visible = $this->reviews()->visible();
+        $this->forceFill([
+            'rating_count' => (clone $visible)->count(),
+            'rating_sum' => (int) (clone $visible)->sum('rating'),
+        ])->save();
+    }
+
+    /** The average to one decimal, or null with no reviews. */
+    public function ratingAverage(): ?float
+    {
+        return $this->rating_count > 0 ? round($this->rating_sum / $this->rating_count, 1) : null;
+    }
+
+    /** For boards and pages: null with no reviews (never "0 stars"). */
+    public function ratingSummary(): ?array
+    {
+        return $this->rating_count > 0
+            ? ['average' => $this->ratingAverage(), 'count' => $this->rating_count]
+            : null;
     }
 }

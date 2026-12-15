@@ -100,4 +100,16 @@ class Store extends Model
     {
         return $this->hasMany(SubOrder::class)->whereHas('order', fn ($q) => $q->releasedToStalls());
     }
+
+    /**
+     * The store's rating: every visible review across its products, so a
+     * product with 40 reviews counts more than one with 1. Null with none.
+     */
+    public function ratingSummary(): ?array
+    {
+        $totals = $this->products()->selectRaw('COALESCE(SUM(rating_count), 0) as c, COALESCE(SUM(rating_sum), 0) as s')->toBase()->first();
+        $count = (int) $totals->c;
+
+        return $count > 0 ? ['average' => round(((int) $totals->s) / $count, 1), 'count' => $count] : null;
+    }
 }

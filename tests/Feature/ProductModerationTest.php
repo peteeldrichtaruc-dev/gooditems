@@ -176,6 +176,7 @@ describe('what shoppers see', function () {
                     'price_cents' => 65000,
                     'stock' => 2,
                     'image_url' => $mug->images()->first()->url(),
+                    'rating' => null,
                     'category_icon' => 'kitchen',
                     'store' => ['slug' => 'luwad-studio', 'name' => $store->name, 'stall' => $store->stall_number],
                 ]));
