@@ -139,11 +139,15 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Products keep `rating_count` and `rating_sum` from visible reviews (`Product::refreshRating()`), so boards need no extra queries. The store's rating counts every visible review across its products (decided instead of an average of averages). Shoppers see first name and last initial ("Ana R.").
 - Product page: average and a 5-to-1 breakdown in the server HTML; the reviews are deferred, 10 at a time. Sellers reply once at `/vendor/reviews` (the shopper is emailed); staff hide at `/admin/reviews` with a reason (`HideReview`, logged, no email).
 
-### [ ] 10. Admin dashboard
+### [x] 10. Admin dashboard
 - Metrics: sales, orders, new users, pending store applications, pending payouts (with date ranges). Moderators see moderation metrics only; admins see everything.
 - Moderators and admins: stores (approve, reject, suspend), products (unpublish), reviews (hide), orders (view only), moderation log.
 - Admins only: users (view, suspend, change role), categories, payouts, settings (commission rate, shipping defaults).
 - Suspending a user signs them out and blocks login. Suspending a store hides its products and blocks its vendor dashboard.
+- Built as: `/admin` overview with periods (7, 30, 90 days, this month, Manila time) compared with the period before (`App\Support\AdminMetrics`). A sale is the items on parcels released to stalls, cancelled ones left out, on the day the order was placed. Admins get sales, orders, average, commission, new accounts and a sales-per-day chart (no library); moderators get moderation figures only and no money leaves the server for them.
+- Stores: suspend (reason, emailed) and reinstate from the admin store page, logged. A suspended seller keeps only their Orders pages (`fulfil-orders` gate) to finish what was placed; everything else in `/vendor` closes. `/admin/log` lists every decision with tabs and a staff filter; money and account entries are admins only.
+- Accounts (admins only): `/admin/users` with role changes (logged; never your own, never the last active admin) and suspension, which deletes the person's sessions, rotates their remember token, suspends an approved store they own with the same reason, and emails them. Login is refused with a plain message, and `SignOutSuspendedUsers` signs out a request already in flight. Reinstating doesn't reopen the store.
+- Shipping defaults in `/admin/settings`: a suggested fee that fills in an unset store fee, and a maximum (₱1,000 by default, up to ₱5,000) that store profiles must respect.
 
 ### [ ] 11. Production readiness
 - Sitemap, structured data (Product, Offer, AggregateRating), canonical URLs.

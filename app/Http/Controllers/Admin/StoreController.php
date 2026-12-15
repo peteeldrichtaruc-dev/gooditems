@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Stores\ReinstateStore;
 use App\Actions\Stores\ReviewStore;
+use App\Actions\Stores\SuspendStore;
+use App\Enums\ModerationAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReinstateStoreRequest;
 use App\Http\Requests\Admin\RejectStoreRequest;
+use App\Http\Requests\Admin\SuspendStoreRequest;
 use App\Models\ModerationLog;
 use App\Models\Store;
 use App\Support\Commission;
@@ -72,6 +77,7 @@ class StoreController extends Controller
 
         $history = ModerationLog::query()
             ->whereMorphedTo('subject', $store)
+            ->when(! $request->user()->can('manage-platform'), fn ($q) => $q->whereIn('action', ModerationAction::forModerators()))
             ->with('actor:id,name')
             ->latest('created_at')
             ->latest('id')
@@ -108,6 +114,8 @@ class StoreController extends Controller
                 'status_label' => $store->status->label(),
                 'stall_number' => $store->stall_number,
                 'rejection_reason' => $store->rejection_reason,
+                'suspension_reason' => $store->suspension_reason,
+                'suspended_at' => $store->suspended_at?->toIso8601String(),
                 'submitted_at' => $store->submitted_at?->toIso8601String(),
                 'reviewed_at' => $store->reviewed_at?->toIso8601String(),
                 'owner' => [
@@ -124,6 +132,8 @@ class StoreController extends Controller
             ],
             'can' => [
                 'review' => $request->user()->can('review', $store),
+                'suspend' => $request->user()->can('suspend', $store),
+                'reinstate' => $request->user()->can('reinstate', $store),
                 'manageCommission' => $request->user()->can('manage-platform'),
             ],
         ]);
@@ -147,5 +157,23 @@ class StoreController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => "Sent {$store->name} back with your reason. We emailed the owner."]);
 
         return to_route('admin.stores.index');
+    }
+
+    public function suspend(SuspendStoreRequest $request, Store $store, SuspendStore $suspend): RedirectResponse
+    {
+        $store = $suspend($store, $request->user(), $request->validated('reason'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Suspended {$store->name}. Its products are hidden and we emailed the owner."]);
+
+        return to_route('admin.stores.show', $store);
+    }
+
+    public function reinstate(ReinstateStoreRequest $request, Store $store, ReinstateStore $reinstate): RedirectResponse
+    {
+        $store = $reinstate($store, $request->user(), $request->validated('note'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$store->name} is open again. We emailed the owner."]);
+
+        return to_route('admin.stores.show', $store);
     }
 }

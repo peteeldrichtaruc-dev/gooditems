@@ -11,14 +11,27 @@ import {
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 /*
- * Platform settings, admins only. For now: Gooditems' commission on each
- * parcel's items. A change applies to orders placed afterwards; every parcel
- * keeps the rate it was placed at.
+ * Platform settings, admins only: Gooditems' commission on each parcel's
+ * items (a change applies to orders placed afterwards; every parcel keeps the
+ * rate it was placed at), and the shipping defaults for stores.
  */
 const props = defineProps<{
     commission: CommissionSettings;
     history: SettingChange[];
+    shipping: { suggested: string; max: string; above_max: number };
 }>();
+
+const shippingForm = useForm({
+    suggested: props.shipping.suggested,
+    max: props.shipping.max,
+});
+
+function saveShipping() {
+    if (shippingForm.processing) return;
+    shippingForm.put(route('admin.settings.shipping'), {
+        preserveScroll: true,
+    });
+}
 
 const form = useForm({ commission: props.commission.percent });
 
@@ -73,6 +86,88 @@ function save() {
                     :loading="form.processing"
                     loading-label="Saving…"
                     >Save commission</Button
+                >
+            </form>
+
+            <form
+                class="space-y-5 border border-board-line p-5"
+                aria-labelledby="shipping-title"
+                novalidate
+                @submit.prevent="saveShipping"
+            >
+                <div class="space-y-1">
+                    <h2 id="shipping-title" class="text-lg font-semibold">
+                        Shipping defaults
+                    </h2>
+                    <p class="max-w-prose text-board-muted">
+                        Each store sets one flat fee per order. The suggested
+                        fee fills in a store’s fee field until it saves its own;
+                        the maximum is the most any store may charge.
+                    </p>
+                </div>
+
+                <Field
+                    label="Suggested fee (optional)"
+                    hint="Leave blank to suggest nothing."
+                    :error="shippingForm.errors.suggested"
+                    v-slot="{ control }"
+                >
+                    <div class="flex max-w-48 items-stretch">
+                        <span
+                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            aria-hidden="true"
+                            >₱</span
+                        >
+                        <TextInput
+                            v-model="shippingForm.suggested"
+                            v-bind="control"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            placeholder="0.00"
+                            class="tnum"
+                        />
+                    </div>
+                </Field>
+
+                <Field
+                    label="Maximum fee"
+                    hint="Up to ₱5,000. Stores already above it keep their fee until they next save."
+                    :error="shippingForm.errors.max"
+                    v-slot="{ control }"
+                >
+                    <div class="flex max-w-48 items-stretch">
+                        <span
+                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            aria-hidden="true"
+                            >₱</span
+                        >
+                        <TextInput
+                            v-model="shippingForm.max"
+                            v-bind="control"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            class="tnum"
+                        />
+                    </div>
+                </Field>
+                <p
+                    v-if="shipping.above_max > 0"
+                    class="text-sm text-board-muted"
+                >
+                    {{ shipping.above_max }}
+                    {{
+                        shipping.above_max === 1
+                            ? 'store charges'
+                            : 'stores charge'
+                    }}
+                    more than the current maximum.
+                </p>
+
+                <Button
+                    type="submit"
+                    :loading="shippingForm.processing"
+                    loading-label="Saving…"
+                    >Save shipping defaults</Button
                 >
             </form>
 

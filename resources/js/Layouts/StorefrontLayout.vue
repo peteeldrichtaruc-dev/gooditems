@@ -111,7 +111,15 @@ watch(basketCount, async (now, before) => {
                                     >Seller dashboard</DropdownLink
                                 >
                                 <DropdownLink
-                                    v-else-if="$page.props.auth.store"
+                                    v-else-if="can.fulfilOrders"
+                                    :href="route('vendor.orders.index')"
+                                    >Seller orders</DropdownLink
+                                >
+                                <DropdownLink
+                                    v-if="
+                                        !can.accessVendor &&
+                                        $page.props.auth.store
+                                    "
                                     :href="route('sell.application')"
                                     >Your application</DropdownLink
                                 >

@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ModerationAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CommissionRequest;
+use App\Http\Requests\Admin\ShippingDefaultsRequest;
 use App\Models\ModerationLog;
 use App\Models\Setting;
 use App\Models\Store;
 use App\Support\Commission;
+use App\Support\Money;
+use App\Support\ShippingDefaults;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -40,7 +43,30 @@ class SettingsController extends Controller
                     ->map(fn (Store $store) => ['id' => $store->id, 'name' => $store->name, 'label' => Commission::percent($store->commission_bps)]),
             ],
             'history' => $history,
+            'shipping' => [
+                'suggested' => ($c = ShippingDefaults::suggestedCents()) === null ? '' : Money::centavosToPesos($c),
+                'max' => Money::centavosToPesos(ShippingDefaults::maxCents()),
+                'above_max' => Store::query()->where('shipping_fee_cents', '>', ShippingDefaults::maxCents())->count(),
+            ],
         ]);
+    }
+
+    public function updateShipping(ShippingDefaultsRequest $request): RedirectResponse
+    {
+        $show = fn (?int $c) => $c === null ? 'none' : Money::format($c);
+        $before = [ShippingDefaults::suggestedCents(), ShippingDefaults::maxCents()];
+        $after = [$request->suggestedCents(), $request->maxCents()];
+
+        if ($before !== $after) {
+            Setting::put(ShippingDefaults::SUGGESTED, $after[0] === null ? null : (string) $after[0]);
+            $setting = Setting::put(ShippingDefaults::MAX, (string) $after[1]);
+            ModerationLog::record($request->user(), ModerationAction::ShippingDefaultsChanged, $setting,
+                "Suggested fee {$show($before[0])} → {$show($after[0])}; maximum {$show($before[1])} → {$show($after[1])}.");
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Shipping defaults saved.']);
+
+        return back();
     }
 
     public function updateCommission(CommissionRequest $request): RedirectResponse

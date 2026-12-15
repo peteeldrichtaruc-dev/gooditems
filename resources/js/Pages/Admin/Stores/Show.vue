@@ -15,7 +15,7 @@ import {
 import { statusTone } from '@/types/sell';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, CircleAlert, History } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 /*
  * One store application in full, for staff. While it's in review the decision
@@ -26,7 +26,12 @@ const props = defineProps<{
     store: AdminStore;
     history: ModerationEntry[];
     commission: StoreCommission;
-    can: { review: boolean; manageCommission: boolean };
+    can: {
+        review: boolean;
+        manageCommission: boolean;
+        suspend: boolean;
+        reinstate: boolean;
+    };
 }>();
 
 // Admins only: this store's own commission (blank = the platform rate).
@@ -70,6 +75,54 @@ function reject() {
 function closeReject() {
     rejecting.value = false;
     rejectForm.clearErrors();
+}
+
+// Suspend (with a reason the owner reads) or reinstate an approved store.
+const suspending = ref(false);
+const reinstating = ref(false);
+const suspendForm = useForm({ reason: '' });
+const reinstateForm = useForm({ note: '' });
+
+function focusInvalid() {
+    nextTick(() =>
+        document
+            .querySelector<HTMLElement>('dialog[open] [aria-invalid="true"]')
+            ?.focus(),
+    );
+}
+
+function suspend() {
+    if (suspendForm.processing) return;
+    suspendForm.post(route('admin.stores.suspend', props.store.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            suspending.value = false;
+            suspendForm.reset();
+        },
+        onError: focusInvalid,
+    });
+}
+
+function reinstate() {
+    if (reinstateForm.processing) return;
+    reinstateForm.post(route('admin.stores.reinstate', props.store.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            reinstating.value = false;
+            reinstateForm.reset();
+        },
+        onError: focusInvalid,
+    });
+}
+
+function closeSuspend() {
+    suspending.value = false;
+    suspendForm.clearErrors();
+}
+
+function closeReinstate() {
+    reinstating.value = false;
+    reinstateForm.clearErrors();
 }
 
 const address = computed(() => {
@@ -146,6 +199,42 @@ const address = computed(() => {
                         Send back with a reason
                     </Button>
                 </div>
+            </section>
+
+            <section
+                v-else-if="can.suspend || can.reinstate"
+                aria-labelledby="standing-heading"
+                class="space-y-3 border border-board-line p-5"
+                :class="can.reinstate ? 'border-l-4 border-l-ink' : ''"
+            >
+                <h2 id="standing-heading" class="text-lg font-semibold">
+                    {{ can.reinstate ? 'Suspended' : 'Open on the market' }}
+                </h2>
+                <template v-if="can.reinstate">
+                    <p class="text-sm text-board-muted">
+                        Since {{ manilaDate(store.suspended_at, true) }}.
+                        Products are hidden; the seller can still finish orders
+                        already placed. Reason sent to the seller:
+                    </p>
+                    <p class="max-w-prose whitespace-pre-line leading-relaxed">
+                        {{ store.suspension_reason }}
+                    </p>
+                    <div class="pt-1">
+                        <Button @click="reinstating = true">Reinstate</Button>
+                    </div>
+                </template>
+                <template v-else>
+                    <p class="max-w-prose text-board-muted">
+                        Suspending hides every product and closes the seller
+                        dashboard, except for orders already placed. The owner
+                        is emailed your reason.
+                    </p>
+                    <div class="pt-1">
+                        <Button variant="secondary" @click="suspending = true">
+                            Suspend this store
+                        </Button>
+                    </div>
+                </template>
             </section>
 
             <section
@@ -374,6 +463,89 @@ const address = computed(() => {
                         Send back
                     </Button>
                     <Button variant="secondary" @click="closeReject">
+                        Cancel
+                    </Button>
+                </div>
+            </form>
+        </Modal>
+
+        <Modal
+            :show="suspending"
+            :title="`Suspend ${store.name}`"
+            max-width="xl"
+            @close="closeSuspend"
+        >
+            <form
+                class="space-y-5 px-5 pb-5 pt-3 sm:px-6 sm:pb-6"
+                novalidate
+                @submit.prevent="suspend"
+            >
+                <p class="leading-relaxed">
+                    Its products leave the market at once and
+                    {{ store.owner.name }} can only finish the orders already
+                    placed. They read your reason in an email.
+                </p>
+                <Field
+                    label="Reason"
+                    hint="At least 20 characters."
+                    :error="suspendForm.errors.reason"
+                    v-slot="{ control }"
+                >
+                    <TextareaInput
+                        v-model="suspendForm.reason"
+                        v-bind="control"
+                        :rows="5"
+                        maxlength="1000"
+                    />
+                </Field>
+                <div class="flex flex-wrap gap-3">
+                    <Button
+                        type="submit"
+                        variant="danger"
+                        :loading="suspendForm.processing"
+                    >
+                        Suspend
+                    </Button>
+                    <Button variant="secondary" @click="closeSuspend">
+                        Cancel
+                    </Button>
+                </div>
+            </form>
+        </Modal>
+
+        <Modal
+            :show="reinstating"
+            :title="`Reinstate ${store.name}?`"
+            max-width="xl"
+            @close="closeReinstate"
+        >
+            <form
+                class="space-y-5 px-5 pb-5 pt-3 sm:px-6 sm:pb-6"
+                novalidate
+                @submit.prevent="reinstate"
+            >
+                <p class="leading-relaxed">
+                    Its published products return to the market and the seller
+                    dashboard opens again. We email {{ store.owner.name }}.
+                </p>
+                <Field
+                    label="Note for the log (optional)"
+                    hint="Only staff see this."
+                    :error="reinstateForm.errors.note"
+                    v-slot="{ control }"
+                >
+                    <TextareaInput
+                        v-model="reinstateForm.note"
+                        v-bind="control"
+                        :rows="3"
+                        maxlength="1000"
+                    />
+                </Field>
+                <div class="flex flex-wrap gap-3">
+                    <Button type="submit" :loading="reinstateForm.processing">
+                        Reinstate
+                    </Button>
+                    <Button variant="secondary" @click="closeReinstate">
                         Cancel
                     </Button>
                 </div>

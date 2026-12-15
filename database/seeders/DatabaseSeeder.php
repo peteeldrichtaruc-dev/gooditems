@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->seedCategories();
 
-        User::factory()->admin()->create([
+        $admin = User::factory()->admin()->create([
             'name' => 'Ana Reyes',
             'email' => 'admin@gooditems.test',
         ]);
@@ -71,7 +71,8 @@ class DatabaseSeeder extends Seeder
             'province' => 'Metro Manila', 'region' => 'NCR', 'postal_code' => '1226',
         ]);
 
-        $customers = User::factory()->count(5)->create();
+        // Joined over the last two months, so the overview's "new accounts" has a period before.
+        $customers = User::factory()->count(5)->sequence(fn ($seq) => ['created_at' => now()->subDays([3, 9, 18, 40, 47][$seq->index])])->create();
 
         // Approved stores: the same stalls the local home page shows (its demo data
         // goes in chunk 3), so their links open real store pages. Log in as
@@ -109,6 +110,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedOrders($shopper, $customers);
         $this->seedReviews($shopper);
+        $this->seedAccounts($admin, $moderator);
 
         // One product the moderator took down, so Habi Lane's seller sees the notice.
         $towels = Product::where('sku', 'HL-TWL-2')->firstOrFail();
@@ -242,6 +244,10 @@ class DatabaseSeeder extends Seeder
         // Older online orders Luwad delivered: the money its payouts come from.
         $orders[] = [$customers[2]->addresses()->firstOrFail(), 20, ['LS-PLT-26' => 3, 'LS-MUG-ASH' => 2], ['luwad-studio' => SubOrderStatus::Delivered], ['paid', 'card']];
         $orders[] = [$customers[0]->addresses()->firstOrFail(), 15, ['LS-BWL-24' => 2], ['luwad-studio' => SubOrderStatus::Delivered], ['paid', 'gcash']];
+        // The month before, so the staff overview has a period to compare with.
+        $orders[] = [$customers[3]->addresses()->firstOrFail(), 38, ['HL-POU-COIN' => 2], ['habi-lane' => SubOrderStatus::Delivered]];
+        $orders[] = [$customers[4]->addresses()->firstOrFail(), 44, ['SL-SOAP-CAL' => 3, 'LS-MUG-ASH' => 1], ['sabon-ni-lola' => SubOrderStatus::Delivered, 'luwad-studio' => SubOrderStatus::Delivered]];
+        $orders[] = [$home, 52, ['SL-SOAP-OAT' => 2], ['sabon-ni-lola' => SubOrderStatus::Delivered]];
 
         foreach ($orders as $row) {
             [$address, $daysAgo, $lines, $statuses] = $row;
@@ -386,6 +392,22 @@ class DatabaseSeeder extends Seeder
         }
 
         Product::query()->whereHas('reviews')->get()->each->refreshRating();
+    }
+
+    /**
+     * Account history for /admin/users: the moderator's promotion, and one
+     * shopper suspended (log in as suspended@gooditems.test to see the refusal).
+     */
+    private function seedAccounts(User $admin, User $moderator): void
+    {
+        $log = ModerationLog::record($admin, ModerationAction::RoleChanged, $moderator, 'From Customer to Moderator.');
+        $log->forceFill(['created_at' => now()->subDays(60)])->save();
+
+        $reason = 'Several sellers reported abusive messages sent through their contact details. We’ve suspended the account while we look into it.';
+        $rico = User::factory()->create(['name' => 'Rico Tan', 'email' => 'suspended@gooditems.test', 'created_at' => now()->subDays(25)]);
+        $rico->forceFill(['suspended_at' => now()->subDays(2), 'suspension_reason' => $reason])->save();
+        $log = ModerationLog::record($admin, ModerationAction::UserSuspended, $rico, $reason);
+        $log->forceFill(['created_at' => $rico->suspended_at])->save();
     }
 
     private function seedPayouts(): void

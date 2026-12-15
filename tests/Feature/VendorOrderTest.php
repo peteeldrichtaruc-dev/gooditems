@@ -2,6 +2,7 @@
 
 use App\Enums\PaymentMethod;
 use App\Enums\PhRegion;
+use App\Enums\StoreStatus;
 use App\Enums\SubOrderStatus;
 use App\Models\Order;
 use App\Models\Product;
@@ -84,7 +85,9 @@ describe('who can see seller orders', function () {
         $parcel = parcelFor(sellerStore());
         $user = $makeUser();
 
-        $this->actingAs($user)->get('/vendor/orders')->assertForbidden();
+        if ($user->store?->status !== StoreStatus::Suspended) {
+            $this->actingAs($user)->get('/vendor/orders')->assertForbidden();
+        }
         $this->actingAs($user)->get("/vendor/orders/{$parcel->number}")->assertForbidden();
         $this->actingAs($user)->post("/vendor/orders/{$parcel->number}/pack")->assertForbidden();
         expect($parcel->fresh()->status)->toBe(SubOrderStatus::Pending);
@@ -93,6 +96,8 @@ describe('who can see seller orders', function () {
         'moderator' => [fn () => User::factory()->moderator()->create()],
         'admin' => [fn () => User::factory()->admin()->create()],
         'pending store owner' => [fn () => Store::factory()->create()->user],
+        'rejected store owner' => [fn () => Store::factory()->create(['status' => 'rejected'])->user],
+        // A suspended owner keeps their own orders (StoreSuspensionTest), never another stall's.
         'suspended store owner' => [fn () => Store::factory()->suspended()->create()->user],
     ]);
 

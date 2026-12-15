@@ -54,6 +54,8 @@ export interface AdminStore {
     status_label: string;
     stall_number: number | null;
     rejection_reason: string | null;
+    suspension_reason: string | null;
+    suspended_at: string | null;
     submitted_at: string | null;
     reviewed_at: string | null;
     owner: { name: string; email: string; joined_at: string };
@@ -201,4 +203,38 @@ export interface AdminPayout {
         /** In full while it still has to be sent; masked after. */
         number: string;
     };
+}
+
+/** [this period, the period before] */
+export type Compared = [number, number];
+
+export interface SalesBar {
+    date: string;
+    label: string;
+    short: string;
+    sales_cents: number;
+    orders: number;
+}
+
+export interface AdminOverviewProps {
+    range: '7d' | '30d' | '90d' | 'month';
+    ranges: { key: AdminOverviewProps['range']; label: string }[];
+    period: { from: string; to: string };
+    moderation: {
+        pending_stores: number;
+        suspended_stores: number;
+        low_reviews: Compared;
+        hidden_reviews: Compared;
+        unpublished_products: Compared;
+    };
+    /** Admins only; null for moderators (no money leaves the server). */
+    sales: {
+        sales_cents: Compared;
+        orders: Compared;
+        average_cents: Compared;
+        commission_cents: Compared;
+        chart: { unit: 'day' | 'week'; bars: SalesBar[] };
+    } | null;
+    newUsers: Compared | null;
+    payouts: { count: number; amount_cents: number } | null;
 }

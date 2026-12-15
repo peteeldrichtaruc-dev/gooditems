@@ -12,7 +12,10 @@ import { computed } from 'vue';
  * The seller's store profile: the same details as the application (the web
  * address is fixed now) plus the flat shipping fee per order.
  */
-const props = defineProps<{ store: VendorStoreProfile }>();
+const props = defineProps<{
+    store: VendorStoreProfile;
+    shipping: { suggested: boolean; max_label: string };
+}>();
 
 const s = props.store;
 
@@ -79,7 +82,11 @@ function save() {
                 </div>
                 <Field
                     label="Fee per order, in pesos"
-                    hint="Enter 0 if shipping is free. Up to ₱1,000."
+                    :hint="
+                        shipping.suggested
+                            ? `Filled in with ${$page.props.appName}’s suggested fee. Change it if you like, then save. Enter 0 if shipping is free. Up to ${shipping.max_label}.`
+                            : `Enter 0 if shipping is free. Up to ${shipping.max_label}.`
+                    "
                     :error="form.errors.shipping_fee"
                     v-slot="{ control }"
                 >

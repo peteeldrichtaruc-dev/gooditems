@@ -141,6 +141,7 @@ class StoreApplicationController extends Controller
             'status' => $store->status->value,
             'status_label' => $store->status->label(),
             'rejection_reason' => $store->rejection_reason,
+            'suspension_reason' => $store->suspension_reason,
             'submitted_at' => $store->submitted_at?->toIso8601String(),
             'reviewed_at' => $store->reviewed_at?->toIso8601String(),
         ];

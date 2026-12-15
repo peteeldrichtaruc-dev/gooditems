@@ -20,6 +20,8 @@ export interface Abilities {
     viewOrders: boolean;
     /** Owns an approved store: the seller dashboard is open. */
     accessVendor: boolean;
+    /** Approved store, or a suspended one finishing its placed orders. */
+    fulfilOrders: boolean;
 }
 
 export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended';

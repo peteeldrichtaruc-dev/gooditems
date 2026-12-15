@@ -108,7 +108,9 @@ const details = computed(() => [
                 <template v-else>
                     <p>
                         Your store is hidden from the market while it’s
-                        suspended. Our team will contact you about it.
+                        suspended. You can still pack, ship or cancel the orders
+                        shoppers already placed. Reply to the email we sent if
+                        you think this is a mistake.
                     </p>
                 </template>
             </div>
@@ -121,6 +123,22 @@ const details = computed(() => [
                 <p class="mt-2 whitespace-pre-line leading-relaxed">
                     {{ app.rejection_reason }}
                 </p>
+            </div>
+
+            <div
+                v-if="app.status === 'suspended' && app.suspension_reason"
+                class="board mt-6 border-l-8 p-5 sm:p-6"
+            >
+                <h2 class="font-semibold">What our team said</h2>
+                <p class="mt-2 whitespace-pre-line leading-relaxed">
+                    {{ app.suspension_reason }}
+                </p>
+            </div>
+
+            <div v-if="app.status === 'suspended'" class="mt-6">
+                <Button :href="route('vendor.orders.index')">
+                    Go to your orders
+                </Button>
             </div>
 
             <div v-if="app.status === 'approved'" class="mt-6">

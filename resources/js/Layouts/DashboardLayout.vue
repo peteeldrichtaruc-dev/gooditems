@@ -9,6 +9,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     Banknote,
+    History,
     LayoutDashboard,
     LogOut,
     Menu,
@@ -18,6 +19,7 @@ import {
     Settings,
     Store,
     Tags,
+    Users,
     Wallet,
     X,
     type LucideIcon,
@@ -90,6 +92,18 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 icon: MessageSquareText,
             },
             {
+                label: 'Moderation log',
+                route: 'admin.log',
+                icon: History,
+            },
+            {
+                label: 'Users',
+                route: 'admin.users.index',
+                current: 'admin.users.*',
+                icon: Users,
+                ability: 'managePlatform',
+            },
+            {
                 label: 'Categories',
                 route: 'admin.categories.index',
                 current: 'admin.categories.*',
@@ -120,11 +134,13 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
             {
                 label: 'Dashboard',
                 route: 'vendor.dashboard',
+                ability: 'accessVendor',
                 icon: LayoutDashboard,
             },
             {
                 label: 'Orders',
                 route: 'vendor.orders.index',
+                ability: 'fulfilOrders',
                 current: 'vendor.orders.*',
                 icon: ReceiptText,
                 count: 'newOrders',
@@ -132,12 +148,14 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
             {
                 label: 'Products',
                 route: 'vendor.products.index',
+                ability: 'accessVendor',
                 current: 'vendor.products.*',
                 icon: Package,
             },
             {
                 label: 'Reviews',
                 route: 'vendor.reviews.index',
+                ability: 'accessVendor',
                 current: 'vendor.reviews.*',
                 icon: MessageSquareText,
                 count: 'unrepliedReviews',
@@ -145,12 +163,14 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
             {
                 label: 'Earnings',
                 route: 'vendor.earnings.index',
+                ability: 'accessVendor',
                 current: 'vendor.earnings.*',
                 icon: Wallet,
             },
             {
                 label: 'Store profile',
                 route: 'vendor.store.edit',
+                ability: 'accessVendor',
                 icon: Store,
             },
         ],
@@ -163,6 +183,15 @@ provideRegister('product');
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const area = computed(() => areas[props.area]);
+// A suspended store keeps only its orders: the home link goes there.
+const home = computed(() =>
+    props.area === 'vendor' && !page.props.auth.can.accessVendor
+        ? 'vendor.orders.index'
+        : area.value.home,
+);
+const suspended = computed(
+    () => props.area === 'vendor' && !page.props.auth.can.accessVendor,
+);
 const navItems = computed(() =>
     area.value.items.filter(
         (item) => !item.ability || page.props.auth.can[item.ability],
@@ -221,7 +250,7 @@ onBeforeUnmount(() => {
             class="on-ink flex h-14 items-center gap-3 bg-ink px-4 text-board lg:hidden"
         >
             <Link
-                :href="route(area.home)"
+                :href="route(home)"
                 class="flex items-baseline gap-2"
                 :aria-label="`${$page.props.appName} ${area.label} home`"
             >
@@ -248,7 +277,7 @@ onBeforeUnmount(() => {
             :class="menuOpen ? 'flex' : 'hidden'"
         >
             <Link
-                :href="route(area.home)"
+                :href="route(home)"
                 class="hidden items-baseline gap-2 px-6 pb-6 pt-6 lg:flex"
                 :aria-label="`${$page.props.appName} ${area.label} home`"
             >
@@ -334,6 +363,22 @@ onBeforeUnmount(() => {
             </header>
 
             <main id="content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
+                <div
+                    v-if="suspended"
+                    class="mb-6 max-w-3xl border-l-4 border-ink bg-board-line/50 px-4 py-3"
+                    role="note"
+                >
+                    <p class="font-semibold">Your store is suspended</p>
+                    <p class="text-board-muted">
+                        Shoppers can’t see your products and no new orders come
+                        in. You can still pack, ship or cancel the orders below.
+                        <Link
+                            :href="route('sell.application')"
+                            class="font-semibold text-ink underline underline-offset-4"
+                            >Why it was suspended</Link
+                        >
+                    </p>
+                </div>
                 <slot />
             </main>
         </div>

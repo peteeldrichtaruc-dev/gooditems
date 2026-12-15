@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendor\UpdateStoreProfileRequest;
 use App\Support\Money;
+use App\Support\ShippingDefaults;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -34,7 +35,16 @@ class StoreProfileController extends Controller
                 'address_province' => $store->address_province,
                 'address_region' => $store->address_region,
                 'address_postal_code' => $store->address_postal_code,
-                'shipping_fee' => $store->shipping_fee_cents === null ? null : Money::centavosToPesos($store->shipping_fee_cents),
+                // An unset fee starts from the platform's suggestion (the seller still saves it).
+                'shipping_fee' => match (true) {
+                    $store->shipping_fee_cents !== null => Money::centavosToPesos($store->shipping_fee_cents),
+                    ($suggested = ShippingDefaults::suggestedCents()) !== null => Money::centavosToPesos($suggested),
+                    default => null,
+                },
+            ],
+            'shipping' => [
+                'suggested' => $store->shipping_fee_cents === null && ShippingDefaults::suggestedCents() !== null,
+                'max_label' => Money::format(ShippingDefaults::maxCents()),
             ],
         ]);
     }

@@ -38,6 +38,7 @@ class Store extends Model
             'status' => StoreStatus::class,
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'shipping_fee_cents' => 'integer',
             'commission_bps' => 'integer',
             'stall_number' => 'integer',

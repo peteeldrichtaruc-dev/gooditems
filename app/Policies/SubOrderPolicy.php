@@ -11,14 +11,15 @@ use App\Models\User;
  */
 class SubOrderPolicy
 {
+    /** Approved stores, and suspended ones for the orders they already have. */
     public function viewAny(User $user): bool
     {
-        return $user->can('access-vendor');
+        return $user->can('fulfil-orders');
     }
 
     public function view(User $user, SubOrder $subOrder): bool
     {
-        return $user->can('access-vendor')
+        return $user->can('fulfil-orders')
             && $subOrder->store_id === $user->store?->id
             && $subOrder->order->isReleasedToStalls();
     }

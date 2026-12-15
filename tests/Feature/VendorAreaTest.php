@@ -162,7 +162,7 @@ describe('the store profile', function () {
         'not a number' => ['free', 'Enter the fee in pesos, like 120 or 120.50.'],
         'three decimals' => ['120.505', 'Enter the fee in pesos, like 120 or 120.50.'],
         'negative' => ['-5', 'Enter the fee in pesos, like 120 or 120.50.'],
-        'over the limit' => ['1000.01', 'Keep the shipping fee at ₱1,000 or less. Write to us if your items need more.'],
+        'over the limit' => ['1000.01', 'Keep the shipping fee at ₱1,000.00 or less. Write to us if your items need more.'],
     ]);
 
     it('validates the details like the application does', function () {

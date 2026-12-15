@@ -35,6 +35,9 @@ export default {
                     line: '#E4DCCB', // hairlines inside a board
                 },
                 ink: '#1B1B1B',
+                // Data marks on board (dashboard charts). Tarp lightened into the
+                // chart lightness band; 3:1+ on board. See DESIGN.md › Charts.
+                chart: '#2F64A8',
                 price: '#B3261E',
             },
             fontFamily: {

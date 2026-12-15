@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ModerationLogController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PayoutController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StoreController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,12 +19,15 @@ use Illuminate\Support\Facades\Route;
 | `can:manage-platform` on their own routes.
 */
 Route::get('/', OverviewController::class)->name('overview');
+Route::get('/log', ModerationLogController::class)->name('log');
 
 // Store applications (moderators and admins).
 Route::get('/stores', [StoreController::class, 'index'])->name('stores.index');
 Route::get('/stores/{store}', [StoreController::class, 'show'])->name('stores.show');
 Route::post('/stores/{store}/approve', [StoreController::class, 'approve'])->name('stores.approve');
 Route::post('/stores/{store}/reject', [StoreController::class, 'reject'])->name('stores.reject');
+Route::post('/stores/{store}/suspend', [StoreController::class, 'suspend'])->name('stores.suspend');
+Route::post('/stores/{store}/reinstate', [StoreController::class, 'reinstate'])->name('stores.reinstate');
 
 // Categories, settings and commission (admins only).
 Route::middleware('can:manage-platform')->group(function () {
@@ -34,6 +39,12 @@ Route::middleware('can:manage-platform')->group(function () {
     Route::post('/categories/{category}/move', [CategoryController::class, 'move'])->name('categories.move');
 
     // Settings and commission.
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+    Route::put('/users/{user}/role', [UserController::class, 'role'])->name('users.role');
+    Route::post('/users/{user}/suspend', [UserController::class, 'suspend'])->name('users.suspend');
+    Route::post('/users/{user}/reinstate', [UserController::class, 'reinstate'])->name('users.reinstate');
+    Route::put('/settings/shipping', [SettingsController::class, 'updateShipping'])->name('settings.shipping');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/settings/commission', [SettingsController::class, 'updateCommission'])->name('settings.commission');
     Route::put('/stores/{store}/commission', [SettingsController::class, 'updateStoreCommission'])->name('stores.commission');

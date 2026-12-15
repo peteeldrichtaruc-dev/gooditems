@@ -536,6 +536,32 @@ Every storefront page renders its title and search/sharing tags through `PageMet
 - Tabs "All" and "Waiting for a reply" (sun count, also on the sidebar item). One bordered list: product (linked while on sale) and order number, stars with name and date, the text or "Stars only, no words.", then "Your reply" behind the tarp rule, or a secondary "Reply" button.
 - "Reply" opens one inline form at a time (focus moves into it): a text box with a hint that the reply is public, emailed and final, then "Post reply" and "Cancel". Errors focus the box. Hidden reviews don't appear. Empty state: "No reviews yet" explaining that ratings start once parcels are delivered.
 
+### Charts (`SalesChart`)
+- Dashboards only, product register. No chart library: columns are flex children sized in percent of a "nice" top (1, 2 or 5 × a power of ten), at most 24px wide with a 2px gap, square-cornered like everything else, in the one data colour `chart` (#2F64A8: tarp lightened into the chart lightness band, 3:1+ on board; checked with the dataviz validator). One series, so no legend.
+- Three recessive 1px gridlines (`board-line`, the baseline `ink`), compact y labels (₱5K) and three x labels (first, middle, last). Hover dims the other columns and shows a bordered readout beside the column (amount first, then the day and orders), opening away from the nearer edge.
+- Nothing depends on the pointer: a screen-reader summary (total and highest day) and a "Show as a table" disclosure with every day. An all-zero period says "No sales in this period." Up to 31 days draws a column per day; 90 days, per week.
+
+### Staff overview (`/admin`)
+- "Waiting for you" first: one row per queue with a sun count (store applications; payout requests with their total, admins only), or "Nothing waiting".
+- Then the period: a heading with the dates ("Manila time"), and tabs Last 7 days, Last 30 days (default), Last 90 days, This month. Figures sit in a bordered grid of tiles (label, large figure, then a comparison line in muted text with an ink arrow: "12% more than the previous 30 days", "Down from 3 in …", "None in … either"). No green/red: arrows and words carry the direction. Money tiles take one column on phones; moderation counts take two.
+- Admins see Sales (items on released orders, cancelled parcels left out), Orders, Average order, Commission earned, New accounts and the chart. Moderators get only the moderation tiles (1–2 star reviews, reviews hidden, products unpublished, stores suspended); the server sends them no money at all.
+
+### Store standing (suspend and reinstate)
+- On the admin store page, an approved store has an "Open on the market" panel with a secondary "Suspend this store" button; a suspended one has a "Suspended" panel (ink left rule) with the date, the reason sent and a primary "Reinstate". Suspend opens a dialog with a required reason (20–1,000 characters, the seller reads it) and a danger button; Reinstate takes an optional note that only staff see.
+- A suspended seller keeps only Orders: the seller sidebar shows that one item, the logo links there, and every seller page opens with a plain notice ("Your store is suspended … You can still pack, ship or cancel the orders below. Why it was suspended"). The account menu says "Seller orders" instead of "Seller dashboard", and the application page shows the team's reason under "What our team said".
+
+### Moderation log (`/admin/log`)
+- One read-only list, newest first: the time on the left (a column from 640px), then "**Paolo Santos** suspended the store: **Habi Lane**", with the reason underneath in muted text. Subjects staff can open are links. A deleted staff member reads "A former staff member"; a deleted subject "Something since deleted".
+- Tabs (Everything, Stores, Products, Reviews, and Money for admins) plus a "Staff member" select that applies at once. Moderators never receive money entries, on this page or in a store's history.
+
+### Accounts (`/admin/users`, admins only)
+- List: tabs Everyone, Staff, Sellers, Suspended with counts, a "Name or email" search, and a table (account with email and an ink "Suspended" badge; role badge, tarp for staff; store with its status; joined). On phones the role, store and join date move to a line under the email.
+- Account page: role and suspended badges, the facts (email and whether it's confirmed, orders placed, store link), then a "Role" form (select plus a secondary Save, disabled until it changes) and an "Account access" panel with a secondary "Suspend this account". A suspended account shows the "Suspended" panel (ink left rule, date, reason, primary Reinstate) and says that reinstating doesn't reopen its store. History at the bottom.
+- Rules are said, not hidden: on your own account a note says another admin has to change it; the last active admin's page says they stay an admin. Suspending signs the person out everywhere; their login then shows "This account is suspended. We emailed you the reason; reply to that email if you think it's a mistake."
+
+### Shipping defaults (`/admin/settings`)
+- A second bordered form under Commission: "Suggested fee (optional)" and "Maximum fee", both with the ₱ prefix box, and a muted count of stores already above the maximum. On the seller's store profile, an unset fee field arrives filled with the suggestion and its hint says so; every fee hint states the current maximum.
+
 ### Staff reviews (`/admin/reviews`)
 - For moderators and admins. A short intro on what to hide (abuse, personal details, spam, not about the product), tabs "Showing", "1–2 stars" (where problems surface first) and "Hidden" with counts, and a search over the words, product and store.
 - The same bordered list as the seller page, with a secondary "Hide" button per review (its accessible name includes the author and product). Hiding opens a dialog that says what happens (leaves the page and the rating; the author still sees it with the reason; can't be undone here), a reason written for the shopper (10–500 characters), and a danger "Hide review". Errors focus the reason. Hidden reviews show a sun notice: "Hidden by {staff}, {date}: {reason}". No email goes out.

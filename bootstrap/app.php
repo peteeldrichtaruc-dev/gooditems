@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LocalOnly;
+use App\Http\Middleware\SignOutSuspendedUsers;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,7 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
 
-            Route::middleware(['web', 'auth', 'can:access-vendor'])
+            // Each group in routes/vendor.php adds its own gate (access-vendor or fulfil-orders).
+            Route::middleware(['web', 'auth'])
                 ->prefix('vendor')
                 ->name('vendor.')
                 ->group(base_path('routes/vendor.php'));
@@ -35,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            SignOutSuspendedUsers::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

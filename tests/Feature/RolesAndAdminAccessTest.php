@@ -90,7 +90,7 @@ describe('shared auth props', function () {
         $this->get(route('home'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('auth.user', null)
-                ->where('auth.can', ['accessAdmin' => false, 'managePlatform' => false, 'reviewStores' => false, 'viewOrders' => false, 'accessVendor' => false]));
+                ->where('auth.can', ['accessAdmin' => false, 'managePlatform' => false, 'reviewStores' => false, 'viewOrders' => false, 'accessVendor' => false, 'fulfilOrders' => false]));
     });
 
     it('shares an explicit user array, never the model', function () {
@@ -105,6 +105,6 @@ describe('shared auth props', function () {
                     ->where('email', $user->email)
                     ->has('email_verified_at')
                     ->where('role_label', 'Moderator'))
-                ->where('auth.can', ['accessAdmin' => true, 'managePlatform' => false, 'reviewStores' => true, 'viewOrders' => true, 'accessVendor' => false]));
+                ->where('auth.can', ['accessAdmin' => true, 'managePlatform' => false, 'reviewStores' => true, 'viewOrders' => true, 'accessVendor' => false, 'fulfilOrders' => false]));
     });
 });

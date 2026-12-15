@@ -21,6 +21,7 @@ export interface StoreApplication {
     status: StoreStatus;
     status_label: string;
     rejection_reason: string | null;
+    suspension_reason: string | null;
     submitted_at: string | null;
     reviewed_at: string | null;
 }

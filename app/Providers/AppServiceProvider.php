@@ -37,5 +37,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-platform', fn (User $user): bool => $user->role === UserRole::Admin);
         // Vendor is store ownership, not a role: the user's store must be approved.
         Gate::define('access-vendor', fn (User $user): bool => $user->store?->status === StoreStatus::Approved);
+        // Orders already placed stay workable while a store is suspended (pack, ship, cancel).
+        Gate::define('fulfil-orders', fn (User $user): bool => in_array($user->store?->status, [StoreStatus::Approved, StoreStatus::Suspended], true));
     }
 }

@@ -12,6 +12,42 @@ enum ModerationAction: string
     case PayoutPaid = 'payout.paid';
     case PayoutDeclined = 'payout.declined';
     case ReviewHidden = 'review.hidden';
+    case StoreSuspended = 'store.suspended';
+    case StoreReinstated = 'store.reinstated';
+    case UserSuspended = 'user.suspended';
+    case UserReinstated = 'user.reinstated';
+    case RoleChanged = 'user.role_changed';
+    case ShippingDefaultsChanged = 'shipping.defaults_changed';
+
+    /** Money, settings and accounts: admins only (moderators never see these entries). */
+    public function isAdminOnly(): bool
+    {
+        return in_array($this->group(), ['money', 'users'], true);
+    }
+
+    /** The moderation log's filter tabs. */
+    public function group(): string
+    {
+        return match ($this) {
+            self::StoreApproved, self::StoreRejected, self::StoreSuspended, self::StoreReinstated => 'stores',
+            self::ProductUnpublished => 'products',
+            self::ReviewHidden => 'reviews',
+            self::CommissionChanged, self::StoreCommissionChanged, self::PayoutPaid, self::PayoutDeclined, self::ShippingDefaultsChanged => 'money',
+            self::UserSuspended, self::UserReinstated, self::RoleChanged => 'users',
+        };
+    }
+
+    /** @return list<self> */
+    public static function inGroup(string $group): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $a) => $a->group() === $group));
+    }
+
+    /** @return list<self> */
+    public static function forModerators(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $a) => ! $a->isAdminOnly()));
+    }
 
     public function label(): string
     {
@@ -24,6 +60,12 @@ enum ModerationAction: string
             self::PayoutPaid => 'Paid the payout',
             self::PayoutDeclined => 'Declined the payout',
             self::ReviewHidden => 'Hid the review',
+            self::StoreSuspended => 'Suspended the store',
+            self::StoreReinstated => 'Reinstated the store',
+            self::UserSuspended => 'Suspended the account',
+            self::UserReinstated => 'Reinstated the account',
+            self::RoleChanged => 'Changed the role',
+            self::ShippingDefaultsChanged => 'Changed the shipping defaults',
         };
     }
 }

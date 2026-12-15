@@ -114,6 +114,7 @@ class HandleInertiaRequests extends Middleware
                 'reviewStores' => $user?->can('viewAny', Store::class) ?? false,
                 'viewOrders' => $user?->can('viewAny', Order::class) ?? false,
                 'accessVendor' => $user?->can('access-vendor') ?? false,
+                'fulfilOrders' => $user?->can('fulfil-orders') ?? false,
             ],
         ];
     }

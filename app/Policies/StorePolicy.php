@@ -31,6 +31,18 @@ class StorePolicy
         return $user->can('access-admin') && $store->status === StoreStatus::Pending;
     }
 
+    /** Staff suspend an approved store (with a reason). */
+    public function suspend(User $user, Store $store): bool
+    {
+        return $user->can('access-admin') && $store->status === StoreStatus::Approved;
+    }
+
+    /** Staff open a suspended store again. */
+    public function reinstate(User $user, Store $store): bool
+    {
+        return $user->can('access-admin') && $store->status === StoreStatus::Suspended;
+    }
+
     /** Apply to sell: one store per user. Email confirmation is checked by the `verified` middleware. */
     public function create(User $user): bool
     {

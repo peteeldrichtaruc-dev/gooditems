@@ -4,6 +4,7 @@ namespace App\Http\Requests\Vendor;
 
 use App\Http\Requests\Storefront\StoreApplicationRequest;
 use App\Support\Money;
+use App\Support\ShippingDefaults;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -38,11 +39,12 @@ class UpdateStoreProfileRequest extends FormRequest
     {
         return [
             ...Arr::except(StoreApplicationRequest::detailRules($this->user()->store?->id), ['slug']),
-            // Flat fee per order from this store, in pesos (stored as centavos), up to ₱1,000.
+            // Flat fee per order from this store, in pesos (stored as centavos), up to the platform maximum.
             // Optional until first set (it's a checklist step); once set it can't be blanked.
             'shipping_fee' => [Rule::requiredIf($this->user()->store?->shipping_fee_cents !== null), 'nullable', 'string', 'regex:'.Money::PESOS_PATTERN, function (string $attribute, mixed $value, \Closure $fail) {
-                if (preg_match(Money::PESOS_PATTERN, (string) $value) && Money::pesosToCentavos((string) $value) > 100_000) {
-                    $fail('Keep the shipping fee at ₱1,000 or less. Write to us if your items need more.');
+                $max = ShippingDefaults::maxCents();
+                if (preg_match(Money::PESOS_PATTERN, (string) $value) && Money::pesosToCentavos((string) $value) > $max) {
+                    $fail('Keep the shipping fee at '.Money::format($max).' or less. Write to us if your items need more.');
                 }
             }],
         ];
