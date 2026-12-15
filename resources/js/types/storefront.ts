@@ -162,4 +162,8 @@ export interface CheckoutPageProps extends BasketPageProps {
     addresses: AddressCard[];
     /** What was reviewed; placing the order checks it again on the server. */
     fingerprint: string;
+    /** PayMongo is set up, so "Pay now" can be chosen. */
+    onlinePayments: boolean;
+    /** Minutes an unpaid online order holds its items. */
+    paymentWindow: number;
 }

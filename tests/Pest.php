@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /*
@@ -17,7 +18,11 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     // Pages render without the built Vite manifest, so tests never depend on a front-end build.
-    ->beforeEach(fn () => $this->withoutVite())
+    ->beforeEach(function () {
+        $this->withoutVite();
+        // No test reaches a real service (PayMongo, Turnstile): fake each call.
+        Http::preventStrayRequests();
+    })
     ->in('Feature');
 
 /*

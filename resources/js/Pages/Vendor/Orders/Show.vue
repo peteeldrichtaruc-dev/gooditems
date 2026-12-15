@@ -392,11 +392,15 @@ const open = computed(() =>
                             <dt class="flex items-center gap-2">
                                 <Banknote class="h-4 w-4" aria-hidden="true" />
                                 {{
-                                    order.status === 'delivered'
-                                        ? 'Collected on delivery'
-                                        : order.status === 'cancelled'
-                                          ? 'Not charged'
-                                          : 'Courier collects'
+                                    order.status === 'cancelled'
+                                        ? order.paid_online
+                                            ? 'Refunded to the shopper'
+                                            : 'Not charged'
+                                        : order.paid_online
+                                          ? 'Paid online, nothing to collect'
+                                          : order.status === 'delivered'
+                                            ? 'Collected on delivery'
+                                            : 'Courier collects'
                                 }}
                             </dt>
                             <dd><Price :cents="order.total_cents" /></dd>
@@ -485,9 +489,13 @@ const open = computed(() =>
             <div class="space-y-5 px-5 pb-5 pt-3 sm:px-6 sm:pb-6">
                 <p class="leading-relaxed">
                     Only do this once the courier confirms
-                    {{ order.delivery.recipient_name }} received the parcel and
-                    paid <Price :cents="order.total_cents" />. You can’t undo
-                    it.
+                    {{ order.delivery.recipient_name }} received the
+                    parcel<template v-if="order.paid_online"
+                        >. It was paid online, so there’s nothing to
+                        collect</template
+                    ><template v-else>
+                        and paid <Price :cents="order.total_cents" /></template
+                    >. You can’t undo it.
                 </p>
                 <div class="flex flex-wrap gap-3">
                     <Button

@@ -192,12 +192,16 @@ const parcels = computed(() => props.order.parcels.length);
                                                 aria-hidden="true"
                                             />
                                             {{
-                                                parcel.status === 'delivered'
-                                                    ? 'Collected on delivery'
-                                                    : parcel.status ===
-                                                        'cancelled'
-                                                      ? 'Not charged'
-                                                      : 'Courier collects'
+                                                parcel.status === 'cancelled'
+                                                    ? order.paid_online
+                                                        ? 'Refunded'
+                                                        : 'Not charged'
+                                                    : order.paid_online
+                                                      ? 'Paid online'
+                                                      : parcel.status ===
+                                                          'delivered'
+                                                        ? 'Collected on delivery'
+                                                        : 'Courier collects'
                                             }}
                                         </dt>
                                         <dd>
@@ -304,7 +308,12 @@ const parcels = computed(() => props.order.parcels.length);
                             </div>
                         </dl>
                         <p class="text-sm text-board-muted">
-                            As placed. Cancelled parcels aren’t charged.
+                            As placed.
+                            {{
+                                order.paid_online
+                                    ? 'Cancelled parcels are refunded.'
+                                    : 'Cancelled parcels aren’t charged.'
+                            }}
                         </p>
                     </section>
                 </aside>

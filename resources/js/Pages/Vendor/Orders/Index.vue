@@ -42,7 +42,7 @@ const columns: Column[] = [
     { key: 'placed', label: 'Placed', phoneHidden: true },
     { key: 'status', label: 'Status', phoneHidden: true },
     { key: 'items', label: 'Items', align: 'right', phoneHidden: true },
-    { key: 'total', label: 'To collect', align: 'right' },
+    { key: 'total', label: 'Total', align: 'right' },
 ];
 
 const q = ref(props.filters.q);
@@ -209,11 +209,12 @@ const tabLabel = (status: Tab) =>
                     <span class="tnum">{{ row.item_count }}</span>
                 </template>
                 <template #cell-total="{ row }">
-                    <Price
-                        v-if="row.status !== 'cancelled'"
-                        :cents="row.total_cents"
-                        class="font-semibold"
-                    />
+                    <template v-if="row.status !== 'cancelled'">
+                        <Price :cents="row.total_cents" class="font-semibold" />
+                        <span class="block text-sm text-board-muted">{{
+                            row.paid_online ? 'Paid online' : 'Cash on delivery'
+                        }}</span>
+                    </template>
                     <span v-else class="text-board-muted">—</span>
                 </template>
                 <template #empty>
@@ -249,7 +250,8 @@ const tabLabel = (status: Tab) =>
                 <p class="max-w-prose text-board-muted">
                     When a shopper buys from your stall, the order shows up here
                     and we email you. You pack it, ship it with the courier of
-                    your choice, and the courier collects the cash.
+                    your choice. For Cash on Delivery orders, the courier
+                    collects the cash.
                 </p>
             </div>
         </div>

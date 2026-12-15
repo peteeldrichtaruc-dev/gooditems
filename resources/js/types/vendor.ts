@@ -99,6 +99,8 @@ export interface VendorOrderRow {
     city: string;
     item_count: number;
     total_cents: number;
+    /** Paid online: the courier collects nothing. */
+    paid_online: boolean;
     status: SubOrderStatus;
     status_label: string;
 }
@@ -124,6 +126,7 @@ export interface VendorOrderDetail {
     shipping_cents: number;
     total_cents: number;
     payment_label: string;
+    paid_online: boolean;
     courier: string | null;
     tracking_number: string | null;
     cancel_reason: string | null;

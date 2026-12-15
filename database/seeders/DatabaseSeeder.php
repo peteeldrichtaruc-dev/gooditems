@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Payments\ExpireUnpaidOrder;
 use App\Enums\ModerationAction;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
 use App\Enums\SubOrderStatus;
 use App\Models\Address;
@@ -11,6 +13,7 @@ use App\Models\Category;
 use App\Models\ModerationLog;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Refund;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
@@ -19,6 +22,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -224,7 +228,15 @@ class DatabaseSeeder extends Seeder
         $orders[] = [Address::factory()->for($customers[3])->default()->create(), 0, ['LS-PLT-26' => 1], ['luwad-studio' => SubOrderStatus::Pending]];
         $orders[] = [Address::factory()->for($customers[4])->default()->create(), 6, ['LS-PLT-26' => 4], ['luwad-studio' => SubOrderStatus::Cancelled]];
 
-        foreach ($orders as [$address, $daysAgo, $lines, $statuses]) {
+        // Paid online: one with GCash on its way, one not paid in time, and one by
+        // card where Luwad cancelled its parcel and the money went back.
+        $orders[] = [$home, 1, ['SL-OIL-TAN' => 1, 'LS-BWL-24' => 1], ['sabon-ni-lola' => SubOrderStatus::Shipped, 'luwad-studio' => SubOrderStatus::Processing], ['paid', 'gcash']];
+        $orders[] = [$home, 2, ['HL-RUN-BIN' => 1], ['habi-lane' => SubOrderStatus::Cancelled], ['expired']];
+        $orders[] = [$customers[1]->addresses()->firstOrFail(), 5, ['LS-PLT-26' => 1, 'SL-SOAP-OAT' => 2], ['luwad-studio' => SubOrderStatus::Cancelled, 'sabon-ni-lola' => SubOrderStatus::Delivered], ['paid', 'card']];
+
+        foreach ($orders as $row) {
+            [$address, $daysAgo, $lines, $statuses] = $row;
+            $online = $row[4] ?? null;
             $products = Product::with('store')->whereIn('sku', array_keys($lines))->get();
             $byStore = $products->groupBy('store_id');
             $at = now()->subDays($daysAgo)->subHours(3);
@@ -234,7 +246,12 @@ class DatabaseSeeder extends Seeder
 
             $order = new Order([
                 'number' => Order::newNumber(),
-                'payment_method' => PaymentMethod::CashOnDelivery,
+                'payment_method' => $online ? PaymentMethod::Online : PaymentMethod::CashOnDelivery,
+                'payment_status' => match ($online[0] ?? null) {
+                    'paid' => PaymentStatus::Paid,
+                    'expired' => PaymentStatus::Failed,
+                    default => PaymentStatus::Unpaid,
+                },
                 'items_cents' => $items,
                 'shipping_cents' => $shipping,
                 'total_cents' => $items + $shipping,
@@ -257,6 +274,9 @@ class DatabaseSeeder extends Seeder
                 ]);
                 $sub->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
                 $this->fulfil($sub, $at);
+                if (($online[0] ?? null) === 'expired') {
+                    $sub->forceFill(['cancel_reason' => ExpireUnpaidOrder::REASON, 'cancelled_at' => $at->copy()->addMinutes(30)])->save();
+                }
                 foreach ($storeProducts as $product) {
                     $sub->items()->create([
                         'product_id' => $product->id,
@@ -268,6 +288,45 @@ class DatabaseSeeder extends Seeder
                     ])->forceFill(['created_at' => $at])->save();
                 }
             }
+
+            if ($online) {
+                $this->seedPayment($order, $online, $at);
+            }
+        }
+    }
+
+    /**
+     * The PayMongo side of a seeded online order: its checkout, the payment,
+     * and a refund for each parcel the stall cancelled after it was paid.
+     *
+     * @param  array{0: string, 1?: string}  $online  ['paid', method] or ['expired']
+     */
+    private function seedPayment(Order $order, array $online, Carbon $at): void
+    {
+        $paid = $online[0] === 'paid';
+        $payment = $order->payment()->create([
+            'checkout_session_id' => 'cs_seed_'.Str::lower(Str::random(16)),
+            'checkout_url' => 'https://checkout.paymongo.com/cs_seed',
+            'provider_payment_id' => $paid ? 'pay_seed_'.Str::lower(Str::random(16)) : null,
+            'method' => $online[1] ?? null,
+            'amount_cents' => $order->total_cents,
+            'status' => $paid ? PaymentStatus::Paid : PaymentStatus::Failed,
+            'paid_at' => $paid ? $at->copy()->addMinutes(4) : null,
+        ]);
+
+        if (! $paid) {
+            return;
+        }
+
+        foreach ($order->subOrders()->where('status', SubOrderStatus::Cancelled)->get() as $cancelled) {
+            $payment->refunds()->create([
+                'sub_order_id' => $cancelled->id,
+                'amount_cents' => $cancelled->total_cents,
+                'reason' => Refund::PARCEL_CANCELLED,
+                'provider_refund_id' => 'ref_seed_'.Str::lower(Str::random(16)),
+                'status' => 'succeeded',
+            ]);
+            $payment->increment('refunded_cents', $cancelled->total_cents);
         }
     }
 

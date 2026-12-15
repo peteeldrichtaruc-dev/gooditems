@@ -2,8 +2,10 @@
 
 namespace App\Actions\Orders;
 
+use App\Actions\Payments\RequestRefund;
 use App\Enums\SubOrderStatus;
 use App\Models\Product;
+use App\Models\Refund;
 use App\Models\SubOrder;
 use App\Notifications\ParcelStatusChanged;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +45,11 @@ class FulfilSubOrder
                 if ($item->product_id !== null) {
                     Product::query()->whereKey($item->product_id)->increment('stock', $item->quantity);
                 }
+            }
+
+            // Paid online: this parcel's share goes back to the shopper.
+            if ($locked->order->paidOnline() && $locked->order->payment) {
+                app(RequestRefund::class)($locked->order->payment, $locked, $locked->total_cents, Refund::PARCEL_CANCELLED);
             }
         });
     }
@@ -93,7 +100,7 @@ class FulfilSubOrder
 
     private function lock(SubOrder $subOrder): SubOrder
     {
-        return SubOrder::query()->with(['items', 'order.user'])->lockForUpdate()->findOrFail($subOrder->id);
+        return SubOrder::query()->with(['items', 'order.user', 'order.payment'])->lockForUpdate()->findOrFail($subOrder->id);
     }
 
     private function refuse(SubOrder $locked): never

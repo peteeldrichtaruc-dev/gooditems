@@ -30,7 +30,7 @@ class OrderController extends Controller
         $store = $request->user()->store;
 
         $orders = $store->subOrders()
-            ->with('order:id,created_at,recipient_name,city')
+            ->with('order:id,created_at,recipient_name,city,payment_method,payment_status')
             ->withSum('items as item_count', 'quantity')
             ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
@@ -57,6 +57,7 @@ class OrderController extends Controller
                     'city' => $subOrder->order->city,
                     'item_count' => (int) $subOrder->item_count,
                     'total_cents' => $subOrder->total_cents,
+                    'paid_online' => $subOrder->order->paidOnline(),
                     'status' => $subOrder->status->value,
                     'status_label' => $subOrder->status->sellerLabel(),
                 ])->all(),
@@ -80,7 +81,8 @@ class OrderController extends Controller
                 'items_cents' => $subOrder->items_cents,
                 'shipping_cents' => $subOrder->shipping_cents,
                 'total_cents' => $subOrder->total_cents,
-                'payment_label' => $subOrder->order->payment_method->label(),
+                'payment_label' => $subOrder->order->paidOnline() ? 'Paid online' : $subOrder->order->payment_method->label(),
+                'paid_online' => $subOrder->order->paidOnline(),
                 'courier' => $subOrder->courier,
                 'tracking_number' => $subOrder->tracking_number,
                 'cancel_reason' => $subOrder->cancel_reason,

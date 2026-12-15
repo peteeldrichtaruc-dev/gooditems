@@ -29,6 +29,18 @@ return [
     ],
 
     // Cloudflare Turnstile on auth forms. Local uses Cloudflare's test keys (see .env.example).
+    // Online payments (GCash, Maya, cards). Test keys start with sk_test_.
+    'paymongo' => [
+        'secret_key' => env('PAYMONGO_SECRET_KEY'),
+        'webhook_secret' => env('PAYMONGO_WEBHOOK_SECRET'),
+        // Seconds a signed webhook stays acceptable (refuses old replays).
+        'webhook_tolerance' => (int) env('PAYMONGO_WEBHOOK_TOLERANCE', 300),
+        'base_url' => env('PAYMONGO_BASE_URL', 'https://api.paymongo.com/v1'),
+        'methods' => ['gcash', 'paymaya', 'card'],
+        // Minutes an online order waits for payment before its stock goes back.
+        'payment_window' => (int) env('PAYMONGO_PAYMENT_WINDOW', 30),
+    ],
+
     'turnstile' => [
         'enabled' => (bool) env('TURNSTILE_ENABLED', false),
         'site_key' => env('TURNSTILE_SITE_KEY'),

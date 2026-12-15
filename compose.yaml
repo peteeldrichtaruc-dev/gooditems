@@ -40,6 +40,24 @@ services:
       retries: 3
       start_period: 10s
 
+  scheduler:
+    image: gooditems-php
+    restart: unless-stopped
+    user: www-data
+    # Runs routes/console.php's schedule (expiring unpaid online orders every minute).
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '[a]rtisan schedule:work' > /dev/null"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
   ssr:
     image: node:22-alpine
     restart: unless-stopped

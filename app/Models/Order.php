@@ -3,16 +3,19 @@
 namespace App\Models;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\PhRegion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Order extends Model
 {
     protected $fillable = [
-        'number', 'payment_method', 'items_cents', 'shipping_cents', 'total_cents',
+        'number', 'payment_method', 'payment_status', 'payment_expires_at', 'items_cents', 'shipping_cents', 'total_cents',
         'recipient_name', 'phone', 'street', 'barangay', 'city', 'province', 'region', 'postal_code',
     ];
 
@@ -20,6 +23,8 @@ class Order extends Model
     {
         return [
             'payment_method' => PaymentMethod::class,
+            'payment_status' => PaymentStatus::class,
+            'payment_expires_at' => 'datetime',
             'region' => PhRegion::class,
         ];
     }
@@ -34,6 +39,61 @@ class Order extends Model
     public function subOrders(): HasMany
     {
         return $this->hasMany(SubOrder::class)->orderBy('id');
+    }
+
+    /** @return HasOne<Payment, $this> online orders only */
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    /** An online order still waiting for its payment. */
+    public function awaitingPayment(): bool
+    {
+        return $this->payment_method === PaymentMethod::Online && $this->payment_status === PaymentStatus::Unpaid;
+    }
+
+    /**
+     * Orders the stalls get to see: Cash on Delivery, or online orders once
+     * paid. An online order waiting for payment (or never paid) stays hidden.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeReleasedToStalls(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->where('payment_method', PaymentMethod::CashOnDelivery)
+            ->orWhereIn('payment_status', [PaymentStatus::Paid, PaymentStatus::Refunded]));
+    }
+
+    /** Paid online (nothing for a courier to collect). */
+    public function paidOnline(): bool
+    {
+        return $this->payment_method === PaymentMethod::Online
+            && in_array($this->payment_status, [PaymentStatus::Paid, PaymentStatus::Refunded], true);
+    }
+
+    public function isReleasedToStalls(): bool
+    {
+        return $this->payment_method === PaymentMethod::CashOnDelivery
+            || in_array($this->payment_status, [PaymentStatus::Paid, PaymentStatus::Refunded], true);
+    }
+
+    /** "Cash on Delivery", "Paid with GCash", "GCash, Maya or card · Not paid yet". */
+    public function paymentLabel(): string
+    {
+        if ($this->payment_method === PaymentMethod::CashOnDelivery) {
+            return $this->payment_method->label();
+        }
+
+        $with = $this->payment?->paidWith();
+
+        return match ($this->payment_status) {
+            PaymentStatus::Paid => $with ? "Paid {$with}" : 'Paid online',
+            PaymentStatus::Refunded => $with ? 'Refunded to '.$this->payment->refundTo() : 'Refunded',
+            PaymentStatus::Failed => 'Online payment, not paid',
+            PaymentStatus::Unpaid => 'Online payment, not paid yet',
+        };
     }
 
     /** "GI-261214-7K3Q": the Manila date and four characters that are hard to misread. */

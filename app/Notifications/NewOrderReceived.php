@@ -42,7 +42,10 @@ class NewOrderReceived extends Notification implements ShouldQueue
         return $mail
             ->line("Ship to {$d['recipient_name']}, {$d['phone']}:")
             ->line(implode(', ', [...$d['lines'], $d['region']]).'.')
-            ->line('Cash on Delivery: the courier collects **'.OrderPlaced::peso($subOrder->total_cents).'** ('
+            ->line(($subOrder->order->paidOnline()
+                ? 'Paid online: the courier collects nothing. Order total **'
+                : 'Cash on Delivery: the courier collects **')
+                .OrderPlaced::peso($subOrder->total_cents).'** ('
                 .OrderPlaced::peso($subOrder->items_cents).' for the items, '
                 .($subOrder->shipping_cents === 0 ? 'free shipping' : OrderPlaced::peso($subOrder->shipping_cents).' shipping').').')
             ->action('Open your seller dashboard', route('vendor.dashboard'))

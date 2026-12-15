@@ -18,7 +18,9 @@ class SubOrderPolicy
 
     public function view(User $user, SubOrder $subOrder): bool
     {
-        return $user->can('access-vendor') && $subOrder->store_id === $user->store?->id;
+        return $user->can('access-vendor')
+            && $subOrder->store_id === $user->store?->id
+            && $subOrder->order->isReleasedToStalls();
     }
 
     public function update(User $user, SubOrder $subOrder): bool

@@ -3,6 +3,7 @@
 namespace App\Actions\Checkout;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\SubOrderStatus;
 use App\Exceptions\CheckoutChanged;
 use App\Models\Address;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Turns the shopper's basket into one Order with a SubOrder per store and
- * OrderItem copies, Cash on Delivery. One transaction: the products are
+ * OrderItem copies, paid by Cash on Delivery or online. One transaction: the products are
  * locked, every line is checked again (still for sale, not the buyer's own,
  * enough stock), and the prices and shipping must match what the shopper
  * reviewed (the fingerprint). Anything different stops the order with a
@@ -24,9 +25,9 @@ use Illuminate\Support\Facades\Gate;
  */
 class PlaceOrder
 {
-    public function __invoke(User $user, Basket $basket, Address $address, string $fingerprint): Order
+    public function __invoke(User $user, Basket $basket, Address $address, string $fingerprint, PaymentMethod $method = PaymentMethod::CashOnDelivery): Order
     {
-        return DB::transaction(function () use ($user, $basket, $address, $fingerprint) {
+        return DB::transaction(function () use ($user, $basket, $address, $fingerprint, $method) {
             $lines = $basket->lines();
 
             if ($lines === []) {
@@ -59,7 +60,7 @@ class PlaceOrder
                 throw new CheckoutChanged('A price or shipping fee changed since you looked. Check the new totals, then place your order.');
             }
 
-            return $this->create($user, $address, $lines, $products, $basket);
+            return $this->create($user, $address, $lines, $products, $basket, $method);
         });
     }
 
@@ -86,7 +87,7 @@ class PlaceOrder
      * @param  array<int, int>  $lines
      * @param  Collection<int, Product>  $products
      */
-    private function create(User $user, Address $address, array $lines, Collection $products, Basket $basket): Order
+    private function create(User $user, Address $address, array $lines, Collection $products, Basket $basket, PaymentMethod $method): Order
     {
         // Group by store, in basket order.
         $byStore = [];
@@ -104,7 +105,12 @@ class PlaceOrder
 
         $order = new Order([
             'number' => Order::newNumber(),
-            'payment_method' => PaymentMethod::CashOnDelivery,
+            'payment_method' => $method,
+            'payment_status' => PaymentStatus::Unpaid,
+            // Online orders hold their stock only this long while unpaid.
+            'payment_expires_at' => $method === PaymentMethod::Online
+                ? now()->addMinutes(config('services.paymongo.payment_window'))
+                : null,
             'items_cents' => $items,
             'shipping_cents' => $shipping,
             'total_cents' => $items + $shipping,

@@ -76,9 +76,14 @@ class Store extends Model
         return $this->hasMany(Product::class);
     }
 
-    /** @return HasMany<SubOrder, $this> */
+    /**
+     * The stall's orders. Online orders waiting for payment aren't the
+     * stall's to pack yet, so they're left out until paid.
+     *
+     * @return HasMany<SubOrder, $this>
+     */
     public function subOrders(): HasMany
     {
-        return $this->hasMany(SubOrder::class);
+        return $this->hasMany(SubOrder::class)->whereHas('order', fn ($q) => $q->releasedToStalls());
     }
 }

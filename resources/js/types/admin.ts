@@ -137,6 +137,7 @@ export interface AdminOrderDetail {
     number: string;
     placed_at: string;
     payment_label: string;
+    paid_online: boolean;
     items_cents: number;
     shipping_cents: number;
     total_cents: number;

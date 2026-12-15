@@ -29,7 +29,7 @@ function placeOrderFor(User $user, array $lines): Order
     test()->actingAs($user)->get('/checkout')->assertInertia(function (Assert $page) use (&$fingerprint) {
         $fingerprint = $page->toArray()['props']['fingerprint'];
     });
-    test()->actingAs($user)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => $fingerprint])
+    test()->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => $fingerprint])
         ->assertSessionHasNoErrors();
 
     return $user->orders()->firstOrFail();
@@ -157,7 +157,7 @@ describe('order emails', function () {
         Address::factory()->for($user)->default()->create();
         Cart::firstOrCreate(['user_id' => $user->id])->items()->create(['product_id' => $mug->id, 'quantity' => 1]);
 
-        $this->actingAs($user)->post('/checkout', ['address_id' => $user->addresses()->first()->id, 'fingerprint' => str_repeat('0', 64)])
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $user->addresses()->first()->id, 'fingerprint' => str_repeat('0', 64)])
             ->assertSessionHasErrors('basket');
 
         Notification::assertNothingSent();

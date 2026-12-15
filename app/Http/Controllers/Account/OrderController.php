@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Actions\Payments\StartOnlinePayment;
+use App\Enums\PaymentStatus;
+use App\Enums\SubOrderStatus;
+use App\Exceptions\PayMongoUnavailable;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -10,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class OrderController extends Controller
 {
@@ -26,7 +31,7 @@ class OrderController extends Controller
                 'stalls' => $order->subOrders->map(fn (SubOrder $s) => [
                     'name' => $s->store->name,
                     'status' => $s->status->value,
-                    'status_label' => $s->status->label(),
+                    'status_label' => $order->awaitingPayment() ? 'Waiting for payment' : $s->status->label(),
                 ])->values(),
             ]);
 
@@ -37,14 +42,25 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load('subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent');
+        $order->load('payment', 'subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent');
 
         return Inertia::render('Account/Orders/Show', [
             'justPlaced' => (bool) $request->session()->get('order_placed'),
+            // Back from PayMongo: done (waiting for the webhook) or cancelled.
+            'returnedFrom' => in_array($request->query('payment'), ['done', 'cancelled'], true) ? $request->query('payment') : null,
             'order' => [
                 'number' => $order->number,
                 'placed_at' => $order->placedAt(),
-                'payment' => $order->payment_method->label(),
+                'payment' => $order->paymentLabel(),
+                'payment_method' => $order->payment_method->value,
+                'payment_status' => $order->payment_status->value,
+                'awaiting_payment' => $order->awaitingPayment(),
+                'payment_expires_at' => $order->awaitingPayment() ? $order->payment_expires_at?->toIso8601String() : null,
+                'can_pay' => $request->user()->can('pay', $order),
+                'refunded_cents' => $order->payment?->refunded_cents ?? 0,
+                // Paid after the hold ended: refunded in full.
+                'late_refund' => $order->payment_status === PaymentStatus::Failed
+                    && in_array($order->payment?->status, [PaymentStatus::Paid, PaymentStatus::Refunded], true),
                 'items_cents' => $order->items_cents,
                 'shipping_cents' => $order->shipping_cents,
                 'total_cents' => $order->total_cents,
@@ -53,7 +69,7 @@ class OrderController extends Controller
                 'sub_orders' => $order->subOrders->map(fn (SubOrder $s) => [
                     'number' => $s->number,
                     'status' => $s->status->value,
-                    'status_label' => $s->status->label(),
+                    'status_label' => $order->awaitingPayment() ? 'Waiting for payment' : $s->status->label(),
                     'store' => ['name' => $s->store->name, 'slug' => $s->store->slug, 'stall' => $s->store->stall_number],
                     'items_cents' => $s->items_cents,
                     'shipping_cents' => $s->shipping_cents,
@@ -61,6 +77,8 @@ class OrderController extends Controller
                     'courier' => $s->courier,
                     'tracking_number' => $s->tracking_number,
                     'cancel_reason' => $s->cancel_reason,
+                    // Cancelled after being paid online: its share is refunded.
+                    'refunded' => $order->paidOnline() && $s->status === SubOrderStatus::Cancelled,
                     'timeline' => $s->setRelation('order', $order)->timeline(),
                     'items' => $s->items->map(fn (OrderItem $i) => [
                         'id' => $i->id,
@@ -76,5 +94,19 @@ class OrderController extends Controller
                 ])->values(),
             ],
         ]);
+    }
+
+    /** Back to PayMongo for an online order that's still waiting. */
+    public function pay(Order $order, StartOnlinePayment $startPayment): SymfonyResponse
+    {
+        Gate::authorize('pay', $order);
+
+        try {
+            return Inertia::location($startPayment($order));
+        } catch (PayMongoUnavailable) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'We couldn’t open the payment page. Try again in a moment.']);
+
+            return back();
+        }
     }
 }

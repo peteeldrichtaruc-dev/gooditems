@@ -6,6 +6,7 @@ use App\Enums\SubOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StorefrontProductResource;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Support\Money;
@@ -64,6 +65,7 @@ class BrowseController extends Controller
                     ->join('sub_orders', 'sub_orders.id', '=', 'order_items.sub_order_id')
                     ->whereColumn('order_items.product_id', 'products.id')
                     ->where('sub_orders.status', '!=', SubOrderStatus::Cancelled->value)
+                    ->whereIn('sub_orders.order_id', Order::query()->releasedToStalls()->select('id'))
                     ->where('order_items.created_at', '>=', now()->subDays(self::POPULAR_DAYS)),
             )->latest('published_at')->latest('id'),
             'price_asc' => $query->orderBy('price_cents')->orderByDesc('id'),

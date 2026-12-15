@@ -33,7 +33,7 @@ class ParcelStatusChanged extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $parcel = $this->subOrder->loadMissing('store', 'items', 'order.subOrders');
+        $parcel = $this->subOrder->loadMissing('store', 'items', 'order.subOrders', 'order.payment');
         $store = $parcel->store->name;
         $amount = OrderPlaced::peso($parcel->total_cents);
 
@@ -44,16 +44,23 @@ class ParcelStatusChanged extends Notification implements ShouldQueue
                 ->subject("Your parcel from {$store} is on the way")
                 ->line("{$store} handed parcel {$parcel->number} to **{$parcel->courier}**.")
                 ->line("Tracking number: **{$parcel->tracking_number}**")
-                ->line("Have **{$amount}** ready in cash for the courier."),
+                ->line($parcel->order->paidOnline()
+                    ? 'It’s paid, so there’s nothing to pay the courier.'
+                    : "Have **{$amount}** ready in cash for the courier."),
             SubOrderStatus::Delivered => $mail
                 ->subject("Your parcel from {$store} is delivered")
-                ->line("{$store} marked parcel {$parcel->number} as delivered, paid {$amount} on delivery.")
+                ->line($parcel->order->paidOnline()
+                    ? "{$store} marked parcel {$parcel->number} as delivered. You paid {$amount} for it online."
+                    : "{$store} marked parcel {$parcel->number} as delivered, paid {$amount} on delivery.")
                 ->line($this->contactLine()),
             SubOrderStatus::Cancelled => $mail
                 ->subject("{$store} cancelled parcel {$parcel->number}")
                 ->line("{$store} can’t send this parcel. Their reason:")
                 ->line("> {$parcel->cancel_reason}")
-                ->line('You haven’t been charged, and there’s nothing to pay for it.'.($this->othersStillComing() ? ' The rest of your order is still coming.' : '')),
+                ->line(($parcel->order->paidOnline()
+                    ? "We’re refunding {$amount} for it to ".($parcel->order->payment?->refundTo() ?? 'the account you paid with').'. Refunds usually show within a few days.'
+                    : 'You haven’t been charged, and there’s nothing to pay for it.')
+                    .($this->othersStillComing() ? ' The rest of your order is still coming.' : '')),
             default => $mail,
         };
 

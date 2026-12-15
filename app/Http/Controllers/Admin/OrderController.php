@@ -82,13 +82,14 @@ class OrderController extends Controller
     {
         Gate::authorize('viewAny', Order::class);
 
-        $order->load(['user:id,name,email', 'subOrders.store', 'subOrders.items.product.primaryImage']);
+        $order->load(['payment', 'user:id,name,email', 'subOrders.store', 'subOrders.items.product.primaryImage']);
 
         return Inertia::render('Admin/Orders/Show', [
             'order' => [
                 'number' => $order->number,
                 'placed_at' => $order->created_at->toIso8601String(),
-                'payment_label' => $order->payment_method->label(),
+                'payment_label' => $order->paymentLabel(),
+                'paid_online' => $order->paidOnline(),
                 'items_cents' => $order->items_cents,
                 'shipping_cents' => $order->shipping_cents,
                 'total_cents' => $order->total_cents,

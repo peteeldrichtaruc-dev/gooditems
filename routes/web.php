@@ -13,6 +13,7 @@ use App\Http\Controllers\Storefront\ProductPageController;
 use App\Http\Controllers\Storefront\SellController;
 use App\Http\Controllers\Storefront\StoreApplicationController;
 use App\Http\Controllers\Storefront\StorePageController;
+use App\Http\Controllers\Webhooks\PayMongoWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,10 @@ Route::middleware(['auth', 'verified'])->prefix('sell')->name('sell.')->group(fu
     Route::put('/application', [StoreApplicationController::class, 'update'])->name('application.update');
 });
 
+// PayMongo's events (signature-checked, no session needed).
+Route::post('/webhooks/paymongo', PayMongoWebhookController::class)
+    ->middleware('throttle:120,1')->name('webhooks.paymongo');
+
 Route::middleware('auth')->group(function () {
     // Saved delivery addresses.
     Route::prefix('account/addresses')->name('account.addresses.')->controller(AddressController::class)->group(function () {
@@ -73,6 +78,8 @@ Route::middleware('auth')->group(function () {
     // Order history (orders stay readable after the email is changed).
     Route::get('/account/orders', [OrderController::class, 'index'])->name('account.orders.index');
     Route::get('/account/orders/{order:number}', [OrderController::class, 'show'])->name('account.orders.show');
+    Route::post('/account/orders/{order:number}/pay', [OrderController::class, 'pay'])
+        ->middleware('throttle:10,1')->name('account.orders.pay');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

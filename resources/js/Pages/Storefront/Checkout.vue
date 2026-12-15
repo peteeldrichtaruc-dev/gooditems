@@ -14,6 +14,7 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import {
     Banknote,
     CircleAlert,
+    CreditCard,
     MapPin,
     Pencil,
     Plus,
@@ -23,7 +24,9 @@ import { computed, nextTick, ref } from 'vue';
 
 /*
  * Checkout, one page: where to deliver, the order by stall, how to pay (Cash
- * on Delivery), then Place order. Everything shown is priced on the server;
+ * on Delivery, or online with GCash, Maya or card through PayMongo), then
+ * Place order. Paying online sends the shopper to PayMongo's page; the order
+ * counts as paid only when PayMongo confirms it to the server. Everything shown is priced on the server;
  * placing sends only the address, the fingerprint of what was reviewed and
  * the human check. If anything changed (price, shipping, stock), the server
  * stops, this page reloads with the new review and says what changed.
@@ -37,6 +40,7 @@ const defaultAddress = props.addresses.find((a) => a.is_default);
 const form = useForm({
     address_id: (defaultAddress ?? props.addresses[0])?.id ?? null,
     fingerprint: props.fingerprint,
+    payment_method: 'cod' as 'cod' | 'online',
     turnstile_token: '',
 });
 
@@ -46,6 +50,7 @@ const changeNotice = ref<HTMLElement | null>(null);
 
 const stallCount = computed(() => props.groups.length);
 const blocked = computed(() => props.problems > 0);
+const online = computed(() => form.payment_method === 'online');
 // "basket" errors: the order changed between review and placing.
 const changed = computed(
     () => (page.props.errors as Record<string, string>).basket,
@@ -81,8 +86,7 @@ async function placeOrder() {
             <p class="mt-2 text-lg">
                 {{ totals.count }}
                 {{ totals.count === 1 ? 'item' : 'items' }} from
-                {{ stallCount }} {{ stallCount === 1 ? 'stall' : 'stalls' }},
-                paid in cash on delivery.
+                {{ stallCount }} {{ stallCount === 1 ? 'stall' : 'stalls' }}.
             </p>
 
             <!-- What changed since the last look, or what blocks the order. -->
@@ -370,7 +374,11 @@ async function placeOrder() {
                                             class="h-4 w-4"
                                             aria-hidden="true"
                                         />
-                                        Pay when this parcel arrives
+                                        {{
+                                            online
+                                                ? 'Parcel total'
+                                                : 'Pay when this parcel arrives'
+                                        }}
                                     </dt>
                                     <dd>
                                         <Price
@@ -394,29 +402,103 @@ async function placeOrder() {
                             <span class="text-board-muted">3.</span>
                             Payment
                         </h2>
-                        <div class="flex items-start gap-3 px-4 py-4">
-                            <Banknote
-                                class="mt-0.5 h-6 w-6 shrink-0"
-                                aria-hidden="true"
-                            />
-                            <div class="space-y-1">
-                                <p class="font-semibold">Cash on Delivery</p>
-                                <p class="leading-relaxed">
-                                    <template v-if="stallCount > 1"
-                                        >Each stall ships its own parcel, so
-                                        you’ll pay {{ stallCount }} couriers in
-                                        cash, one per parcel, as shown above.
-                                        Have the exact amount ready if you
-                                        can.</template
+                        <fieldset class="space-y-3 px-4 py-4">
+                            <legend class="sr-only">How you’ll pay</legend>
+                            <label
+                                class="flex cursor-pointer gap-3 border-2 px-3 py-3"
+                                :class="
+                                    !online
+                                        ? 'border-ink ring-2 ring-inset ring-ink'
+                                        : 'border-board-line hover:border-ink'
+                                "
+                            >
+                                <input
+                                    v-model="form.payment_method"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="cod"
+                                    class="radio"
+                                />
+                                <Banknote
+                                    class="mt-0.5 h-6 w-6 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span class="min-w-0 flex-1 space-y-1">
+                                    <span class="block font-semibold"
+                                        >Cash on Delivery</span
                                     >
-                                    <template v-else
-                                        >Pay the courier in cash when your
-                                        parcel arrives. Have the exact amount
-                                        ready if you can.</template
+                                    <span class="block leading-relaxed">
+                                        <template v-if="stallCount > 1"
+                                            >Each stall ships its own parcel, so
+                                            you’ll pay {{ stallCount }} couriers
+                                            in cash, one per parcel, as shown
+                                            above. Have the exact amount ready
+                                            if you can.</template
+                                        >
+                                        <template v-else
+                                            >Pay the courier in cash when your
+                                            parcel arrives. Have the exact
+                                            amount ready if you can.</template
+                                        >
+                                    </span>
+                                </span>
+                            </label>
+                            <label
+                                class="flex gap-3 border-2 px-3 py-3"
+                                :class="[
+                                    online
+                                        ? 'border-ink ring-2 ring-inset ring-ink'
+                                        : 'border-board-line',
+                                    onlinePayments
+                                        ? 'cursor-pointer hover:border-ink'
+                                        : 'cursor-not-allowed text-board-muted',
+                                ]"
+                            >
+                                <input
+                                    v-model="form.payment_method"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="online"
+                                    class="radio"
+                                    :disabled="!onlinePayments"
+                                    aria-describedby="online-hint"
+                                />
+                                <CreditCard
+                                    class="mt-0.5 h-6 w-6 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span class="min-w-0 flex-1 space-y-1">
+                                    <span class="block font-semibold"
+                                        >Pay now: GCash, Maya or card</span
                                     >
-                                </p>
-                            </div>
-                        </div>
+                                    <span
+                                        id="online-hint"
+                                        class="block leading-relaxed"
+                                    >
+                                        <template v-if="onlinePayments"
+                                            >Pay the whole order once on
+                                            PayMongo’s secure page. Nothing to
+                                            pay when the parcels
+                                            arrive.</template
+                                        >
+                                        <template v-else
+                                            >Not available right now. Choose
+                                            Cash on Delivery.</template
+                                        >
+                                    </span>
+                                </span>
+                            </label>
+                            <p
+                                v-if="form.errors.payment_method"
+                                class="flex items-start gap-1.5 text-sm font-semibold text-price"
+                            >
+                                <CircleAlert
+                                    class="mt-0.5 h-4 w-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{ form.errors.payment_method }}
+                            </p>
+                        </fieldset>
                     </section>
                 </div>
 
@@ -466,12 +548,30 @@ async function placeOrder() {
                             type="submit"
                             class="w-full"
                             :loading="form.processing || checking"
-                            loading-label="Placing your order…"
+                            :loading-label="
+                                online
+                                    ? 'Opening payment…'
+                                    : 'Placing your order…'
+                            "
                             :disabled="blocked || !form.address_id"
                         >
-                            Place order
+                            {{ online ? 'Place order and pay' : 'Place order' }}
                         </Button>
-                        <p class="text-sm leading-relaxed text-board-muted">
+                        <p
+                            v-if="online"
+                            class="text-sm leading-relaxed text-board-muted"
+                        >
+                            Next, you’ll pay
+                            <Price :cents="totals.total_cents" /> on PayMongo’s
+                            page. We hold your items for
+                            {{ paymentWindow }} minutes while you pay, then send
+                            the order to
+                            {{ stallCount > 1 ? 'the stalls' : 'the stall' }}.
+                        </p>
+                        <p
+                            v-else
+                            class="text-sm leading-relaxed text-board-muted"
+                        >
                             Nothing is charged now. You pay in cash when
                             {{
                                 stallCount > 1
@@ -485,6 +585,9 @@ async function placeOrder() {
             </form>
         </div>
 
-        <LoadingOverlay :show="form.processing" message="Placing your order…" />
+        <LoadingOverlay
+            :show="form.processing"
+            :message="online ? 'Taking you to payment…' : 'Placing your order…'"
+        />
     </StorefrontLayout>
 </template>

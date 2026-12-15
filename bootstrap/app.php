@@ -27,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Signed by PayMongo instead (checked in the controller).
+        $middleware->validateCsrfTokens(except: ['webhooks/paymongo']);
+
         $middleware->alias([
             'local-only' => LocalOnly::class,
         ]);

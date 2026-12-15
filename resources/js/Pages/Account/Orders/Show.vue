@@ -1,24 +1,114 @@
 <script setup lang="ts">
 import Badge from '@/Components/Badge.vue';
+import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import Price from '@/Components/Price.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
-import { parcelProgress, shortManilaDate, statusTone } from '@/orderStatus';
+import {
+    manilaTime,
+    parcelProgress,
+    shortManilaDate,
+    statusTone,
+} from '@/orderStatus';
 import type { OrderDetail } from '@/types/account';
-import { Head, Link } from '@inertiajs/vue3';
-import { Banknote, CircleCheck, MapPin, Phone, Truck } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
+import {
+    Banknote,
+    CircleCheck,
+    CircleX,
+    Clock,
+    CreditCard,
+    LoaderCircle,
+    MapPin,
+    Phone,
+    Truck,
+} from 'lucide-vue-next';
+import { computed, onMounted, ref, watch } from 'vue';
 
 /*
  * One order: the confirmation right after placing (justPlaced), and the
  * order's page any time later. Each stall's parcel is its own board with
  * its status and the amount to pay that courier.
+ *
+ * Online orders: until PayMongo confirms the payment to the server, the page
+ * says so. Back from PayMongo ("done"), it checks every few seconds and turns
+ * into the confirmation once paid; otherwise it offers Pay now while the
+ * items are held. The return trip alone never marks anything paid.
  */
 const props = defineProps<{
     order: OrderDetail;
     justPlaced: boolean;
+    returnedFrom: 'done' | 'cancelled' | null;
 }>();
+
+const online = computed(() => props.order.payment_method === 'online');
+const paidOnline = computed(
+    () => online.value && props.order.payment_status === 'paid',
+);
+const placed = computed(
+    () =>
+        props.justPlaced ||
+        (props.returnedFrom === 'done' &&
+            props.order.payment_status === 'paid'),
+);
+
+// Back from PayMongo: wait for the webhook, checking every 3 seconds for up
+// to 2 minutes.
+const POLL_MS = 3000;
+const POLL_LIMIT = 40;
+const polls = ref(0);
+const timedOut = ref(false);
+const confirming = computed(
+    () =>
+        props.order.awaiting_payment &&
+        props.returnedFrom === 'done' &&
+        !timedOut.value,
+);
+const { start, stop } = usePoll(
+    POLL_MS,
+    {
+        only: ['order'],
+        onFinish: () => {
+            polls.value++;
+            if (polls.value >= POLL_LIMIT && props.order.awaiting_payment) {
+                timedOut.value = true;
+                stop();
+            }
+        },
+    },
+    { autoStart: false },
+);
+watch(
+    () => props.order.awaiting_payment,
+    (waiting) => {
+        if (!waiting) {
+            stop();
+            heading.value?.focus();
+        }
+    },
+);
+
+const payForm = useForm({});
+const pay = () => {
+    if (payForm.processing) return;
+    payForm.post(route('account.orders.pay', props.order.number));
+};
+const checkAgain = () => {
+    timedOut.value = false;
+    polls.value = 0;
+    router.reload({ only: ['order'], onFinish: () => start() });
+};
+
+const parcelPayLabel = (sub: OrderDetail['sub_orders'][number]) => {
+    const status = sub.status;
+    if (sub.refunded) return 'Refunded';
+    if (status === 'cancelled') return 'Not charged';
+    if (online.value) return paidOnline.value ? 'Paid online' : 'To pay online';
+    return status === 'delivered'
+        ? 'Paid on delivery'
+        : 'Pay when this parcel arrives';
+};
 
 const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
 const parcels = computed(() => props.order.sub_orders.length);
@@ -29,12 +119,13 @@ const progressFor = (sub: OrderDetail['sub_orders'][number]) =>
 // The confirmation is news: move focus to it so it's read first.
 const heading = ref<HTMLElement | null>(null);
 onMounted(() => {
-    if (props.justPlaced) heading.value?.focus();
+    if (placed.value) heading.value?.focus();
+    if (confirming.value) start();
 });
 </script>
 
 <template>
-    <Head :title="justPlaced ? 'Order placed' : `Order ${order.number}`" />
+    <Head :title="placed ? 'Order placed' : `Order ${order.number}`" />
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
@@ -46,7 +137,7 @@ onMounted(() => {
 
             <!-- Right after placing: the thank-you board. -->
             <section
-                v-if="justPlaced"
+                v-if="placed"
                 class="board mt-4"
                 aria-labelledby="placed-title"
             >
@@ -91,7 +182,11 @@ onMounted(() => {
                                 class="mt-0.5 h-5 w-5 shrink-0"
                                 aria-hidden="true"
                             />
-                            <span
+                            <span v-if="paidOnline"
+                                >{{ order.payment }}. There’s nothing to pay
+                                when the parcels arrive.</span
+                            >
+                            <span v-else
                                 >Pay each courier in cash when the parcel
                                 arrives: the amounts are below.</span
                             >
@@ -105,14 +200,155 @@ onMounted(() => {
                 </div>
             </section>
 
+            <!-- Online orders not paid (yet). -->
+            <section
+                v-if="
+                    order.awaiting_payment || order.payment_status === 'failed'
+                "
+                class="board mt-4"
+                aria-labelledby="pay-title"
+            >
+                <div aria-live="polite" class="space-y-3 px-4 py-5 md:px-6">
+                    <template v-if="confirming">
+                        <h1
+                            id="pay-title"
+                            ref="heading"
+                            tabindex="-1"
+                            class="sign flex items-center gap-3 text-3xl focus:outline-none md:text-4xl"
+                        >
+                            <LoaderCircle
+                                class="h-7 w-7 shrink-0 text-tarp motion-safe:animate-spin"
+                                aria-hidden="true"
+                            />
+                            Confirming your payment…
+                        </h1>
+                        <p class="leading-relaxed">
+                            We’re waiting for PayMongo to confirm it. This
+                            usually takes a few seconds, and this page updates
+                            by itself. You can also leave: we’ll email
+                            {{ order.email }} once it’s confirmed.
+                        </p>
+                    </template>
+                    <template v-else-if="order.awaiting_payment && timedOut">
+                        <h1
+                            id="pay-title"
+                            class="sign flex items-center gap-3 text-3xl md:text-4xl"
+                        >
+                            <Clock
+                                class="h-7 w-7 shrink-0 text-kraft-ink"
+                                aria-hidden="true"
+                            />
+                            Still waiting for PayMongo
+                        </h1>
+                        <p class="leading-relaxed">
+                            If you paid, there’s nothing more to do: we’ll email
+                            {{ order.email }} once it’s confirmed. Your items
+                            stay held until
+                            <span class="tnum font-semibold">{{
+                                order.payment_expires_at
+                                    ? manilaTime(order.payment_expires_at)
+                                    : ''
+                            }}</span>.
+                        </p>
+                        <Button variant="secondary" @click="checkAgain"
+                            >Check again</Button
+                        >
+                    </template>
+                    <template v-else-if="order.awaiting_payment">
+                        <h1
+                            id="pay-title"
+                            class="sign flex items-center gap-3 text-3xl md:text-4xl"
+                        >
+                            <CreditCard
+                                class="h-7 w-7 shrink-0 text-kraft-ink"
+                                aria-hidden="true"
+                            />
+                            {{
+                                returnedFrom === 'cancelled'
+                                    ? 'Payment not finished'
+                                    : 'Not paid yet'
+                            }}
+                        </h1>
+                        <template v-if="order.can_pay">
+                            <p class="leading-relaxed">
+                                We’re holding your items until
+                                <span class="tnum font-semibold">{{
+                                    order.payment_expires_at
+                                        ? manilaTime(order.payment_expires_at)
+                                        : ''
+                                }}</span>. Pay with GCash, Maya or card to send
+                                your order to
+                                {{
+                                    parcels === 1 ? 'the stall' : 'the stalls'
+                                }}.
+                            </p>
+                            <Button
+                                :loading="payForm.processing"
+                                loading-label="Opening payment…"
+                                @click="pay"
+                            >
+                                Pay now ·
+                                <Price :cents="order.total_cents" />
+                            </Button>
+                        </template>
+                        <p v-else class="leading-relaxed">
+                            The time to pay has run out, so your items are going
+                            back on sale. Nothing was charged.
+                        </p>
+                    </template>
+                    <template v-else>
+                        <h1
+                            id="pay-title"
+                            class="sign flex items-center gap-3 text-3xl md:text-4xl"
+                        >
+                            <CircleX
+                                class="h-7 w-7 shrink-0 text-price"
+                                aria-hidden="true"
+                            />
+                            Not paid in time
+                        </h1>
+                        <p class="leading-relaxed">
+                            <template v-if="order.late_refund"
+                                >Your payment reached us after the time to pay
+                                had ended, so the order was already cancelled
+                                and the items went back on sale. We’re refunding
+                                all of it:
+                                <Price :cents="order.total_cents" />.</template
+                            ><template v-else
+                                >This order wasn’t paid while we held it, so it
+                                was cancelled and the items went back on sale.
+                                Nothing was charged.</template
+                            >
+                        </p>
+                        <Link
+                            :href="route('products.index')"
+                            class="text-link inline-block font-semibold"
+                            >Shop again</Link
+                        >
+                    </template>
+                </div>
+            </section>
+
             <div
                 class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2"
-                :class="justPlaced ? 'mt-10' : 'mt-3'"
+                :class="
+                    placed ||
+                    order.awaiting_payment ||
+                    order.payment_status === 'failed'
+                        ? 'mt-10'
+                        : 'mt-3'
+                "
             >
                 <component
-                    :is="justPlaced ? 'p' : 'h1'"
+                    :is="
+                        placed ||
+                        order.awaiting_payment ||
+                        order.payment_status === 'failed'
+                            ? 'p'
+                            : 'h1'
+                    "
                     class="sign"
-                    :class="justPlaced ? 'text-3xl' : 'text-4xl md:text-5xl'"
+                    :class="placed ? 'text-3xl' : 'text-4xl md:text-5xl'"
                 >
                     Order <span class="tnum">{{ order.number }}</span>
                 </component>
@@ -220,12 +456,30 @@ onMounted(() => {
                                 v-if="sub.status === 'cancelled'"
                                 class="space-y-1"
                             >
-                                <p class="font-semibold">
+                                <p
+                                    v-if="order.payment_status === 'failed'"
+                                    class="font-semibold"
+                                >
+                                    Cancelled because the order wasn’t paid in
+                                    time.
+                                </p>
+                                <p
+                                    v-else-if="sub.refunded"
+                                    class="font-semibold"
+                                >
+                                    The stall couldn’t send this parcel, so
+                                    we’re refunding
+                                    <Price :cents="sub.total_cents" /> to you.
+                                </p>
+                                <p v-else class="font-semibold">
                                     The stall couldn’t send this parcel. You
                                     weren’t charged.
                                 </p>
                                 <p
-                                    v-if="sub.cancel_reason"
+                                    v-if="
+                                        sub.cancel_reason &&
+                                        order.payment_status !== 'failed'
+                                    "
                                     class="whitespace-pre-line text-board-muted"
                                 >
                                     “{{ sub.cancel_reason }}”
@@ -292,13 +546,7 @@ onMounted(() => {
                                         class="h-4 w-4"
                                         aria-hidden="true"
                                     />
-                                    {{
-                                        sub.status === 'delivered'
-                                            ? 'Paid on delivery'
-                                            : sub.status === 'cancelled'
-                                              ? 'Not charged'
-                                              : 'Pay when this parcel arrives'
-                                    }}
+                                    {{ parcelPayLabel(sub) }}
                                 </dt>
                                 <dd>
                                     <Price :cents="sub.total_cents" />
@@ -389,8 +637,21 @@ onMounted(() => {
                         <p
                             class="border-t-2 border-ink px-4 py-3 text-sm leading-relaxed text-board-muted"
                         >
-                            Cash on Delivery: paid to each courier, parcel by
-                            parcel.
+                            <template v-if="online"
+                                >{{ order.payment
+                                }}<template
+                                    v-if="
+                                        order.refunded_cents > 0 &&
+                                        order.payment_status === 'paid'
+                                    "
+                                    >. Refunded so far:
+                                    <Price :cents="order.refunded_cents" />.
+                                </template></template
+                            >
+                            <template v-else
+                                >Cash on Delivery: paid to each courier, parcel
+                                by parcel.</template
+                            >
                         </p>
                     </section>
                 </aside>

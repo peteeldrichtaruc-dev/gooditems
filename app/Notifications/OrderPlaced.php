@@ -29,19 +29,25 @@ class OrderPlaced extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $app = config('app.name');
-        $order = $this->order->loadMissing('subOrders.store', 'subOrders.items');
+        $order = $this->order->loadMissing('payment', 'subOrders.store', 'subOrders.items');
         $parcels = $order->subOrders->count();
+        $online = $order->paidOnline();
 
         $mail = (new MailMessage)
             ->subject("Your order {$order->number} is placed")
             ->greeting("Thank you, {$notifiable->name}.")
-            ->line($parcels > 1
-                ? "Your order is with {$parcels} stalls. Each one packs and ships its own parcel, and you pay each courier in cash when it arrives."
-                : 'Your order is with the stall. You pay the courier in cash when it arrives.');
+            ->line(match (true) {
+                $online && $parcels > 1 => "{$order->paymentLabel()}, so there’s nothing to pay when the parcels arrive. Your order is with {$parcels} stalls, and each one packs and ships its own parcel.",
+                $online => "{$order->paymentLabel()}, so there’s nothing to pay when the parcel arrives. Your order is with the stall.",
+                $parcels > 1 => "Your order is with {$parcels} stalls. Each one packs and ships its own parcel, and you pay each courier in cash when it arrives.",
+                default => 'Your order is with the stall. You pay the courier in cash when it arrives.',
+            });
 
         foreach ($order->subOrders as $subOrder) {
             /** @var SubOrder $subOrder */
-            $mail->line("**{$subOrder->store->name}**: pay ".self::peso($subOrder->total_cents).' on delivery');
+            $mail->line($online
+                ? "**{$subOrder->store->name}**: ".self::peso($subOrder->total_cents)
+                : "**{$subOrder->store->name}**: pay ".self::peso($subOrder->total_cents).' on delivery');
             foreach ($subOrder->items as $item) {
                 $mail->line("- {$item->quantity} × {$item->product_name}, ".self::peso($item->line_cents));
             }

@@ -20,6 +20,14 @@ export const shortManilaDate = (iso: string) =>
         timeZone: 'Asia/Manila',
     }).format(new Date(iso));
 
+/** "3:35 PM", Manila time: when a held online order lets its items go. */
+export const manilaTime = (iso: string) =>
+    new Intl.DateTimeFormat('en-PH', {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'Asia/Manila',
+    }).format(new Date(iso));
+
 const progressSteps = [
     ['placed', 'Placed'],
     ['processing', 'Packed'],

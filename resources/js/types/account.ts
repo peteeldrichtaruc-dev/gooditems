@@ -62,10 +62,25 @@ export interface ParcelStep {
     at: string;
 }
 
+export type PaymentStatus = 'unpaid' | 'paid' | 'failed' | 'refunded';
+
 export interface OrderDetail {
     number: string;
     placed_at: string;
+    /** "Cash on Delivery", "Paid with GCash", "Online payment, not paid yet" */
     payment: string;
+    payment_method: 'cod' | 'online';
+    payment_status: PaymentStatus;
+    /** Online and still waiting for PayMongo to confirm. */
+    awaiting_payment: boolean;
+    /** ISO time the held items go back on sale, while awaiting payment. */
+    payment_expires_at: string | null;
+    /** "Pay now" can be used (own order, waiting, still open). */
+    can_pay: boolean;
+    /** Sent back through PayMongo so far. */
+    refunded_cents: number;
+    /** Paid after the hold ended, so refunded in full. */
+    late_refund: boolean;
     items_cents: number;
     shipping_cents: number;
     total_cents: number;
@@ -87,6 +102,8 @@ export interface OrderDetail {
         courier: string | null;
         tracking_number: string | null;
         cancel_reason: string | null;
+        /** Cancelled after being paid online: its share is refunded. */
+        refunded: boolean;
         timeline: ParcelStep[];
         items: OrderItemLine[];
     }[];

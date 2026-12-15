@@ -80,7 +80,7 @@ describe('who can check out', function () {
         $address = Address::factory()->for($user)->default()->create();
         fillBasket($user, [[forSale(), 1]]);
 
-        $this->actingAs($user)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => reviewed($user)])
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($user)])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('account.orders.show', Order::sole()->number));
 
@@ -129,7 +129,7 @@ describe('placing the order', function () {
     it('splits the order by store, copies what was bought, takes the stock and empties the basket', function () {
         [$user, $address, $beans, $mug] = shopperWithBasket();
 
-        $this->actingAs($user)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => reviewed($user)])
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($user)])
             ->assertRedirect(route('account.orders.show', Order::sole()->number))
             ->assertSessionHas('order_placed', true);
 
@@ -167,7 +167,7 @@ describe('placing the order', function () {
 
     it('keeps the copy when the address or product changes later', function () {
         [$user, $address, $beans] = shopperWithBasket();
-        $this->actingAs($user)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => reviewed($user)]);
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($user)]);
 
         $address->update(['street' => 'Somewhere else']);
         $beans->update(['name' => 'Renamed', 'price_cents' => 1]);
@@ -186,7 +186,7 @@ describe('placing the order', function () {
         $fingerprint = reviewed($user);
         $change($beans, $user);
 
-        $this->actingAs($user)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => $fingerprint])
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => $fingerprint])
             ->assertRedirect('/checkout')
             ->assertSessionHasErrors(['basket' => $message]);
 
@@ -210,7 +210,7 @@ describe('placing the order', function () {
         $own = forSale(['name' => 'Own mug'], $store);
         fillBasket($seller, [[$own, 1]]); // slipped in, e.g. before the store was approved
 
-        $this->actingAs($seller)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => reviewed($seller)])
+        $this->actingAs($seller)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($seller)])
             ->assertSessionHasErrors(['basket' => 'Own mug can’t be bought any more. Remove it from your basket to place your order.']);
 
         expect(Order::count())->toBe(0)->and($own->fresh()->stock)->toBe(5);
@@ -220,7 +220,7 @@ describe('placing the order', function () {
         [$user] = shopperWithBasket();
         $theirs = Address::factory()->create();
 
-        $this->actingAs($user)->post('/checkout', ['address_id' => $theirs->id, 'fingerprint' => reviewed($user)])
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $theirs->id, 'fingerprint' => reviewed($user)])
             ->assertForbidden();
         expect(Order::count())->toBe(0);
     });
@@ -231,6 +231,7 @@ describe('placing the order', function () {
         $this->actingAs($user)->post('/checkout', [])->assertSessionHasErrors([
             'address_id' => 'Choose where we should deliver.',
             'fingerprint' => 'Your order changed. Check it again, then place it.',
+            'payment_method' => 'Choose how you’ll pay.',
         ]);
     });
 
@@ -240,7 +241,7 @@ describe('placing the order', function () {
         [$user, $address] = shopperWithBasket();
 
         $response = $this->actingAs($user)->post('/checkout', [
-            'address_id' => $address->id, 'fingerprint' => reviewed($user), 'turnstile_token' => 'token',
+            'payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($user), 'turnstile_token' => 'token',
         ]);
 
         $passes
@@ -253,7 +254,7 @@ describe('placing the order', function () {
 describe('deleting an account with orders', function () {
     it('keeps a shopper’s orders, without the shopper', function () {
         [$user, $address] = shopperWithBasket();
-        $this->actingAs($user)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => reviewed($user)]);
+        $this->actingAs($user)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($user)]);
 
         $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
 
@@ -264,7 +265,7 @@ describe('deleting an account with orders', function () {
 
     it('keeps a seller’s account while their store has orders', function () {
         [$buyer, $address, $beans] = shopperWithBasket();
-        $this->actingAs($buyer)->post('/checkout', ['address_id' => $address->id, 'fingerprint' => reviewed($buyer)]);
+        $this->actingAs($buyer)->post('/checkout', ['payment_method' => 'cod', 'address_id' => $address->id, 'fingerprint' => reviewed($buyer)]);
         $seller = $beans->store->user;
 
         $this->actingAs($seller)->get('/profile')

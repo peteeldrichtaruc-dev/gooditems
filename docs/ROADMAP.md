@@ -113,11 +113,13 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Moderators and admins can view all orders and sub-orders (read-only).
 - Built as: `/vendor/orders` (tabs by step, search) and an order page with the one next step; `App\Actions\Orders\FulfilSubOrder` locks the parcel, allows one step forward at a time and puts stock back on cancel. The shopper is emailed when a parcel ships, is delivered or is cancelled (not for packing, which the order page shows), and their order page has a progress strip, courier and tracking. Staff get `/admin/orders`, read-only, one row per checkout.
 
-### [ ] 7. Online payments (PayMongo)
+### [x] 7. Online payments (PayMongo)
 - PayMongo Checkout for GCash, Maya and cards. Keep COD.
 - Order payment status: `unpaid`, `paid`, `failed`, `refunded`. Confirmation comes from verified webhooks, never from the redirect alone.
 - Unpaid online orders expire after a set time and release their stock (scheduled job).
 - Use test mode keys in development.
+- Built as: a "Pay now: GCash, Maya or card" choice at checkout that opens a PayMongo Checkout Session (`App\Services\PayMongo`, Laravel's HTTP client, no package). Online orders hold their stock for `PAYMONGO_PAYMENT_WINDOW` minutes (30), stay hidden from stalls and send no emails until `checkout_session.payment.paid` arrives at `POST /webhooks/paymongo` (signature-checked, each event once). `orders:expire-unpaid` runs every minute in the `scheduler` service: it closes the checkout, and either puts the stock back or, if PayMongo says it was paid, marks it paid. A stall cancelling a parcel paid online refunds that parcel through PayMongo (queued `SendRefund`, retried); a payment that arrives after expiry is refunded in full with an email. Locally, `php artisan paymongo:simulate {order}` sends the signed paid webhook.
+- Before going live: confirm the webhook signature format against one real PayMongo test webhook (their docs page was missing when this was built), register the webhook for `checkout_session.payment.paid` and `payment.refund.updated`, and set `PAYMONGO_WEBHOOK_SECRET` to the secret PayMongo shows.
 
 ### [ ] 8. Commissions, earnings & payouts
 - Platform commission rate (global setting, optional per-store override, admin only), recorded on each sub-order when it is created.
