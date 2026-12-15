@@ -106,11 +106,12 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Built as: `/account/addresses` (region from the 18-region list; province, city and barangay as text), `/checkout` (one page; Cash on Delivery is paid per parcel and the page says so), `App\Actions\Checkout\PlaceOrder` (locks products, re-checks every line and a fingerprint of what was reviewed; anything changed stops the order with a reason), `/account/orders`. "Popular" counts quantities ordered in the last 90 days, cancelled parcels excluded.
 - Account deletion: a shopper's orders stay with the buyer removed and the address copy kept; a seller whose store has orders can't delete their account yet.
 
-### [ ] 6. Vendor fulfilment
+### [x] 6. Vendor fulfilment
 - Vendor sub-order list and detail (own store only).
 - Status flow: `pending` → `processing` → `shipped` (courier and tracking number) → `delivered`. `cancelled` is allowed before shipping and restores stock.
 - The customer is emailed at each status change, and the order page reflects it.
 - Moderators and admins can view all orders and sub-orders (read-only).
+- Built as: `/vendor/orders` (tabs by step, search) and an order page with the one next step; `App\Actions\Orders\FulfilSubOrder` locks the parcel, allows one step forward at a time and puts stock back on cancel. The shopper is emailed when a parcel ships, is delivered or is cancelled (not for packing, which the order page shows), and their order page has a progress strip, courier and tracking. Staff get `/admin/orders`, read-only, one row per checkout.
 
 ### [ ] 7. Online payments (PayMongo)
 - PayMongo Checkout for GCash, Maya and cards. Keep COD.

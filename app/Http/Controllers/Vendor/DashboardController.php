@@ -19,6 +19,7 @@ class DashboardController extends Controller
         $products = $store->products()->toBase()
             ->selectRaw("count(*) as total, sum(case when status = 'published' then 1 else 0 end) as published, sum(case when status = 'published' and stock = 0 then 1 else 0 end) as sold_out")
             ->first();
+        $orders = $store->subOrders()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return Inertia::render('Vendor/Dashboard', [
             'store' => [
@@ -34,6 +35,11 @@ class DashboardController extends Controller
                 ['key' => 'banner', 'label' => 'Add a banner for your store page', 'done' => $store->banner_path !== null],
                 ['key' => 'shipping', 'label' => 'Set your shipping fee', 'done' => $store->shipping_fee_cents !== null],
                 ['key' => 'product', 'label' => 'Publish your first product', 'done' => (int) $products->published > 0],
+            ],
+            'orders' => [
+                'new' => (int) ($orders['pending'] ?? 0),
+                'packing' => (int) ($orders['processing'] ?? 0),
+                'shipped' => (int) ($orders['shipped'] ?? 0),
             ],
             'products' => [
                 'total' => (int) $products->total,

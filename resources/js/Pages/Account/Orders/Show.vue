@@ -4,7 +4,7 @@ import { categoryIcon } from '@/Components/categoryIcons';
 import Price from '@/Components/Price.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
-import { statusTone } from '@/orderStatus';
+import { parcelProgress, shortManilaDate, statusTone } from '@/orderStatus';
 import type { OrderDetail } from '@/types/account';
 import { Head, Link } from '@inertiajs/vue3';
 import { Banknote, CircleCheck, MapPin, Phone, Truck } from 'lucide-vue-next';
@@ -22,6 +22,9 @@ const props = defineProps<{
 
 const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
 const parcels = computed(() => props.order.sub_orders.length);
+
+const progressFor = (sub: OrderDetail['sub_orders'][number]) =>
+    parcelProgress(sub.timeline);
 
 // The confirmation is news: move focus to it so it's read first.
 const heading = ref<HTMLElement | null>(null);
@@ -155,6 +158,79 @@ onMounted(() => {
                             <Badge :tone="statusTone[sub.status]">{{
                                 sub.status_label
                             }}</Badge>
+                        </div>
+                        <div
+                            class="space-y-3 border-b border-dashed border-board-line px-4 py-3"
+                        >
+                            <ol
+                                class="grid gap-2 text-sm"
+                                :class="
+                                    progressFor(sub).length === 4
+                                        ? 'grid-cols-4'
+                                        : progressFor(sub).length === 3
+                                          ? 'grid-cols-3'
+                                          : 'grid-cols-2'
+                                "
+                                :aria-label="`Progress of parcel ${sub.number}`"
+                            >
+                                <li
+                                    v-for="step in progressFor(sub)"
+                                    :key="step.step"
+                                    class="border-t-4 pt-1.5"
+                                    :class="
+                                        step.step === 'cancelled'
+                                            ? 'border-board-muted'
+                                            : step.at
+                                              ? 'border-tarp'
+                                              : 'border-board-line text-board-muted'
+                                    "
+                                >
+                                    <span class="block font-semibold">{{
+                                        step.label
+                                    }}</span>
+                                    <span class="tnum block">
+                                        <template v-if="step.at">{{
+                                            shortManilaDate(step.at)
+                                        }}</template>
+                                        <template v-else
+                                            >—<span class="sr-only">
+                                                not yet</span
+                                            ></template
+                                        >
+                                    </span>
+                                </li>
+                            </ol>
+                            <p
+                                v-if="sub.courier && sub.status !== 'cancelled'"
+                                class="flex items-start gap-2"
+                            >
+                                <Truck
+                                    class="mt-0.5 h-5 w-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    With {{ sub.courier }} · Tracking number
+                                    <span
+                                        class="tnum select-all whitespace-nowrap font-semibold"
+                                        >{{ sub.tracking_number }}</span
+                                    >
+                                </span>
+                            </p>
+                            <div
+                                v-if="sub.status === 'cancelled'"
+                                class="space-y-1"
+                            >
+                                <p class="font-semibold">
+                                    The stall couldn’t send this parcel. You
+                                    weren’t charged.
+                                </p>
+                                <p
+                                    v-if="sub.cancel_reason"
+                                    class="whitespace-pre-line text-board-muted"
+                                >
+                                    “{{ sub.cancel_reason }}”
+                                </p>
+                            </div>
                         </div>
                         <ul class="divide-y divide-dashed divide-board-line">
                             <li

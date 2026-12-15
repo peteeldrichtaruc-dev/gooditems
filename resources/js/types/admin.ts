@@ -2,6 +2,7 @@
  * Admin props (App\Http\Controllers\Admin\StoreController).
  */
 import type { Paginated, StoreStatus } from '@/types';
+import type { ParcelStep, SubOrderStatus } from '@/types/account';
 
 export interface AdminStoreRow {
     id: number;
@@ -79,4 +80,72 @@ export interface AdminCategory {
 
 export interface AdminCategoryWithChildren extends AdminCategory {
     children: AdminCategory[];
+}
+
+/*
+ * Admin orders (App\Http\Controllers\Admin\OrderController): read-only.
+ */
+export type AdminOrderTab =
+    'all' | 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+
+export interface AdminOrderRow {
+    number: string;
+    placed_at: string;
+    /** Null once the shopper deleted their account. */
+    shopper: string | null;
+    recipient_name: string;
+    city: string;
+    total_cents: number;
+    parcels: {
+        number: string;
+        store: string;
+        status: SubOrderStatus;
+        status_label: string;
+    }[];
+}
+
+export interface AdminOrderIndexProps {
+    filters: { q: string; status: AdminOrderTab };
+    counts: Record<AdminOrderTab, number>;
+    orders: Paginated<AdminOrderRow>;
+}
+
+export interface AdminParcel {
+    number: string;
+    status: SubOrderStatus;
+    status_label: string;
+    store: { id: number; name: string; stall: number | null };
+    items_cents: number;
+    shipping_cents: number;
+    total_cents: number;
+    courier: string | null;
+    tracking_number: string | null;
+    cancel_reason: string | null;
+    timeline: ParcelStep[];
+    items: {
+        id: number;
+        name: string;
+        sku: string | null;
+        unit_price_cents: number;
+        quantity: number;
+        line_cents: number;
+        image_url: string | null;
+    }[];
+}
+
+export interface AdminOrderDetail {
+    number: string;
+    placed_at: string;
+    payment_label: string;
+    items_cents: number;
+    shipping_cents: number;
+    total_cents: number;
+    shopper: { name: string; email: string } | null;
+    delivery: {
+        recipient_name: string;
+        phone: string;
+        lines: string[];
+        region: string;
+    };
+    parcels: AdminParcel[];
 }

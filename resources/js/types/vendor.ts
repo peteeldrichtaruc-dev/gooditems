@@ -1,3 +1,4 @@
+import type { ParcelStep, SubOrderStatus } from '@/types/account';
 import type { StorefrontProduct } from '@/types/storefront';
 
 /*
@@ -17,6 +18,7 @@ export interface VendorDashboardProps {
         label: string;
         done: boolean;
     }[];
+    orders: { new: number; packing: number; shipped: number };
     products: {
         total: number;
         published: number;
@@ -87,4 +89,50 @@ export interface PublicStore {
     logo_url: string | null;
     banner_url: string | null;
     shipping_fee_cents: number | null;
+}
+
+/** One parcel in the seller's order list. */
+export interface VendorOrderRow {
+    number: string;
+    placed_at: string;
+    recipient_name: string;
+    city: string;
+    item_count: number;
+    total_cents: number;
+    status: SubOrderStatus;
+    status_label: string;
+}
+
+export interface VendorOrderItem {
+    id: number;
+    name: string;
+    sku: string | null;
+    unit_price_cents: number;
+    quantity: number;
+    line_cents: number;
+    image_url: string | null;
+    /** Set while the product still exists in this store, for the edit link. */
+    product_id: number | null;
+}
+
+export interface VendorOrderDetail {
+    number: string;
+    placed_at: string;
+    status: SubOrderStatus;
+    status_label: string;
+    items_cents: number;
+    shipping_cents: number;
+    total_cents: number;
+    payment_label: string;
+    courier: string | null;
+    tracking_number: string | null;
+    cancel_reason: string | null;
+    delivery: {
+        recipient_name: string;
+        phone: string;
+        lines: string[];
+        region: string;
+    };
+    timeline: ParcelStep[];
+    items: VendorOrderItem[];
 }

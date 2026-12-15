@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\SubOrder;
+use App\Models\User;
+
+/**
+ * A stall's orders. Only the owner of an approved store sees and moves its
+ * own parcels; staff read orders through the admin area (chunk 6, step 3).
+ */
+class SubOrderPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->can('access-vendor');
+    }
+
+    public function view(User $user, SubOrder $subOrder): bool
+    {
+        return $user->can('access-vendor') && $subOrder->store_id === $user->store?->id;
+    }
+
+    public function update(User $user, SubOrder $subOrder): bool
+    {
+        return $this->view($user, $subOrder);
+    }
+}

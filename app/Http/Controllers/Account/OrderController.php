@@ -58,6 +58,10 @@ class OrderController extends Controller
                     'items_cents' => $s->items_cents,
                     'shipping_cents' => $s->shipping_cents,
                     'total_cents' => $s->total_cents,
+                    'courier' => $s->courier,
+                    'tracking_number' => $s->tracking_number,
+                    'cancel_reason' => $s->cancel_reason,
+                    'timeline' => $s->setRelation('order', $order)->timeline(),
                     'items' => $s->items->map(fn (OrderItem $i) => [
                         'id' => $i->id,
                         'name' => $i->product_name,

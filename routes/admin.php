@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\StoreController;
@@ -29,3 +30,7 @@ Route::middleware('can:manage-platform')->group(function () {
 // Products on the storefront (moderators and admins).
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::post('/products/{product}/unpublish', [ProductController::class, 'unpublish'])->name('products.unpublish');
+
+// Orders (moderators and admins, read-only).
+Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+Route::get('/orders/{order:number}', [OrderController::class, 'show'])->name('orders.show');

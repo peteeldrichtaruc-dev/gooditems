@@ -14,10 +14,16 @@ import {
 import { computed } from 'vue';
 
 /*
- * Seller home: the stall at a glance and what's left to set up. Products,
- * orders and earnings join it in later chunks.
+ * Seller home: the stall at a glance, orders to act on, what's left to set
+ * up and products. Earnings join it in chunk 8.
  */
 const props = defineProps<VendorDashboardProps>();
+
+const orderFigures = computed(() => [
+    { status: 'pending', label: 'New', count: props.orders.new },
+    { status: 'processing', label: 'Packing', count: props.orders.packing },
+    { status: 'shipped', label: 'On the way', count: props.orders.shipped },
+]);
 
 const remaining = computed(
     () => props.checklist.filter((item) => !item.done).length,
@@ -66,6 +72,44 @@ const remaining = computed(
                         <template v-else>No shipping fee set</template>
                     </p>
                 </div>
+            </section>
+
+            <section aria-labelledby="orders-heading" class="space-y-3">
+                <div
+                    class="flex flex-wrap items-baseline justify-between gap-3"
+                >
+                    <h2 id="orders-heading" class="text-lg font-semibold">
+                        Orders
+                    </h2>
+                    <Link
+                        :href="route('vendor.orders.index')"
+                        class="inline-flex h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                    >
+                        All orders
+                        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                </div>
+                <ul
+                    class="grid grid-cols-3 divide-x divide-board-line border border-board-line"
+                >
+                    <li v-for="figure in orderFigures" :key="figure.status">
+                        <Link
+                            :href="
+                                route('vendor.orders.index', {
+                                    status: figure.status,
+                                })
+                            "
+                            class="block h-full px-5 py-4 transition-colors duration-feedback ease-market hover:bg-board-line/50"
+                        >
+                            <span class="block text-board-muted">{{
+                                figure.label
+                            }}</span>
+                            <span class="tnum block text-2xl font-semibold">{{
+                                figure.count
+                            }}</span>
+                        </Link>
+                    </li>
+                </ul>
             </section>
 
             <section aria-labelledby="setup-heading" class="space-y-3">

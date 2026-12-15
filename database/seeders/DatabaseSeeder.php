@@ -12,9 +12,11 @@ use App\Models\ModerationLog;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\SubOrder;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
@@ -185,6 +187,25 @@ class DatabaseSeeder extends Seeder
      *
      * @param  Collection<int, User>  $customers
      */
+    /** Times, courier and tracking for a seeded parcel's status, as if the stall moved it along. */
+    private function fulfil(SubOrder $sub, Carbon $at): void
+    {
+        $reached = fn (SubOrderStatus ...$statuses) => in_array($sub->status, $statuses, true);
+        $couriers = ['J&T Express' => 'JT', 'LBC' => 'LBC', 'Ninja Van' => 'NV'];
+        $courier = array_keys($couriers)[$sub->id % 3];
+
+        $sub->forceFill([
+            'processing_at' => $reached(SubOrderStatus::Processing, SubOrderStatus::Shipped, SubOrderStatus::Delivered) ? $at->copy()->addHours(5) : null,
+            'shipped_at' => $reached(SubOrderStatus::Shipped, SubOrderStatus::Delivered) ? $at->copy()->addDay() : null,
+            'delivered_at' => $reached(SubOrderStatus::Delivered) ? $at->copy()->addDays(3) : null,
+            'courier' => $reached(SubOrderStatus::Shipped, SubOrderStatus::Delivered) ? $courier : null,
+            'tracking_number' => $reached(SubOrderStatus::Shipped, SubOrderStatus::Delivered) ? $couriers[$courier].sprintf('%010d', 6300000000 + $sub->id * 7919) : null,
+            'cancelled_at' => $reached(SubOrderStatus::Cancelled) ? $at->copy()->addHours(20) : null,
+            'cancel_reason' => $reached(SubOrderStatus::Cancelled) ? 'Two of the four plates cracked in the kiln, so we can’t send a matching set. Sorry, we’ll have more next week.' : null,
+            'updated_at' => $at,
+        ])->save();
+    }
+
     private function seedOrders(User $shopper, Collection $customers): void
     {
         $home = $shopper->addresses()->where('is_default', true)->firstOrFail();
@@ -199,6 +220,9 @@ class DatabaseSeeder extends Seeder
             $address = Address::factory()->for($customer)->default()->create();
             $orders[] = [$address, 2 + $i * 5, ['SL-SOAP-CAL' => 4 - $i, 'HL-POU-COIN' => 1], ['sabon-ni-lola' => SubOrderStatus::Delivered, 'habi-lane' => SubOrderStatus::Delivered]];
         }
+        // Luwad gets a new order to pack and one it had to cancel.
+        $orders[] = [Address::factory()->for($customers[3])->default()->create(), 0, ['LS-PLT-26' => 1], ['luwad-studio' => SubOrderStatus::Pending]];
+        $orders[] = [Address::factory()->for($customers[4])->default()->create(), 6, ['LS-PLT-26' => 4], ['luwad-studio' => SubOrderStatus::Cancelled]];
 
         foreach ($orders as [$address, $daysAgo, $lines, $statuses]) {
             $products = Product::with('store')->whereIn('sku', array_keys($lines))->get();
@@ -231,6 +255,8 @@ class DatabaseSeeder extends Seeder
                     'shipping_cents' => (int) $store->shipping_fee_cents,
                     'total_cents' => $storeItems + (int) $store->shipping_fee_cents,
                 ]);
+                $sub->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+                $this->fulfil($sub, $at);
                 foreach ($storeProducts as $product) {
                     $sub->items()->create([
                         'product_id' => $product->id,

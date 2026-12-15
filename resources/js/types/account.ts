@@ -55,6 +55,13 @@ export interface OrderItemLine {
     line_cents: number;
 }
 
+/** One step a parcel reached, with its time (ISO). */
+export interface ParcelStep {
+    step: 'placed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+    label: string;
+    at: string;
+}
+
 export interface OrderDetail {
     number: string;
     placed_at: string;
@@ -77,6 +84,10 @@ export interface OrderDetail {
         items_cents: number;
         shipping_cents: number;
         total_cents: number;
+        courier: string | null;
+        tracking_number: string | null;
+        cancel_reason: string | null;
+        timeline: ParcelStep[];
         items: OrderItemLine[];
     }[];
 }

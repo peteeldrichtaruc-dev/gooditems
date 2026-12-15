@@ -12,6 +12,7 @@ import {
     LogOut,
     Menu,
     Package,
+    ReceiptText,
     Store,
     Tags,
     X,
@@ -37,8 +38,8 @@ interface NavItem {
     ability?: keyof Abilities;
     /** Route pattern that marks the item current (defaults to `route`). */
     current?: string;
-    /** A shared adminCounts key shown as a count beside the label. */
-    count?: 'pendingStores';
+    /** A shared adminCounts or vendorCounts key shown as a count beside the label. */
+    count?: 'pendingStores' | 'newOrders';
 }
 
 const props = defineProps<{
@@ -65,6 +66,13 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 count: 'pendingStores',
             },
             {
+                label: 'Orders',
+                route: 'admin.orders.index',
+                current: 'admin.orders.*',
+                icon: ReceiptText,
+                ability: 'viewOrders',
+            },
+            {
                 label: 'Products',
                 route: 'admin.products.index',
                 current: 'admin.products.*',
@@ -87,6 +95,13 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 label: 'Dashboard',
                 route: 'vendor.dashboard',
                 icon: LayoutDashboard,
+            },
+            {
+                label: 'Orders',
+                route: 'vendor.orders.index',
+                current: 'vendor.orders.*',
+                icon: ReceiptText,
+                count: 'newOrders',
             },
             {
                 label: 'Products',
@@ -115,8 +130,13 @@ const navItems = computed(() =>
     ),
 );
 
-const countFor = (item: NavItem) =>
-    item.count ? (page.props.adminCounts?.[item.count] ?? 0) : 0;
+const countFor = (item: NavItem) => {
+    if (item.count === 'pendingStores')
+        return page.props.adminCounts?.pendingStores ?? 0;
+    if (item.count === 'newOrders')
+        return page.props.vendorCounts?.newOrders ?? 0;
+    return 0;
+};
 
 const menuOpen = ref(false);
 const menuButton = ref<HTMLButtonElement | null>(null);

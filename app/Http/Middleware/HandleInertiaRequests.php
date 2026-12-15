@@ -3,8 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Enums\StoreStatus;
+use App\Enums\SubOrderStatus;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Store;
+use App\Models\SubOrder;
 use App\Rules\Turnstile;
 use App\Support\Basket;
 use Illuminate\Http\Request;
@@ -43,6 +46,10 @@ class HandleInertiaRequests extends Middleware
             // Counts for the dashboard navigation, only inside /admin.
             'adminCounts' => fn () => $request->routeIs('admin.*') && $request->user()?->can('viewAny', Store::class)
                 ? ['pendingStores' => Store::query()->where('status', StoreStatus::Pending)->count()]
+                : null,
+            // Counts for the seller navigation, only inside /vendor.
+            'vendorCounts' => fn () => $request->routeIs('vendor.*') && $request->user()?->can('viewAny', SubOrder::class)
+                ? ['newOrders' => $request->user()->store->subOrders()->where('status', SubOrderStatus::Pending)->count()]
                 : null,
             // Public site key for the Turnstile widget; null when the check is off.
             'turnstile' => fn () => [
@@ -94,6 +101,7 @@ class HandleInertiaRequests extends Middleware
                 'accessAdmin' => $user?->can('access-admin') ?? false,
                 'managePlatform' => $user?->can('manage-platform') ?? false,
                 'reviewStores' => $user?->can('viewAny', Store::class) ?? false,
+                'viewOrders' => $user?->can('viewAny', Order::class) ?? false,
                 'accessVendor' => $user?->can('access-vendor') ?? false,
             ],
         ];

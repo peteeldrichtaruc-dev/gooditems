@@ -16,6 +16,8 @@ export interface Abilities {
     accessAdmin: boolean;
     managePlatform: boolean;
     reviewStores: boolean;
+    /** Staff: every order, read-only. */
+    viewOrders: boolean;
     /** Owns an approved store: the seller dashboard is open. */
     accessVendor: boolean;
 }
@@ -37,6 +39,8 @@ export type PageProps<
     turnstile: { siteKey: string | null };
     /** Dashboard navigation counts; only inside /admin for staff. */
     adminCounts: { pendingStores: number } | null;
+    /** Seller navigation counts; only inside /vendor. */
+    vendorCounts: { newOrders: number } | null;
     /** Header basket count: total items. */
     basket: { count: number };
     navCategories: StorefrontCategory[];

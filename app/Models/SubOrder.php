@@ -13,7 +13,37 @@ class SubOrder extends Model
 
     protected function casts(): array
     {
-        return ['status' => SubOrderStatus::class];
+        return [
+            'status' => SubOrderStatus::class,
+            'processing_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'delivered_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * What has happened to the parcel so far, oldest first, as ISO times:
+     * placed, then each step it reached. Needs the order loaded.
+     *
+     * @return list<array{step: string, label: string, at: string}>
+     */
+    public function timeline(): array
+    {
+        $steps = [['step' => 'placed', 'label' => 'Order placed', 'at' => $this->order->created_at]];
+
+        foreach ([
+            'processing' => ['Packing started', $this->processing_at],
+            'shipped' => ['Shipped', $this->shipped_at],
+            'delivered' => ['Delivered', $this->delivered_at],
+            'cancelled' => ['Cancelled', $this->cancelled_at],
+        ] as $step => [$label, $at]) {
+            if ($at !== null) {
+                $steps[] = ['step' => $step, 'label' => $label, 'at' => $at];
+            }
+        }
+
+        return array_map(fn (array $entry) => [...$entry, 'at' => $entry['at']->toIso8601String()], $steps);
     }
 
     /** @return BelongsTo<Order, $this> */
