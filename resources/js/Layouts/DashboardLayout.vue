@@ -8,13 +8,16 @@ import type { Abilities } from '@/types';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
+    Banknote,
     LayoutDashboard,
     LogOut,
     Menu,
     Package,
     ReceiptText,
+    Settings,
     Store,
     Tags,
+    Wallet,
     X,
     type LucideIcon,
 } from 'lucide-vue-next';
@@ -39,7 +42,7 @@ interface NavItem {
     /** Route pattern that marks the item current (defaults to `route`). */
     current?: string;
     /** A shared adminCounts or vendorCounts key shown as a count beside the label. */
-    count?: 'pendingStores' | 'newOrders';
+    count?: 'pendingStores' | 'pendingPayouts' | 'newOrders';
 }
 
 const props = defineProps<{
@@ -85,6 +88,21 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 icon: Tags,
                 ability: 'managePlatform',
             },
+            {
+                label: 'Payouts',
+                route: 'admin.payouts.index',
+                current: 'admin.payouts.*',
+                icon: Banknote,
+                ability: 'managePlatform',
+                count: 'pendingPayouts',
+            },
+            {
+                label: 'Settings',
+                route: 'admin.settings.edit',
+                current: 'admin.settings.*',
+                icon: Settings,
+                ability: 'managePlatform',
+            },
         ],
     },
     vendor: {
@@ -110,6 +128,12 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 icon: Package,
             },
             {
+                label: 'Earnings',
+                route: 'vendor.earnings.index',
+                current: 'vendor.earnings.*',
+                icon: Wallet,
+            },
+            {
                 label: 'Store profile',
                 route: 'vendor.store.edit',
                 icon: Store,
@@ -133,6 +157,8 @@ const navItems = computed(() =>
 const countFor = (item: NavItem) => {
     if (item.count === 'pendingStores')
         return page.props.adminCounts?.pendingStores ?? 0;
+    if (item.count === 'pendingPayouts')
+        return page.props.adminCounts?.pendingPayouts ?? 0;
     if (item.count === 'newOrders')
         return page.props.vendorCounts?.newOrders ?? 0;
     return 0;

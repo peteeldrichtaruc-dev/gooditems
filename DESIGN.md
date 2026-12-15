@@ -505,6 +505,22 @@ Every storefront page renders its title and search/sharing tags through `PageMet
 - **Refunds:** a parcel a stall cancels after it was paid online reads "The stall couldn’t send this parcel, so we’re refunding ₱amount to you", its money line says "Refunded", and the total's note adds "Refunded so far: ₱amount" (or "Refunded to GCash" once everything is). Sellers see "Refunded to the shopper"; staff see "Refunded". Parcels cancelled because the order expired say only "Cancelled because the order wasn’t paid in time": never quote the system's reason as if the stall wrote it.
 - **Sellers and paid orders:** online orders reach the stall only once paid. Their list's Total column notes "Paid online" or "Cash on delivery" under the amount, and the delivery confirmation doesn't mention collecting money.
 
+### Commission (admin settings and seller orders)
+- **Rates are percents in a short field with a "%" after it** (`max-w-40`, `inputmode="decimal"`, tabular figures). Hints say the range ("0 to 50, like 10 or 7.5") and that a change applies to new orders only; the parcel keeps the rate it was placed at.
+- **Admin Settings** (`/admin/settings`, admins only) is one bordered section per setting with its own Save button, then "Stores with their own rate" and a short change history. A store's own rate sits on its admin page under "Commission"; blank means the platform rate, and the line above the field says what new orders pay.
+- **Seller order page:** under the money lines, "Commission (10%)" in muted text with a minus sign, then **You earn** in bold. Cancelled parcels show neither.
+
+### Seller earnings and payout account
+- **One balance, said plainly.** The first figure reads "Available to pay out", or "You owe Gooditems" in price red when Cash on Delivery commission is more than online earnings. Beside it: "Pending delivery" and "Paid out". Under it, two short lines (card icon, cash icon) explain how online and Cash on Delivery money works, with the running amounts; no jargon like "ledger" or "net".
+- **Parcel by parcel:** status tabs (`.tab-row scroll-cue`: All, Available, Pending, Cash on delivery) over a `DataTable`. Each row has a state badge: Available (tarp), Pending delivery (sun), Commission owed (ink), On its way (neutral). On phones the Paid, Sale and Commission columns hide and repeat on the line under the order number.
+- **Payout account:** bank or GCash as radio cards, then the fields for that choice. The saved number never comes back to the page: it shows as "BDO •••• 4567", and changing the account means typing the whole number again. A lock line says it's stored encrypted and who can see it.
+- **Seller order page (Cash on Delivery):** under "You earn", one muted line: the stall keeps the cash and the commission comes off its online earnings once delivered.
+
+### Payouts (seller request, admin queue)
+- **Seller:** a "Payouts" section on the earnings page. When a payout can be requested, it shows one amount field ("₱" before it, filled with the balance) and **Request payout**. When it can't, one plain line says why: a payout is already with the team, no account yet, or under the ₱500 minimum. Below it, past payouts are listed with a badge (Requested in sun, Paid in tarp, Declined in ink), the masked account, dates, the reference, or "Not sent:" and the reason.
+- **Admin queue** (`/admin/payouts`, admins only, with a sun count in the sidebar): tabs To send, Paid and Declined. To send lists the oldest first.
+- **Admin payout page:** "Send" shows the amount large and the full account number spaced for reading out ("0918 987 6543"), shown in full only while the payout still has to be sent. Under it: the reference field with **Mark as paid**, and **Decline**, which opens a dialog asking for a reason the seller reads. Once decided, the page shows who decided it, when, and the reference or the reason.
+
 ### Address book and address fields
 - **`AddressFields`** (shared by the address book and checkout): recipient and mobile number side by side from 640px, then street, then barangay, city, province, region (a select of the 18 regions, prompting "Choose a region"), postal code and an optional label, then "Use as my default address". Autocomplete tokens on every field, `type="tel"` for the mobile number. Hints carry the examples ("Like 0917 123 4567"), never placeholders that look like filled-in values.
 - **Phone numbers** are accepted however people write them (+63, spaces, dashes, brackets) and stored as 09XXXXXXXXX; shown as "0917 123 4567".

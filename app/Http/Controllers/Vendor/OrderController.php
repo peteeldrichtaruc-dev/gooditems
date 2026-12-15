@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendor\ShipSubOrderRequest;
 use App\Models\SubOrder;
+use App\Support\Commission;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -81,6 +82,9 @@ class OrderController extends Controller
                 'items_cents' => $subOrder->items_cents,
                 'shipping_cents' => $subOrder->shipping_cents,
                 'total_cents' => $subOrder->total_cents,
+                'commission_label' => Commission::percent($subOrder->commission_bps),
+                'commission_cents' => $subOrder->commission_cents,
+                'net_cents' => $subOrder->net_cents,
                 'payment_label' => $subOrder->order->paidOnline() ? 'Paid online' : $subOrder->order->payment_method->label(),
                 'paid_online' => $subOrder->order->paidOnline(),
                 'courier' => $subOrder->courier,

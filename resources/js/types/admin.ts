@@ -150,3 +150,55 @@ export interface AdminOrderDetail {
     };
     parcels: AdminParcel[];
 }
+
+export interface CommissionSettings {
+    /** The platform rate as typed, like "10" or "7.5". */
+    percent: string;
+    /** "10%" */
+    label: string;
+    overrides: { id: number; name: string; label: string }[];
+}
+
+export interface SettingChange {
+    id: number;
+    actor: string;
+    reason: string | null;
+    at: string;
+}
+
+export interface StoreCommission {
+    /** The store's own rate as typed, or "" for the platform rate. */
+    override: string;
+    /** What new orders pay: "8%". */
+    effective: string;
+    /** The platform rate: "10%". */
+    platform: string;
+}
+
+export interface AdminPayoutRow {
+    id: number;
+    store: string;
+    amount_cents: number;
+    account: string;
+    requested_at: string;
+    decided_at: string | null;
+}
+
+export interface AdminPayout {
+    id: number;
+    status: 'requested' | 'paid' | 'declined';
+    status_label: string;
+    amount_cents: number;
+    requested_at: string;
+    decided_at: string | null;
+    decided_by: string | null;
+    reference: string | null;
+    decline_reason: string | null;
+    account: {
+        type: 'bank' | 'gcash';
+        provider: string;
+        name: string;
+        /** In full while it still has to be sent; masked after. */
+        number: string;
+    };
+}

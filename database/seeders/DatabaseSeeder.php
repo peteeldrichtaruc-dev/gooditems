@@ -6,6 +6,7 @@ use App\Actions\Payments\ExpireUnpaidOrder;
 use App\Enums\ModerationAction;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\PayoutStatus;
 use App\Enums\ProductStatus;
 use App\Enums\SubOrderStatus;
 use App\Models\Address;
@@ -17,6 +18,8 @@ use App\Models\Refund;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
+use App\Support\Commission;
+use App\Support\StoreEarnings;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -233,6 +236,9 @@ class DatabaseSeeder extends Seeder
         $orders[] = [$home, 1, ['SL-OIL-TAN' => 1, 'LS-BWL-24' => 1], ['sabon-ni-lola' => SubOrderStatus::Shipped, 'luwad-studio' => SubOrderStatus::Processing], ['paid', 'gcash']];
         $orders[] = [$home, 2, ['HL-RUN-BIN' => 1], ['habi-lane' => SubOrderStatus::Cancelled], ['expired']];
         $orders[] = [$customers[1]->addresses()->firstOrFail(), 5, ['LS-PLT-26' => 1, 'SL-SOAP-OAT' => 2], ['luwad-studio' => SubOrderStatus::Cancelled, 'sabon-ni-lola' => SubOrderStatus::Delivered], ['paid', 'card']];
+        // Older online orders Luwad delivered: the money its payouts come from.
+        $orders[] = [$customers[2]->addresses()->firstOrFail(), 20, ['LS-PLT-26' => 3, 'LS-MUG-ASH' => 2], ['luwad-studio' => SubOrderStatus::Delivered], ['paid', 'card']];
+        $orders[] = [$customers[0]->addresses()->firstOrFail(), 15, ['LS-BWL-24' => 2], ['luwad-studio' => SubOrderStatus::Delivered], ['paid', 'gcash']];
 
         foreach ($orders as $row) {
             [$address, $daysAgo, $lines, $statuses] = $row;
@@ -271,6 +277,9 @@ class DatabaseSeeder extends Seeder
                     'items_cents' => $storeItems,
                     'shipping_cents' => (int) $store->shipping_fee_cents,
                     'total_cents' => $storeItems + (int) $store->shipping_fee_cents,
+                    'commission_bps' => $rate = Commission::bpsFor($store),
+                    'commission_cents' => $commission = Commission::of($storeItems, $rate),
+                    'net_cents' => $storeItems + (int) $store->shipping_fee_cents - $commission,
                 ]);
                 $sub->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
                 $this->fulfil($sub, $at);
@@ -293,6 +302,63 @@ class DatabaseSeeder extends Seeder
                 $this->seedPayment($order, $online, $at);
             }
         }
+
+        // Where payouts go: Luwad by bank, Sabon ni Lola by GCash. Kape Bukid
+        // and Habi Lane haven't added one, so their earnings page asks for it.
+        Store::where('slug', 'luwad-studio')->sole()->payoutAccount()->create([
+            'type' => 'bank', 'bank_name' => 'BDO', 'account_name' => 'Carlo Mendoza', 'account_number' => '005810234567',
+        ]);
+        Store::where('slug', 'sabon-ni-lola')->sole()->payoutAccount()->create([
+            'type' => 'gcash', 'account_name' => 'Lola Remedios Cruz', 'account_number' => '09189876543',
+        ]);
+
+        $this->seedPayouts();
+    }
+
+    /**
+     * Luwad: one payout sent last week and one waiting for an admin, so the
+     * queue has work in it. Sabon ni Lola: an early one that was declined.
+     */
+    private function seedPayouts(): void
+    {
+        $admin = User::where('email', 'admin@gooditems.test')->sole();
+        $payout = function (Store $store, int $cents, int $daysAgo, ?array $decision = null) use ($admin) {
+            $account = $store->payoutAccount;
+            $details = $account->details();
+            $payout = $store->payouts()->create([
+                'amount_cents' => $cents,
+                'account_type' => $account->type,
+                'account_provider' => $details['provider'],
+                'account_name' => $account->account_name,
+                'account_number' => $account->account_number,
+            ]);
+            $at = now()->subDays($daysAgo);
+            $payout->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+
+            if ($decision) {
+                [$status, $value] = $decision;
+                $decidedAt = $at->copy()->addDay();
+                $payout->forceFill([
+                    'status' => $status,
+                    $status === PayoutStatus::Paid ? 'reference' : 'decline_reason' => $value,
+                    'decided_by' => $admin->id,
+                    'decided_at' => $decidedAt,
+                ])->save();
+                $log = ModerationLog::record($admin,
+                    $status === PayoutStatus::Paid ? ModerationAction::PayoutPaid : ModerationAction::PayoutDeclined,
+                    $payout,
+                    $status === PayoutStatus::Paid ? '₱'.number_format($cents / 100, 2)." sent. Reference {$value}." : $value);
+                $log->forceFill(['created_at' => $decidedAt])->save();
+            }
+        };
+
+        $luwad = Store::with('payoutAccount')->where('slug', 'luwad-studio')->sole();
+        $payout($luwad, 200000, 8, [PayoutStatus::Paid, 'BDO-0758-22146']);
+        $rest = StoreEarnings::summary($luwad)['balance_cents'];
+        $payout($luwad, intdiv($rest, 10000) * 10000, 1);
+
+        $sabon = Store::with('payoutAccount')->where('slug', 'sabon-ni-lola')->sole();
+        $payout($sabon, 50000, 12, [PayoutStatus::Declined, 'The GCash number on file belonged to someone else. Update your payout account, then ask again.']);
     }
 
     /**

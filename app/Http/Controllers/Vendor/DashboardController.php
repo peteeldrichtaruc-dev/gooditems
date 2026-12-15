@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
+use App\Support\StoreEarnings;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -41,6 +42,7 @@ class DashboardController extends Controller
                 'packing' => (int) ($orders['processing'] ?? 0),
                 'shipped' => (int) ($orders['shipped'] ?? 0),
             ],
+            'earnings' => StoreEarnings::summary($store),
             'products' => [
                 'total' => (int) $products->total,
                 'published' => (int) $products->published,

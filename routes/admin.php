@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StoreController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,10 +23,19 @@ Route::get('/stores/{store}', [StoreController::class, 'show'])->name('stores.sh
 Route::post('/stores/{store}/approve', [StoreController::class, 'approve'])->name('stores.approve');
 Route::post('/stores/{store}/reject', [StoreController::class, 'reject'])->name('stores.reject');
 
-// Categories (admins only).
+// Categories, settings and commission (admins only).
 Route::middleware('can:manage-platform')->group(function () {
+    Route::get('/payouts', [PayoutController::class, 'index'])->name('payouts.index');
+    Route::get('/payouts/{payout}', [PayoutController::class, 'show'])->name('payouts.show');
+    Route::put('/payouts/{payout}/paid', [PayoutController::class, 'paid'])->name('payouts.paid');
+    Route::put('/payouts/{payout}/decline', [PayoutController::class, 'decline'])->name('payouts.decline');
     Route::resource('categories', CategoryController::class)->except('show');
     Route::post('/categories/{category}/move', [CategoryController::class, 'move'])->name('categories.move');
+
+    // Settings and commission.
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings/commission', [SettingsController::class, 'updateCommission'])->name('settings.commission');
+    Route::put('/stores/{store}/commission', [SettingsController::class, 'updateStoreCommission'])->name('stores.commission');
 });
 
 // Products on the storefront (moderators and admins).

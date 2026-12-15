@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Vendor\DashboardController;
+use App\Http\Controllers\Vendor\EarningsController;
 use App\Http\Controllers\Vendor\FulfilmentController;
 use App\Http\Controllers\Vendor\OrderController;
+use App\Http\Controllers\Vendor\PayoutAccountController;
+use App\Http\Controllers\Vendor\PayoutController;
 use App\Http\Controllers\Vendor\ProductController;
 use App\Http\Controllers\Vendor\StoreProfileController;
 use Illuminate\Support\Facades\Route;
@@ -24,3 +27,9 @@ Route::post('/orders/{subOrder:number}/ship', [FulfilmentController::class, 'shi
 Route::put('/orders/{subOrder:number}/tracking', [FulfilmentController::class, 'tracking'])->name('orders.tracking');
 Route::post('/orders/{subOrder:number}/deliver', [FulfilmentController::class, 'deliver'])->name('orders.deliver');
 Route::post('/orders/{subOrder:number}/cancel', [FulfilmentController::class, 'cancel'])->name('orders.cancel');
+
+// Earnings and where payouts go.
+Route::get('/earnings', [EarningsController::class, 'index'])->name('earnings.index');
+Route::post('/earnings/payouts', [PayoutController::class, 'store'])->middleware('throttle:10,1')->name('earnings.payouts.store');
+Route::get('/payout-account', [PayoutAccountController::class, 'edit'])->name('earnings.account.edit');
+Route::put('/payout-account', [PayoutAccountController::class, 'update'])->name('earnings.account.update');

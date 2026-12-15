@@ -15,7 +15,7 @@ import { computed } from 'vue';
 
 /*
  * Seller home: the stall at a glance, orders to act on, what's left to set
- * up and products. Earnings join it in chunk 8.
+ * up, earnings and products.
  */
 const props = defineProps<VendorDashboardProps>();
 
@@ -110,6 +110,50 @@ const remaining = computed(
                         </Link>
                     </li>
                 </ul>
+            </section>
+
+            <section aria-labelledby="earnings-heading" class="space-y-3">
+                <div
+                    class="flex flex-wrap items-baseline justify-between gap-3"
+                >
+                    <h2 id="earnings-heading" class="text-lg font-semibold">
+                        Earnings
+                    </h2>
+                    <Link
+                        :href="route('vendor.earnings.index')"
+                        class="inline-flex h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                    >
+                        All earnings
+                        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                </div>
+                <dl
+                    class="grid grid-cols-2 divide-x divide-board-line border border-board-line"
+                >
+                    <div class="px-5 py-4">
+                        <dt class="text-board-muted">
+                            {{
+                                earnings.balance_cents < 0
+                                    ? 'You owe Gooditems'
+                                    : 'Available to pay out'
+                            }}
+                        </dt>
+                        <dd
+                            class="tnum text-2xl font-semibold"
+                            :class="{
+                                'text-price': earnings.balance_cents < 0,
+                            }"
+                        >
+                            <Price :cents="Math.abs(earnings.balance_cents)" />
+                        </dd>
+                    </div>
+                    <div class="px-5 py-4">
+                        <dt class="text-board-muted">Pending delivery</dt>
+                        <dd class="tnum text-2xl font-semibold">
+                            <Price :cents="earnings.pending_cents" />
+                        </dd>
+                    </div>
+                </dl>
             </section>
 
             <section aria-labelledby="setup-heading" class="space-y-3">

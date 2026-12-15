@@ -405,6 +405,31 @@ const open = computed(() =>
                             </dt>
                             <dd><Price :cents="order.total_cents" /></dd>
                         </div>
+                        <template v-if="order.status !== 'cancelled'">
+                            <div
+                                class="flex justify-between gap-4 text-board-muted"
+                            >
+                                <dt>
+                                    Commission ({{ order.commission_label }})
+                                </dt>
+                                <dd>
+                                    −<Price :cents="order.commission_cents" />
+                                </dd>
+                            </div>
+                            <div
+                                class="flex justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                            >
+                                <dt>You earn</dt>
+                                <dd><Price :cents="order.net_cents" /></dd>
+                            </div>
+                            <p
+                                v-if="!order.paid_online"
+                                class="pt-1 text-sm text-board-muted"
+                            >
+                                You keep the cash; the commission comes off your
+                                online earnings once it’s delivered.
+                            </p>
+                        </template>
                     </dl>
                 </section>
 

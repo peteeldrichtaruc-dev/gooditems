@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RejectStoreRequest;
 use App\Models\ModerationLog;
 use App\Models\Store;
+use App\Support\Commission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -116,8 +117,14 @@ class StoreController extends Controller
                 ],
             ],
             'history' => $history,
+            'commission' => [
+                'override' => $store->commission_bps === null ? '' : rtrim(Commission::percent($store->commission_bps), '%'),
+                'effective' => Commission::percent(Commission::bpsFor($store)),
+                'platform' => Commission::percent(Commission::platformBps()),
+            ],
             'can' => [
                 'review' => $request->user()->can('review', $store),
+                'manageCommission' => $request->user()->can('manage-platform'),
             ],
         ]);
     }

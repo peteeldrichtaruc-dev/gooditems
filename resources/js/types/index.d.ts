@@ -38,7 +38,7 @@ export type PageProps<
     /** Cloudflare Turnstile site key; null when the check is switched off. */
     turnstile: { siteKey: string | null };
     /** Dashboard navigation counts; only inside /admin for staff. */
-    adminCounts: { pendingStores: number } | null;
+    adminCounts: { pendingStores: number; pendingPayouts: number } | null;
     /** Seller navigation counts; only inside /vendor. */
     vendorCounts: { newOrders: number } | null;
     /** Header basket count: total items. */

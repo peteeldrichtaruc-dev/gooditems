@@ -3,12 +3,14 @@ import Badge from '@/Components/Badge.vue';
 import Button from '@/Components/Button.vue';
 import Field from '@/Components/Field.vue';
 import Modal from '@/Components/Modal.vue';
+import TextInput from '@/Components/TextInput.vue';
 import TextareaInput from '@/Components/TextareaInput.vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import {
     manilaDate,
     type AdminStore,
     type ModerationEntry,
+    type StoreCommission,
 } from '@/types/admin';
 import { statusTone } from '@/types/sell';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -23,8 +25,18 @@ import { computed, ref } from 'vue';
 const props = defineProps<{
     store: AdminStore;
     history: ModerationEntry[];
-    can: { review: boolean };
+    commission: StoreCommission;
+    can: { review: boolean; manageCommission: boolean };
 }>();
+
+// Admins only: this store's own commission (blank = the platform rate).
+const commissionForm = useForm({ commission: props.commission.override });
+function saveCommission() {
+    if (commissionForm.processing) return;
+    commissionForm.put(route('admin.stores.commission', props.store.id), {
+        preserveScroll: true,
+    });
+}
 
 const confirmingApprove = ref(false);
 const rejecting = ref(false);
@@ -214,6 +226,52 @@ const address = computed(() => {
                     <dd>{{ address }}</dd>
                 </div>
             </dl>
+
+            <form
+                v-if="can.manageCommission"
+                aria-labelledby="commission-heading"
+                class="space-y-4 border-t border-board-line pt-6"
+                novalidate
+                @submit.prevent="saveCommission"
+            >
+                <div class="space-y-1">
+                    <h2 id="commission-heading" class="text-lg font-semibold">
+                        Commission
+                    </h2>
+                    <p class="text-board-muted">
+                        New orders from this store pay
+                        <span class="font-semibold text-ink">{{
+                            commission.effective
+                        }}</span>
+                        on their items.
+                    </p>
+                </div>
+                <Field
+                    label="This store’s rate"
+                    :hint="`Leave blank to use the platform rate (${commission.platform}). Applies to new orders only.`"
+                    :error="commissionForm.errors.commission"
+                    optional
+                    v-slot="{ control }"
+                >
+                    <div class="flex max-w-40 items-center gap-2">
+                        <TextInput
+                            v-model="commissionForm.commission"
+                            v-bind="control"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            class="tnum"
+                        />
+                        <span aria-hidden="true" class="font-semibold">%</span>
+                    </div>
+                </Field>
+                <Button
+                    type="submit"
+                    variant="secondary"
+                    :loading="commissionForm.processing"
+                    loading-label="Saving…"
+                    >Save rate</Button
+                >
+            </form>
 
             <section aria-labelledby="history-heading" class="space-y-3">
                 <h2 id="history-heading" class="text-lg font-semibold">

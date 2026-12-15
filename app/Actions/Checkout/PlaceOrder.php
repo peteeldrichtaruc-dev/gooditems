@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Basket;
+use App\Support\Commission;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -123,6 +124,9 @@ class PlaceOrder
         foreach ($byStore as $storeId => $storeLines) {
             $storeItems = array_sum(array_map(fn (array $l) => $l[0]->price_cents * $l[1], $storeLines));
             $storeShipping = (int) $storeLines[0][0]->store->shipping_fee_cents;
+            // Gooditems' cut, fixed now: later rate changes don't touch this parcel.
+            $rate = Commission::bpsFor($storeLines[0][0]->store);
+            $commission = Commission::of($storeItems, $rate);
 
             $subOrder = $order->subOrders()->create([
                 'number' => $order->number.'-'.++$i,
@@ -131,6 +135,9 @@ class PlaceOrder
                 'items_cents' => $storeItems,
                 'shipping_cents' => $storeShipping,
                 'total_cents' => $storeItems + $storeShipping,
+                'commission_bps' => $rate,
+                'commission_cents' => $commission,
+                'net_cents' => $storeItems + $storeShipping - $commission,
             ]);
 
             foreach ($storeLines as [$product, $quantity]) {

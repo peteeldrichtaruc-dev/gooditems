@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -38,6 +39,7 @@ class Store extends Model
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'shipping_fee_cents' => 'integer',
+            'commission_bps' => 'integer',
             'stall_number' => 'integer',
         ];
     }
@@ -74,6 +76,18 @@ class Store extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /** @return HasMany<Payout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(Payout::class);
+    }
+
+    /** @return HasOne<PayoutAccount, $this> where payouts go */
+    public function payoutAccount(): HasOne
+    {
+        return $this->hasOne(PayoutAccount::class);
     }
 
     /**

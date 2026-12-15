@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SubOrder extends Model
 {
-    protected $fillable = ['number', 'store_id', 'status', 'items_cents', 'shipping_cents', 'total_cents'];
+    protected $fillable = ['number', 'store_id', 'status', 'items_cents', 'shipping_cents', 'total_cents', 'commission_bps', 'commission_cents', 'net_cents'];
 
     protected function casts(): array
     {

@@ -19,6 +19,7 @@ export interface VendorDashboardProps {
         done: boolean;
     }[];
     orders: { new: number; packing: number; shipped: number };
+    earnings: EarningsSummary;
     products: {
         total: number;
         published: number;
@@ -127,6 +128,11 @@ export interface VendorOrderDetail {
     total_cents: number;
     payment_label: string;
     paid_online: boolean;
+    /** "10%": the rate fixed when the order was placed. */
+    commission_label: string;
+    commission_cents: number;
+    /** What the stall keeps: total minus commission. */
+    net_cents: number;
     courier: string | null;
     tracking_number: string | null;
     cancel_reason: string | null;
@@ -138,4 +144,64 @@ export interface VendorOrderDetail {
     };
     timeline: ParcelStep[];
     items: VendorOrderItem[];
+}
+
+export interface EarningsSummary {
+    /** Online parcels delivered: the stall's share, to be paid out. */
+    available_cents: number;
+    /** Online parcels not delivered yet. */
+    pending_cents: number;
+    /** Commission on delivered Cash on Delivery parcels. */
+    cod_owed_cents: number;
+    /** Commission on Cash on Delivery parcels still on their way. */
+    cod_pending_cents: number;
+    sales_cents: number;
+    commission_cents: number;
+    /** A payout asked for, not sent yet. */
+    requested_cents: number;
+    paid_out_cents: number;
+    /** available − owed − requested − paid out. Below zero: the stall owes Gooditems. */
+    balance_cents: number;
+}
+
+export type EarningsTab = 'all' | 'available' | 'pending' | 'cod';
+
+export interface EarningsRow {
+    number: string;
+    placed_at: string;
+    online: boolean;
+    total_cents: number;
+    commission_cents: number;
+    net_cents: number;
+    state: 'available' | 'pending' | 'cod_owed' | 'cod_pending';
+}
+
+export interface PayoutAccountCard {
+    type: 'bank' | 'gcash';
+    bank_name: string | null;
+    account_name: string;
+    masked_number: string;
+    label: string;
+}
+
+export type PayoutStatus = 'requested' | 'paid' | 'declined';
+
+export interface PayoutRow {
+    id: number;
+    amount_cents: number;
+    status: PayoutStatus;
+    status_label: string;
+    /** "GCash •••• 6543" */
+    account: string;
+    reference: string | null;
+    decline_reason: string | null;
+    requested_at: string;
+    decided_at: string | null;
+}
+
+export interface PayoutPanel {
+    minimum_cents: number;
+    /** Why a payout can't be asked for right now; null when it can. */
+    blocked: 'no_account' | 'open' | 'below_minimum' | null;
+    history: PayoutRow[];
 }

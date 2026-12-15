@@ -121,10 +121,13 @@ Goal: the app looks and feels like Gooditems, and roles work, before any commerc
 - Built as: a "Pay now: GCash, Maya or card" choice at checkout that opens a PayMongo Checkout Session (`App\Services\PayMongo`, Laravel's HTTP client, no package). Online orders hold their stock for `PAYMONGO_PAYMENT_WINDOW` minutes (30), stay hidden from stalls and send no emails until `checkout_session.payment.paid` arrives at `POST /webhooks/paymongo` (signature-checked, each event once). `orders:expire-unpaid` runs every minute in the `scheduler` service: it closes the checkout, and either puts the stock back or, if PayMongo says it was paid, marks it paid. A stall cancelling a parcel paid online refunds that parcel through PayMongo (queued `SendRefund`, retried); a payment that arrives after expiry is refunded in full with an email. Locally, `php artisan paymongo:simulate {order}` sends the signed paid webhook.
 - Before going live: confirm the webhook signature format against one real PayMongo test webhook (their docs page was missing when this was built), register the webhook for `checkout_session.payment.paid` and `payment.refund.updated`, and set `PAYMONGO_WEBHOOK_SECRET` to the secret PayMongo shows.
 
-### [ ] 8. Commissions, earnings & payouts
+### [x] 8. Commissions, earnings & payouts
 - Platform commission rate (global setting, optional per-store override, admin only), recorded on each sub-order when it is created.
 - Vendor earnings page: gross, commission, net, and what's available versus pending (earnings become available once a sub-order is delivered).
 - Vendors request payouts to a saved bank account or GCash number. Admins mark them paid with a reference number. Moderators have no access. Keep a simple history.
+- Built as: commission in basis points on the items only (shipping goes to the stall), 10% by default. `/admin/settings` holds the rate, and a store's own rate sits on its admin page; both are logged. Each sub-order records `commission_bps`, `commission_cents` and `net_cents` when it is placed (`App\Support\Commission`).
+- `App\Support\StoreEarnings`: delivered online parcels are available and undelivered ones pending. Commission on delivered Cash on Delivery parcels comes off the balance, and so do payouts requested or paid. Below zero, the stall owes Gooditems; collecting that is left for later.
+- `/vendor/earnings` (balance, list of parcels, payouts) and `/vendor/payout-account` (bank or GCash, number encrypted and masked). Payouts: at least ₱500, up to the balance, one open at a time (`App\Actions\Payouts\RequestPayout` locks the store). `/admin/payouts` is admins only: mark paid with the reference, or decline with a reason (`DecidePayout`, logged, seller emailed).
 
 ### [ ] 9. Reviews & ratings
 - Customers can review a product (1–5 stars plus text) only after their sub-order is delivered, once per order item. Store owners can never review their own products.

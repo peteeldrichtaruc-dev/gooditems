@@ -2,10 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PayoutStatus;
 use App\Enums\StoreStatus;
 use App\Enums\SubOrderStatus;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\Payout;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Rules\Turnstile;
@@ -45,7 +47,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => fn () => $this->auth($request),
             // Counts for the dashboard navigation, only inside /admin.
             'adminCounts' => fn () => $request->routeIs('admin.*') && $request->user()?->can('viewAny', Store::class)
-                ? ['pendingStores' => Store::query()->where('status', StoreStatus::Pending)->count()]
+                ? [
+                    'pendingStores' => Store::query()->where('status', StoreStatus::Pending)->count(),
+                    'pendingPayouts' => $request->user()->can('viewAny', Payout::class)
+                        ? Payout::query()->where('status', PayoutStatus::Requested)->count() : 0,
+                ]
                 : null,
             // Counts for the seller navigation, only inside /vendor.
             'vendorCounts' => fn () => $request->routeIs('vendor.*') && $request->user()?->can('viewAny', SubOrder::class)

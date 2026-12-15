@@ -25,6 +25,12 @@ final class Money
         return ((int) $whole) * 100 + (int) str_pad($fraction, 2, '0');
     }
 
+    /** "₱1,299.00": for emails and messages (pages use the Price component). */
+    public static function format(int $centavos): string
+    {
+        return ($centavos < 0 ? '−' : '').'₱'.number_format(abs($centavos) / 100, 2);
+    }
+
     /** "150.00": for filling a form field, not for display (use the Price component). */
     public static function centavosToPesos(int $centavos): string
     {
