@@ -142,7 +142,7 @@ describe('the admin payout queue', function () {
         $this->actingAs(User::factory()->admin()->create())->get('/admin/payouts')
             ->assertInertia(fn (Assert $page) => $page->component('Admin/Payouts/Index')
                 ->where('status', 'requested')
-                ->where('counts', ['requested' => 2, 'paid' => 1, 'declined' => 0])
+                ->where('counts', ['requested' => 2, 'paid' => 1, 'declined' => 0, 'owed' => 0, 'settlements' => 0])
                 ->where('payouts.data.0.id', $older->id)
                 ->where('payouts.data.1.id', $newer->id)
                 ->where('adminCounts.pendingPayouts', 2));

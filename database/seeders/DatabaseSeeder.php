@@ -23,11 +23,14 @@ use App\Models\ProblemReport;
 use App\Models\Product;
 use App\Models\Refund;
 use App\Models\Review;
+use App\Models\Settlement;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
 use App\Support\Commission;
 use App\Support\Media;
+use App\Support\Money;
+use App\Support\SettlementDetails;
 use App\Support\StoreEarnings;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -257,6 +260,10 @@ class DatabaseSeeder extends Seeder
         // a customer says isn't as described.
         $orders[] = [$home, 4, ['LS-MUG-ASH' => 2], ['luwad-studio' => SubOrderStatus::Delivered]];
         $orders[] = [$customers[0]->addresses()->firstOrFail(), 6, ['HL-RUN-BIN' => 1], ['habi-lane' => SubOrderStatus::Delivered]];
+        // A company's Christmas-gift order, paid in cash: its ₱2,000 commission takes
+        // Habi Lane (Cash on Delivery only) over the limit, so its items can only
+        // be paid online until it settles.
+        $orders[] = [$customers[1]->addresses()->firstOrFail(), 3, ['HL-THR-IND' => 4, 'HL-POU-COIN' => 10, 'HL-TWL-2' => 10], ['habi-lane' => SubOrderStatus::Delivered]];
         // The month before, so the staff overview has a period to compare with.
         $orders[] = [$customers[3]->addresses()->firstOrFail(), 38, ['HL-POU-COIN' => 2], ['habi-lane' => SubOrderStatus::Delivered]];
         $orders[] = [$customers[4]->addresses()->firstOrFail(), 44, ['SL-SOAP-CAL' => 3, 'LS-MUG-ASH' => 1], ['sabon-ni-lola' => SubOrderStatus::Delivered, 'luwad-studio' => SubOrderStatus::Delivered]];
@@ -555,6 +562,39 @@ class DatabaseSeeder extends Seeder
 
         $sabon = Store::with('payoutAccount')->where('slug', 'sabon-ni-lola')->sole();
         $payout($sabon, 50000, 12, [PayoutStatus::Declined, 'The GCash number on file belonged to someone else. Update your payout account, then ask again.']);
+        $this->seedSettlements($admin);
+    }
+
+    /**
+     * Where stores pay what they owe, and Habi Lane (Cash on Delivery only, so it
+     * owes commission) having paid some of it, plus one entry voided as a mistake.
+     */
+    private function seedSettlements(User $admin): void
+    {
+        SettlementDetails::put([
+            'gcash_number' => '09171234567', 'gcash_name' => 'Gooditems Market Inc.',
+            'bank_name' => 'BPI', 'bank_account_name' => 'Gooditems Market Inc.', 'bank_account_number' => '3141592653',
+        ]);
+
+        $habi = Store::where('slug', 'habi-lane')->sole();
+        $settle = function (int $cents, string $method, string $reference, int $daysAgo, ?string $voidReason = null) use ($habi, $admin) {
+            $settlement = new Settlement(['amount_cents' => $cents, 'method' => $method, 'reference' => $reference, 'received_on' => now()->subDays($daysAgo)->toDateString()]);
+            $settlement->store()->associate($habi);
+            $settlement->recorder()->associate($admin);
+            $settlement->forceFill(['created_at' => now()->subDays($daysAgo - 1)])->save();
+            ModerationLog::record($admin, ModerationAction::SettlementRecorded, $settlement,
+                Money::format($cents)." by {$settlement->methodLabel()}, reference {$reference}.")
+                ->forceFill(['created_at' => now()->subDays($daysAgo - 1)])->save();
+
+            if ($voidReason) {
+                $settlement->forceFill(['voided_at' => now()->subDays($daysAgo - 2), 'voided_by' => $admin->id, 'void_reason' => $voidReason])->save();
+                ModerationLog::record($admin, ModerationAction::SettlementVoided, $settlement, $voidReason)
+                    ->forceFill(['created_at' => now()->subDays($daysAgo - 2)])->save();
+            }
+        };
+
+        $settle(15000, Settlement::GCASH, '5012 887 341', 9);
+        $settle(15000, Settlement::GCASH, '5012 887 341', 8, 'Recorded twice: this is the same GCash payment as the one before.');
     }
 
     /**

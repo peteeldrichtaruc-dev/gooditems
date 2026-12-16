@@ -307,3 +307,101 @@ describe('paymongo:simulate', function () {
         $this->artisan('paymongo:simulate', ['order' => 'GI-000000-NONE'])->assertFailed();
     });
 });
+
+describe('coming back from PayMongo', function () {
+    /** The checkout session PayMongo returns for the order, paid or not. */
+    $session = function (Order $order, bool $paid): array {
+        $session = SimulatePayMongoPayment::paidEvent($order)['data']['attributes']['data'];
+        if (! $paid) {
+            $session['attributes']['payments'] = [];
+        }
+
+        return $session;
+    };
+
+    it('records a payment PayMongo already has, and sends the emails once', function () use ($session) {
+        $order = waitingOrder();
+        Http::fake(['*/checkout_sessions/*' => Http::response(['data' => $session($order, true)])]);
+
+        $this->actingAs($order->user)->get(route('account.orders.show', [$order, 'payment' => 'done']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('order.payment_status', 'paid'));
+
+        expect($order->fresh()->payment_status)->toBe(PaymentStatus::Paid);
+        Notification::assertSentToTimes($order->user, OrderPlaced::class, 1);
+
+        // The webhook arrives afterwards: nothing changes, nothing is sent again.
+        deliverEvent(SimulatePayMongoPayment::paidEvent($order))->assertOk();
+        Notification::assertSentToTimes($order->user, OrderPlaced::class, 1);
+        Notification::assertSentTimes(NewOrderReceived::class, 1);
+    });
+
+    it('does nothing more when the webhook got there first', function () {
+        $order = waitingOrder();
+        deliverEvent(SimulatePayMongoPayment::paidEvent($order))->assertOk();
+        Http::fake();
+
+        $this->actingAs($order->user)->get(route('account.orders.show', [$order, 'payment' => 'done']))->assertOk();
+
+        Http::assertNothingSent(); // already paid: PayMongo isn't asked
+        Notification::assertSentToTimes($order->user, OrderPlaced::class, 1);
+    });
+
+    it('keeps waiting while PayMongo has no payment yet', function () use ($session) {
+        $order = waitingOrder();
+        Http::fake(['*/checkout_sessions/*' => Http::response(['data' => $session($order, false)])]);
+
+        $this->actingAs($order->user)->get(route('account.orders.show', [$order, 'payment' => 'done']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('returnedFrom', 'done')
+                ->where('order.payment_status', 'unpaid')
+                ->where('order.awaiting_payment', true));
+
+        Http::assertSentCount(1);
+        Notification::assertNothingSent();
+    });
+
+    it('keeps waiting quietly when PayMongo can’t be reached', function () {
+        $order = waitingOrder();
+        Http::fake(['*/checkout_sessions/*' => Http::response(['errors' => [['detail' => 'Down']]], 503)]);
+
+        $this->actingAs($order->user)->get(route('account.orders.show', [$order, 'payment' => 'done']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('order.payment_status', 'unpaid'));
+    });
+
+    it('asks only on the full visit, not on the page’s follow-up checks', function () {
+        $order = waitingOrder();
+        Http::fake();
+
+        $this->actingAs($order->user)->get(route('account.orders.show', [$order, 'payment' => 'done']), [
+            'X-Inertia' => 'true',
+            'X-Inertia-Partial-Component' => 'Account/Orders/Show',
+            'X-Inertia-Partial-Data' => 'order',
+        ]);
+        $this->actingAs($order->user)->get(route('account.orders.show', $order));
+
+        Http::assertNothingSent();
+    });
+
+    it('never asks about someone else’s order', function () {
+        $order = waitingOrder();
+        Http::fake();
+
+        $this->actingAs(User::factory()->create())->get(route('account.orders.show', [$order, 'payment' => 'done']))->assertForbidden();
+
+        Http::assertNothingSent();
+    });
+
+    it('refuses a payment for a different amount', function () use ($session) {
+        $order = waitingOrder();
+        $paid = $session($order, true);
+        $paid['attributes']['payments'][0]['attributes']['amount'] = 100;
+        Http::fake(['*/checkout_sessions/*' => Http::response(['data' => $paid])]);
+
+        $this->actingAs($order->user)->get(route('account.orders.show', [$order, 'payment' => 'done']))->assertOk();
+
+        expect($order->fresh()->payment_status)->toBe(PaymentStatus::Unpaid);
+        Notification::assertNothingSent();
+    });
+});

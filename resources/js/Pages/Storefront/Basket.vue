@@ -12,7 +12,12 @@ import QuantityInput from '@/Components/QuantityInput.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { BasketLine, BasketPageProps } from '@/types/storefront';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { CircleAlert, ShoppingBasket, Trash2 } from 'lucide-vue-next';
+import {
+    CircleAlert,
+    CreditCard,
+    ShoppingBasket,
+    Trash2,
+} from 'lucide-vue-next';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 /*
@@ -307,6 +312,20 @@ const summaryLine = computed(() => {
                                 </dd>
                             </div>
                         </dl>
+                        <p
+                            v-if="group.subtotal_cents > 0 && !group.cod"
+                            class="flex items-start gap-2 border-t border-dashed border-board-line px-4 py-3 text-sm leading-relaxed"
+                        >
+                            <CreditCard
+                                class="mt-0.5 h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span
+                                >Cash on Delivery isn’t available for this
+                                stall’s items right now. You can pay for them
+                                online at checkout.</span
+                            >
+                        </p>
                     </section>
                 </div>
 

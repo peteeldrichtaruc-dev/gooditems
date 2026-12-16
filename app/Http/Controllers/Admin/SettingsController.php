@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ModerationAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CodLimitRequest;
 use App\Http\Requests\Admin\CommissionRequest;
+use App\Http\Requests\Admin\SettlementDetailsRequest;
 use App\Http\Requests\Admin\ShippingDefaultsRequest;
 use App\Models\ModerationLog;
 use App\Models\Setting;
 use App\Models\Store;
+use App\Support\CodLimit;
 use App\Support\Commission;
 use App\Support\Money;
+use App\Support\SettlementDetails;
 use App\Support\ShippingDefaults;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -48,6 +52,11 @@ class SettingsController extends Controller
                 'max' => Money::centavosToPesos(ShippingDefaults::maxCents()),
                 'above_max' => Store::query()->where('shipping_fee_cents', '>', ShippingDefaults::maxCents())->count(),
             ],
+            'settlement' => SettlementDetails::all(),
+            'codLimit' => [
+                'limit' => Money::centavosToPesos(CodLimit::cents()),
+                'ceiling' => Money::format(CodLimit::CEILING_CENTS),
+            ],
         ]);
     }
 
@@ -65,6 +74,39 @@ class SettingsController extends Controller
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Shipping defaults saved.']);
+
+        return back();
+    }
+
+    public function updateSettlementDetails(SettlementDetailsRequest $request): RedirectResponse
+    {
+        $before = SettlementDetails::all();
+        $after = $request->details();
+
+        if ($before !== $after) {
+            $setting = SettlementDetails::put($after);
+            $say = fn (array $d) => ($d['gcash_number'] !== '' ? "GCash {$d['gcash_number']} ({$d['gcash_name']})" : 'no GCash')
+                .'; '.($d['bank_account_number'] !== '' ? "{$d['bank_name']} {$d['bank_account_number']} ({$d['bank_account_name']})" : 'no bank');
+            ModerationLog::record($request->user(), ModerationAction::SettlementDetailsChanged, $setting, "{$say($before)} → {$say($after)}.");
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Payment details saved. Stores that owe see them on their earnings page.']);
+
+        return back();
+    }
+
+    public function updateCodLimit(CodLimitRequest $request): RedirectResponse
+    {
+        $old = CodLimit::cents();
+        $new = $request->cents();
+
+        if ($new !== $old) {
+            $setting = Setting::put(CodLimit::SETTING, (string) $new);
+            ModerationLog::record($request->user(), ModerationAction::CodLimitChanged, $setting,
+                'From '.Money::format($old).' to '.Money::format($new).'.');
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Saved. Stores owing '.Money::format($new).' or more can’t take Cash on Delivery orders.']);
 
         return back();
     }

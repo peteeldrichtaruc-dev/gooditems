@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ProblemController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SettlementController;
 use App\Http\Controllers\Admin\StoreController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,8 @@ Route::middleware('can:manage-platform')->group(function () {
     Route::get('/payouts/{payout}', [PayoutController::class, 'show'])->name('payouts.show');
     Route::put('/payouts/{payout}/paid', [PayoutController::class, 'paid'])->name('payouts.paid');
     Route::put('/payouts/{payout}/decline', [PayoutController::class, 'decline'])->name('payouts.decline');
+    Route::post('/stores/{store}/settlements', [SettlementController::class, 'store'])->name('settlements.store');
+    Route::put('/settlements/{settlement}/void', [SettlementController::class, 'void'])->name('settlements.void');
     Route::resource('categories', CategoryController::class)->except('show');
     Route::post('/categories/{category}/move', [CategoryController::class, 'move'])->name('categories.move');
 
@@ -46,6 +49,8 @@ Route::middleware('can:manage-platform')->group(function () {
     Route::post('/users/{user}/suspend', [UserController::class, 'suspend'])->name('users.suspend');
     Route::post('/users/{user}/reinstate', [UserController::class, 'reinstate'])->name('users.reinstate');
     Route::put('/settings/shipping', [SettingsController::class, 'updateShipping'])->name('settings.shipping');
+    Route::put('/settings/settlement', [SettingsController::class, 'updateSettlementDetails'])->name('settings.settlement');
+    Route::put('/settings/cod-limit', [SettingsController::class, 'updateCodLimit'])->name('settings.cod_limit');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/settings/commission', [SettingsController::class, 'updateCommission'])->name('settings.commission');
     Route::put('/stores/{store}/commission', [SettingsController::class, 'updateStoreCommission'])->name('stores.commission');

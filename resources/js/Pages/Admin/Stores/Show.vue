@@ -3,6 +3,7 @@ import Badge from '@/Components/Badge.vue';
 import Button from '@/Components/Button.vue';
 import Field from '@/Components/Field.vue';
 import Modal from '@/Components/Modal.vue';
+import StoreSettlements from '@/Components/StoreSettlements.vue';
 import TextInput from '@/Components/TextInput.vue';
 import TextareaInput from '@/Components/TextareaInput.vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
@@ -11,6 +12,7 @@ import {
     type AdminStore,
     type ModerationEntry,
     type StoreCommission,
+    type StoreMoney,
 } from '@/types/admin';
 import { statusTone } from '@/types/sell';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -26,6 +28,7 @@ const props = defineProps<{
     store: AdminStore;
     history: ModerationEntry[];
     commission: StoreCommission;
+    money: StoreMoney | null;
     can: {
         review: boolean;
         manageCommission: boolean;
@@ -361,6 +364,13 @@ const address = computed(() => {
                     >Save rate</Button
                 >
             </form>
+
+            <StoreSettlements
+                v-if="money"
+                :store-id="store.id"
+                :store-name="store.name"
+                :money="money"
+            />
 
             <section aria-labelledby="history-heading" class="space-y-3">
                 <h2 id="history-heading" class="text-lg font-semibold">

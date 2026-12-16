@@ -8,8 +8,11 @@ use App\Enums\SubOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Payout;
 use App\Models\Refund;
+use App\Models\Settlement;
 use App\Models\SubOrder;
+use App\Support\CodLimit;
 use App\Support\Commission;
+use App\Support\SettlementDetails;
 use App\Support\StoreEarnings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -61,6 +64,16 @@ class EarningsController extends Controller
                     'requested_at' => $payout->created_at->toIso8601String(),
                     'decided_at' => $payout->decided_at?->toIso8601String(),
                 ]),
+            ],
+            // What the stall has paid us for what it owed (voided ones shown, marked).
+            'settlements' => $store->settlements()->latest('received_on')->latest('id')->limit(10)->get()
+                ->map(fn (Settlement $s) => $s->row()),
+            // How close the store is to losing Cash on Delivery.
+            'codLimit' => ['limit_cents' => CodLimit::cents(), 'blocked' => CodLimit::blocks($store)],
+            // Where to send what's owed, and who to tell.
+            'settle' => [
+                ...SettlementDetails::forSellers(),
+                'email' => config('gooditems.contact.sellers_email'),
             ],
             // Each refund after a problem report, as its own line.
             'refunds' => StoreEarnings::refunds($store)

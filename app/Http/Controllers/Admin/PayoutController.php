@@ -3,15 +3,21 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Payouts\DecidePayout;
+use App\Enums\PaymentMethod;
 use App\Enums\PayoutStatus;
+use App\Enums\SubOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DecidePayoutRequest;
 use App\Models\ModerationLog;
 use App\Models\Payout;
+use App\Models\Settlement;
+use App\Models\Store;
+use App\Models\SubOrder;
 use App\Support\Money;
 use App\Support\StoreEarnings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,8 +29,36 @@ class PayoutController extends Controller
     {
         Gate::authorize('viewAny', Payout::class);
 
-        $status = PayoutStatus::tryFrom((string) $request->query('status')) ?? PayoutStatus::Requested;
+        $view = (string) $request->query('status');
+        $status = PayoutStatus::tryFrom($view) ?? PayoutStatus::Requested;
         $counts = Payout::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $owing = $this->owing();
+        $counts = [
+            ...collect(PayoutStatus::cases())->mapWithKeys(fn ($s) => [$s->value => (int) ($counts[$s->value] ?? 0)])->all(),
+            'owed' => $owing->count(),
+            'settlements' => Settlement::query()->counted()->count(),
+        ];
+
+        // Payouts in reverse: stores that owe us, and what they've paid.
+        if ($view === 'owed' || $view === 'settlements') {
+            $settlements = $view === 'settlements'
+                ? Settlement::query()->with('store:id,name', 'recorder:id,name', 'voider:id,name')->latest('received_on')->latest('id')->paginate(20)->withQueryString()
+                : null;
+
+            return Inertia::render('Admin/Payouts/Index', [
+                'status' => $view,
+                'counts' => $counts,
+                'payouts' => null,
+                'owing' => $view === 'owed' ? $owing->values()->all() : [],
+                'settlements' => $settlements ? [
+                    ...$settlements->toArray(),
+                    'data' => $settlements->getCollection()->map(fn (Settlement $x) => [
+                        ...$x->row(staff: true),
+                        'store' => ['id' => $x->store->id, 'name' => $x->store->name],
+                    ])->all(),
+                ] : null,
+            ]);
+        }
 
         $payouts = Payout::query()->with('store:id,name')
             ->where('status', $status)
@@ -33,7 +67,9 @@ class PayoutController extends Controller
 
         return Inertia::render('Admin/Payouts/Index', [
             'status' => $status->value,
-            'counts' => collect(PayoutStatus::cases())->mapWithKeys(fn ($s) => [$s->value => (int) ($counts[$s->value] ?? 0)]),
+            'counts' => $counts,
+            'owing' => [],
+            'settlements' => null,
             'payouts' => [
                 ...$payouts->toArray(),
                 'data' => $payouts->getCollection()->map(fn (Payout $payout) => [
@@ -46,6 +82,32 @@ class PayoutController extends Controller
                 ])->all(),
             ],
         ]);
+    }
+
+    /**
+     * Stores whose balance is below zero, largest first. Only stores with a
+     * delivered Cash on Delivery parcel can owe, so only those are worked out.
+     *
+     * @return Collection<int, array{id: int, name: string, owed_cents: int, settled_cents: int}>
+     */
+    private function owing(): Collection
+    {
+        $ids = SubOrder::query()
+            ->join('orders', 'orders.id', '=', 'sub_orders.order_id')
+            ->where('orders.payment_method', PaymentMethod::CashOnDelivery->value)
+            ->where('sub_orders.status', SubOrderStatus::Delivered->value)
+            ->distinct()->pluck('sub_orders.store_id');
+
+        return Store::query()->whereIn('id', $ids)->orderBy('name')->get(['id', 'name'])
+            ->map(fn (Store $store) => ['store' => $store, 'summary' => StoreEarnings::summary($store)])
+            ->filter(fn ($x) => $x['summary']['balance_cents'] < 0)
+            ->map(fn ($x) => [
+                'id' => $x['store']->id,
+                'name' => $x['store']->name,
+                'owed_cents' => -$x['summary']['balance_cents'],
+                'settled_cents' => $x['summary']['settled_cents'],
+            ])
+            ->sortByDesc('owed_cents')->values();
     }
 
     public function show(Payout $payout): Response

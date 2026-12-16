@@ -19,6 +19,10 @@ enum ModerationAction: string
     case UserReinstated = 'user.reinstated';
     case RoleChanged = 'user.role_changed';
     case ShippingDefaultsChanged = 'shipping.defaults_changed';
+    case SettlementRecorded = 'settlement.recorded';
+    case SettlementVoided = 'settlement.voided';
+    case SettlementDetailsChanged = 'settlement.details_changed';
+    case CodLimitChanged = 'cod.limit_changed';
 
     /** Money, settings and accounts: admins only (moderators never see these entries). */
     public function isAdminOnly(): bool
@@ -34,7 +38,8 @@ enum ModerationAction: string
             self::ProductUnpublished => 'products',
             self::ReviewHidden => 'reviews',
             self::ProblemDecided => 'problems',
-            self::CommissionChanged, self::StoreCommissionChanged, self::PayoutPaid, self::PayoutDeclined, self::ShippingDefaultsChanged => 'money',
+            self::CommissionChanged, self::StoreCommissionChanged, self::PayoutPaid, self::PayoutDeclined, self::ShippingDefaultsChanged,
+            self::SettlementRecorded, self::SettlementVoided, self::SettlementDetailsChanged, self::CodLimitChanged => 'money',
             self::UserSuspended, self::UserReinstated, self::RoleChanged => 'users',
         };
     }
@@ -69,6 +74,10 @@ enum ModerationAction: string
             self::UserReinstated => 'Reinstated the account',
             self::RoleChanged => 'Changed the role',
             self::ShippingDefaultsChanged => 'Changed the shipping defaults',
+            self::SettlementRecorded => 'Recorded a settlement',
+            self::SettlementVoided => 'Voided a settlement',
+            self::SettlementDetailsChanged => 'Changed where stores pay what they owe',
+            self::CodLimitChanged => 'Changed the most a store may owe',
         };
     }
 }

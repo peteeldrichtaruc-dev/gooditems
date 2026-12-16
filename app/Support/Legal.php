@@ -124,6 +124,7 @@ class Legal
             '{sellers_email}' => $contact['sellers_email'],
             '{commission}' => Commission::percent(Commission::platformBps()),
             '{payout_minimum}' => Money::format(Payout::MINIMUM_CENTS),
+            '{cod_limit}' => Money::format(CodLimit::cents()),
             '{payment_window}' => (string) config('services.paymongo.payment_window'),
             '{report_days}' => (string) ProblemReport::REPORT_DAYS,
             '{reply_days}' => (string) ProblemReport::REPLY_DAYS,

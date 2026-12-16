@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Button from '@/Components/Button.vue';
+import CodLimitMeter from '@/Components/CodLimitMeter.vue';
 import Price from '@/Components/Price.vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { VendorDashboardProps } from '@/types/vendor';
@@ -154,6 +155,12 @@ const remaining = computed(
                         </dd>
                     </div>
                 </dl>
+                <CodLimitMeter
+                    v-if="earnings.balance_cents < 0"
+                    :owed-cents="-earnings.balance_cents"
+                    :limit-cents="codLimit.limit_cents"
+                    :blocked="codLimit.blocked"
+                />
             </section>
 
             <section aria-labelledby="setup-heading" class="space-y-3">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Actions\Payments\ConfirmReturnedPayment;
 use App\Actions\Payments\StartOnlinePayment;
 use App\Enums\PaymentStatus;
 use App\Enums\SubOrderStatus;
@@ -40,9 +41,17 @@ class OrderController extends Controller
         return Inertia::render('Account/Orders/Index', ['orders' => $orders]);
     }
 
-    public function show(Request $request, Order $order): Response
+    public function show(Request $request, Order $order, ConfirmReturnedPayment $confirm): Response
     {
         Gate::authorize('view', $order);
+
+        // Back from PayMongo and still unpaid: ask PayMongo once, on the full
+        // visit only (the page's follow-up checks are partial reloads).
+        if ($request->query('payment') === 'done' && ! $request->header('X-Inertia-Partial-Data')) {
+            if ($confirm($order)) {
+                $order->refresh();
+            }
+        }
 
         $order->load('payment', 'subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent', 'subOrders.items.review', 'subOrders.problemReports');
 

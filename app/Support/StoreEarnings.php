@@ -57,7 +57,7 @@ class StoreEarnings
     /**
      * @return array{available_cents: int, pending_cents: int, cod_owed_cents: int, cod_pending_cents: int,
      *     sales_cents: int, commission_cents: int, refunded_cents: int, commission_returned_cents: int,
-     *     requested_cents: int, paid_out_cents: int, balance_cents: int}
+     *     requested_cents: int, paid_out_cents: int, settled_cents: int, balance_cents: int}
      */
     public static function summary(Store $store): array
     {
@@ -92,6 +92,8 @@ class StoreEarnings
                 [PayoutStatus::Requested->value, PayoutStatus::Paid->value])
             ->first();
         $requested = (int) $payouts->requested;
+        // Money the stall paid us for what it owed: a payout in reverse.
+        $settled = (int) $store->settlements()->counted()->sum('amount_cents');
         $paidOut = (int) $payouts->paid;
 
         return [
@@ -105,7 +107,8 @@ class StoreEarnings
             'commission_returned_cents' => (int) $refunds->returned,
             'requested_cents' => $requested,
             'paid_out_cents' => $paidOut,
-            'balance_cents' => $available - $codOwed - $requested - $paidOut,
+            'settled_cents' => $settled,
+            'balance_cents' => $available - $codOwed - $requested - $paidOut + $settled,
         ];
     }
 }

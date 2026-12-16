@@ -177,6 +177,8 @@ export interface BasketGroup {
     subtotal_cents: number;
     /** 0 when nothing in the group can be bought now. */
     shipping_cents: number;
+    /** False while the stall owes Gooditems over the limit: its items can only be paid online. */
+    cod: boolean;
 }
 
 export interface BasketPageProps {
@@ -192,6 +194,8 @@ export interface BasketPageProps {
     };
     /** Lines that can't be bought now. */
     problems: number;
+    /** Stalls (with something to buy) whose items can't be paid by Cash on Delivery now. */
+    cod_blocked: string[];
 }
 
 export interface CheckoutPageProps extends BasketPageProps {

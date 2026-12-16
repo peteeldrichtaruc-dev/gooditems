@@ -11,8 +11,11 @@ use App\Http\Requests\Admin\ReinstateStoreRequest;
 use App\Http\Requests\Admin\RejectStoreRequest;
 use App\Http\Requests\Admin\SuspendStoreRequest;
 use App\Models\ModerationLog;
+use App\Models\Settlement;
 use App\Models\Store;
+use App\Support\CodLimit;
 use App\Support\Commission;
+use App\Support\StoreEarnings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -125,6 +128,17 @@ class StoreController extends Controller
                 ],
             ],
             'history' => $history,
+            // What the store owes and the settlements against it: admins only, never sent to moderators.
+            'money' => $request->user()->can('viewAny', Settlement::class) ? [
+                'owed_cents' => max(0, -($summary = StoreEarnings::summary($store))['balance_cents']),
+                'balance_cents' => $summary['balance_cents'],
+                'settled_cents' => $summary['settled_cents'],
+                'methods' => Settlement::METHODS,
+                'limit_cents' => CodLimit::cents(),
+                'cod_blocked' => CodLimit::blocks($store),
+                'settlements' => $store->settlements()->with('recorder:id,name', 'voider:id,name')->latest('received_on')->latest('id')->limit(20)->get()
+                    ->map(fn (Settlement $s) => $s->row(staff: true)),
+            ] : null,
             'commission' => [
                 'override' => $store->commission_bps === null ? '' : rtrim(Commission::percent($store->commission_bps), '%'),
                 'effective' => Commission::percent(Commission::bpsFor($store)),

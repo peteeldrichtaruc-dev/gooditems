@@ -40,7 +40,10 @@ const defaultAddress = props.addresses.find((a) => a.is_default);
 const form = useForm({
     address_id: (defaultAddress ?? props.addresses[0])?.id ?? null,
     fingerprint: props.fingerprint,
-    payment_method: 'cod' as 'cod' | 'online',
+    // A stall that can't take Cash on Delivery right now means paying online.
+    payment_method: (props.cod_blocked.length && props.onlinePayments
+        ? 'online'
+        : 'cod') as 'cod' | 'online',
     turnstile_token: '',
 });
 
@@ -51,13 +54,23 @@ const changeNotice = ref<HTMLElement | null>(null);
 const stallCount = computed(() => props.groups.length);
 const blocked = computed(() => props.problems > 0);
 const online = computed(() => form.payment_method === 'online');
+const codOff = computed(() => props.cod_blocked.length > 0);
+// Neither way works: a stall can't take Cash on Delivery and online payment is off.
+const cantPay = computed(() => codOff.value && !props.onlinePayments);
+const codOffNames = computed(() => {
+    const names = props.cod_blocked;
+    return names.length > 1
+        ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+        : names[0];
+});
 // "basket" errors: the order changed between review and placing.
 const changed = computed(
     () => (page.props.errors as Record<string, string>).basket,
 );
 
 async function placeOrder() {
-    if (checking.value || form.processing || blocked.value) return;
+    if (checking.value || form.processing || blocked.value || cantPay.value)
+        return;
     checking.value = true;
     await turnstile.value?.whenReady();
     checking.value = false;
@@ -405,12 +418,15 @@ async function placeOrder() {
                         <fieldset class="space-y-3 px-4 py-4">
                             <legend class="sr-only">How you’ll pay</legend>
                             <label
-                                class="flex cursor-pointer gap-3 border-2 px-3 py-3"
-                                :class="
+                                class="flex gap-3 border-2 px-3 py-3"
+                                :class="[
                                     !online
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line hover:border-ink'
-                                "
+                                        : 'border-board-line',
+                                    codOff
+                                        ? 'cursor-not-allowed text-board-muted'
+                                        : 'cursor-pointer hover:border-ink',
+                                ]"
                             >
                                 <input
                                     v-model="form.payment_method"
@@ -418,6 +434,8 @@ async function placeOrder() {
                                     name="payment_method"
                                     value="cod"
                                     class="radio"
+                                    :disabled="codOff"
+                                    aria-describedby="cod-hint"
                                 />
                                 <Banknote
                                     class="mt-0.5 h-6 w-6 shrink-0"
@@ -427,8 +445,28 @@ async function placeOrder() {
                                     <span class="block font-semibold"
                                         >Cash on Delivery</span
                                     >
-                                    <span class="block leading-relaxed">
-                                        <template v-if="stallCount > 1"
+                                    <span
+                                        id="cod-hint"
+                                        class="block leading-relaxed"
+                                    >
+                                        <template v-if="codOff"
+                                            >Not available for
+                                            {{ codOffNames }}’s items right now.
+                                            {{
+                                                onlinePayments
+                                                    ? 'Pay online, or'
+                                                    : 'Online payment is off too, so'
+                                            }}
+                                            <Link
+                                                :href="route('basket')"
+                                                class="font-semibold text-ink underline underline-offset-4"
+                                                >remove them from your
+                                                basket</Link
+                                            >
+                                            to pay the rest by Cash on
+                                            Delivery.</template
+                                        >
+                                        <template v-else-if="stallCount > 1"
                                             >Each stall ships its own parcel, so
                                             you’ll pay {{ stallCount }} couriers
                                             in cash, one per parcel, as shown
@@ -565,7 +603,7 @@ async function placeOrder() {
                                     ? 'Opening payment…'
                                     : 'Placing your order…'
                             "
-                            :disabled="blocked || !form.address_id"
+                            :disabled="blocked || cantPay || !form.address_id"
                         >
                             {{ online ? 'Place order and pay' : 'Place order' }}
                         </Button>

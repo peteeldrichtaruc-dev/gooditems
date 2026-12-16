@@ -244,7 +244,8 @@ The policy allows only this site, Cloudflare Turnstile (`challenges.cloudflare.c
 - [ ] `https://<your-domain>/robots.txt` lists the private areas and the sitemap, not `Disallow: /`.
 - [ ] The Turnstile production keys work on sign-up, login and checkout.
 - [ ] Uploading a product photo puts it on R2, and its `-400.webp` copy appears within a minute (the queue is running).
-- [ ] A test email arrives from the production sender with SPF and DKIM passing.
+- [ ] `MAIL_FROM_ADDRESS` is on the real domain (not `.test`), and a test email arrives from it with SPF and DKIM passing.
+- [ ] In Admin › Settings: Gooditems' real GCash and bank details under "Where stores pay what they owe" (the seeded ones are placeholders), and the Cash on Delivery limit checked.
 - [ ] The PayMongo steps in section 8 are done.
 - [ ] `/up` is monitored, Sentry has received a test event (`php artisan sentry:test`), and the database backups are on.
 - [ ] The R2 backup job ran once and the backup bucket has files.

@@ -13,13 +13,38 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 /*
  * Platform settings, admins only: Gooditems' commission on each parcel's
  * items (a change applies to orders placed afterwards; every parcel keeps the
- * rate it was placed at), and the shipping defaults for stores.
+ * rate it was placed at), the shipping defaults for stores, and where stores
+ * pay what they owe.
  */
 const props = defineProps<{
     commission: CommissionSettings;
     history: SettingChange[];
     shipping: { suggested: string; max: string; above_max: number };
+    settlement: {
+        gcash_number: string;
+        gcash_name: string;
+        bank_name: string;
+        bank_account_name: string;
+        bank_account_number: string;
+    };
+    codLimit: { limit: string; ceiling: string };
 }>();
+
+// The most a store may owe before Cash on Delivery turns off for its items.
+const limitForm = useForm({ limit: props.codLimit.limit });
+function saveLimit() {
+    if (limitForm.processing) return;
+    limitForm.put(route('admin.settings.cod_limit'), { preserveScroll: true });
+}
+
+// Where stores send what they owe; shown on a store's earnings page when it owes.
+const settleForm = useForm({ ...props.settlement });
+function saveSettlement() {
+    if (settleForm.processing) return;
+    settleForm.put(route('admin.settings.settlement'), {
+        preserveScroll: true,
+    });
+}
 
 const shippingForm = useForm({
     suggested: props.shipping.suggested,
@@ -168,6 +193,150 @@ function save() {
                     :loading="shippingForm.processing"
                     loading-label="Saving…"
                     >Save shipping defaults</Button
+                >
+            </form>
+
+            <form
+                class="space-y-5 border border-board-line p-5"
+                aria-labelledby="limit-title"
+                novalidate
+                @submit.prevent="saveLimit"
+            >
+                <div class="space-y-1">
+                    <h2 id="limit-title" class="text-lg font-semibold">
+                        Cash on Delivery limit
+                    </h2>
+                    <p class="max-w-prose text-board-muted">
+                        A store keeps the cash on Cash on Delivery orders and
+                        owes us the commission. When what it owes reaches this
+                        amount, shoppers can only pay for its items online until
+                        it pays the amount down. Other stores in the same basket
+                        aren’t affected.
+                    </p>
+                </div>
+                <Field
+                    label="Maximum a store may owe"
+                    :hint="`At least ₱100, up to ${codLimit.ceiling}.`"
+                    :error="limitForm.errors.limit"
+                    v-slot="{ control }"
+                >
+                    <div class="flex max-w-48 items-stretch">
+                        <span
+                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            aria-hidden="true"
+                            >₱</span
+                        >
+                        <TextInput
+                            v-model="limitForm.limit"
+                            v-bind="control"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            class="tnum"
+                        />
+                    </div>
+                </Field>
+                <Button
+                    type="submit"
+                    :loading="limitForm.processing"
+                    loading-label="Saving…"
+                    >Save limit</Button
+                >
+            </form>
+
+            <form
+                class="space-y-5 border border-board-line p-5"
+                aria-labelledby="settle-title"
+                novalidate
+                @submit.prevent="saveSettlement"
+            >
+                <div class="space-y-1">
+                    <h2 id="settle-title" class="text-lg font-semibold">
+                        Where stores pay what they owe
+                    </h2>
+                    <p class="max-w-prose text-board-muted">
+                        A store that owes Cash on Delivery commission sees these
+                        on its earnings page. Fill in GCash, a bank account or
+                        both; leave one blank to hide it.
+                    </p>
+                </div>
+
+                <fieldset class="grid gap-4 sm:grid-cols-2">
+                    <legend class="mb-2 font-semibold">GCash</legend>
+                    <Field
+                        label="GCash number"
+                        optional
+                        :error="settleForm.errors.gcash_number"
+                        v-slot="{ control }"
+                    >
+                        <TextInput
+                            v-model="settleForm.gcash_number"
+                            v-bind="control"
+                            inputmode="tel"
+                            autocomplete="off"
+                            class="tnum"
+                        />
+                    </Field>
+                    <Field
+                        label="Name on the account"
+                        optional
+                        :error="settleForm.errors.gcash_name"
+                        v-slot="{ control }"
+                    >
+                        <TextInput
+                            v-model="settleForm.gcash_name"
+                            v-bind="control"
+                            autocomplete="off"
+                        />
+                    </Field>
+                </fieldset>
+
+                <fieldset class="grid gap-4 sm:grid-cols-3">
+                    <legend class="mb-2 font-semibold">Bank account</legend>
+                    <Field
+                        label="Bank"
+                        optional
+                        :error="settleForm.errors.bank_name"
+                        v-slot="{ control }"
+                    >
+                        <TextInput
+                            v-model="settleForm.bank_name"
+                            v-bind="control"
+                            autocomplete="off"
+                        />
+                    </Field>
+                    <Field
+                        label="Name on the account"
+                        optional
+                        :error="settleForm.errors.bank_account_name"
+                        v-slot="{ control }"
+                    >
+                        <TextInput
+                            v-model="settleForm.bank_account_name"
+                            v-bind="control"
+                            autocomplete="off"
+                        />
+                    </Field>
+                    <Field
+                        label="Account number"
+                        optional
+                        :error="settleForm.errors.bank_account_number"
+                        v-slot="{ control }"
+                    >
+                        <TextInput
+                            v-model="settleForm.bank_account_number"
+                            v-bind="control"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            class="tnum"
+                        />
+                    </Field>
+                </fieldset>
+
+                <Button
+                    type="submit"
+                    :loading="settleForm.processing"
+                    loading-label="Saving…"
+                    >Save payment details</Button
                 >
             </form>
 

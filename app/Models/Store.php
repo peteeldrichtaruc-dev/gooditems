@@ -95,6 +95,12 @@ class Store extends Model
         return $this->hasMany(Product::class);
     }
 
+    /** Money the store paid Gooditems for what it owed. @return HasMany<Settlement, $this> */
+    public function settlements(): HasMany
+    {
+        return $this->hasMany(Settlement::class);
+    }
+
     /** @return HasMany<Payout, $this> */
     public function payouts(): HasMany
     {

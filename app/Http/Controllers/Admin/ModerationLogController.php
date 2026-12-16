@@ -10,6 +10,7 @@ use App\Models\ProblemReport;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Models\Settlement;
 use App\Models\Store;
 use App\Models\User;
 use App\Support\Money;
@@ -52,6 +53,7 @@ class ModerationLogController extends Controller
                     Product::class => ['store:id,name'],
                     Review::class => ['product:id,name,slug'],
                     Payout::class => ['store:id,name'],
+                    Settlement::class => ['store:id,name'],
                     ProblemReport::class => ['subOrder.store:id,name'],
                 ]),
             ])
@@ -97,6 +99,7 @@ class ModerationLogController extends Controller
             $s instanceof Review => ['label' => "{$s->rating}-star rating", 'detail' => $s->product?->name, 'href' => null],
             $s instanceof Payout => ['label' => Money::format($s->amount_cents).' payout', 'detail' => $s->store?->name, 'href' => route('admin.payouts.show', $s)],
             $s instanceof ProblemReport => ['label' => 'Problem '.$s->reference(), 'detail' => $s->subOrder?->store?->name, 'href' => route('admin.problems.show', $s)],
+            $s instanceof Settlement => ['label' => Money::format($s->amount_cents).' settlement', 'detail' => $s->store?->name, 'href' => $s->store ? route('admin.stores.show', $s->store).'#money-owed' : null],
             $s instanceof Setting => ['label' => 'Platform settings', 'detail' => null, 'href' => route('admin.settings.edit')],
             $s instanceof User => ['label' => $s->name, 'detail' => $s->email, 'href' => route('admin.users.show', $s)],
             default => ['label' => 'Something since deleted', 'detail' => null, 'href' => null],

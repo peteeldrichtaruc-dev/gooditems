@@ -1,5 +1,5 @@
 ---
-version: 2026-12-16.2
+version: 2026-12-16.3
 effective: 2026-12-16
 summary: What sellers agree to when opening a stall on {app}: the review, commission, payouts, fulfilment and the standards we hold every stall to.
 ---
@@ -50,6 +50,8 @@ Shoppers can report a problem with a delivered parcel. What they can report, the
 
 - **Paid online:** the money is collected by our payment provider (PayMongo) for us. Your earnings from a parcel (its total minus commission) become available once the parcel is marked delivered.
 - **Cash on Delivery:** you keep the cash the courier collects. The commission on a delivered Cash on Delivery parcel is taken from your online earnings. If it's more than you have, your earnings page shows what you owe {app}, and you can't ask for a payout until it's settled.
+- **Paying what you owe:** it evens out as your online orders are delivered, or you can pay it at any time by GCash or bank transfer to the details on your earnings page, then email the amount and reference number to {sellers_email}. We record it as a settlement, which raises your balance, and email you. If we record one by mistake, we correct it with a reason and tell you.
+- **Cash on Delivery limit:** a stall may owe {app} up to {cod_limit}. Once what you owe reaches it, shoppers can only pay for your items online; other stalls in their basket aren't affected. Cash on Delivery comes back on its own as soon as what you owe is under the limit again. We may change the limit, and we tell sellers before lowering it.
 - **Cancelled parcels** earn nothing and carry no commission.
 - **Refunds after delivery** come off your earnings, and {app} gives back the commission on the refunded items in proportion (all of it on a full refund). On online orders, the refund comes off your balance; on Cash on Delivery orders, you send it yourself and the commission you owe goes down. Each refund shows as its own line on your earnings page.
 - **Payouts:** save a bank account or GCash number in your dashboard, then ask for a payout of at least {payout_minimum}, up to your available balance. You can have one request open at a time. We pay it to the saved account and record the reference number, or decline it with a reason (for example, account details that don't match). We store your account number encrypted, and only our admins see it in full, to send the money.

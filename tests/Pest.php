@@ -185,3 +185,28 @@ function parcelToReport(?User $buyer = null, bool $online = false, ?Store $store
 
     return $parcel->load('items', 'order', 'store');
 }
+
+/**
+ * An approved store owing Gooditems the given commission: one delivered Cash on
+ * Delivery parcel whose commission is that amount, and no online earnings.
+ */
+function owingStore(int $owedCents = 30000, ?Store $store = null): Store
+{
+    $store ??= Store::factory()->approved()->withShippingFee()->create();
+    $order = new Order;
+    $order->forceFill([
+        'number' => Order::newNumber(), 'user_id' => User::factory()->create()->id,
+        'payment_method' => PaymentMethod::CashOnDelivery, 'payment_status' => PaymentStatus::Unpaid,
+        'items_cents' => $owedCents * 10, 'shipping_cents' => 0, 'total_cents' => $owedCents * 10,
+        'recipient_name' => 'Ana Reyes', 'phone' => '09171234567', 'street' => '12 Mabini St.',
+        'barangay' => 'San Antonio', 'city' => 'Quezon City', 'province' => 'Metro Manila',
+        'region' => PhRegion::Ncr, 'postal_code' => '1105',
+    ])->save();
+    $order->subOrders()->create([
+        'number' => $order->number.'-1', 'store_id' => $store->id, 'status' => SubOrderStatus::Delivered,
+        'items_cents' => $owedCents * 10, 'shipping_cents' => 0, 'total_cents' => $owedCents * 10,
+        'commission_bps' => 1000, 'commission_cents' => $owedCents, 'net_cents' => $owedCents * 9,
+    ]);
+
+    return $store;
+}

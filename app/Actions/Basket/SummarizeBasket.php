@@ -4,6 +4,7 @@ namespace App\Actions\Basket;
 
 use App\Models\Product;
 use App\Support\Basket;
+use App\Support\CodLimit;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -24,6 +25,7 @@ class SummarizeBasket
      *     groups: list<array<string, mixed>>,
      *     notices: list<string>,
      *     totals: array{items_cents: int, shipping_cents: int, total_cents: int, count: int},
+     *     cod_blocked: list<string>,
      *     problems: int,
      * }
      */
@@ -67,6 +69,8 @@ class SummarizeBasket
                 'items' => [],
                 'subtotal_cents' => 0,
                 'shipping_cents' => 0,
+                // Cash on Delivery is off while the store owes over the limit.
+                'cod' => ! CodLimit::blocks($store),
             ];
 
             $groups[$store->id]['items'][] = [
@@ -104,6 +108,11 @@ class SummarizeBasket
                     $groups,
                 )),
             ],
+            // Stalls with something to buy whose items can't be paid by Cash on Delivery now.
+            'cod_blocked' => array_values(array_map(
+                fn (array $g) => $g['store']['name'],
+                array_filter($groups, fn (array $g) => ! $g['cod'] && $g['subtotal_cents'] > 0),
+            )),
             'problems' => count(array_filter(
                 array_merge(...array_map(fn (array $g) => $g['items'], $groups) ?: [[]]),
                 fn (array $i) => $i['problem'] !== null,

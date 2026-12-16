@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
+use App\Support\CodLimit;
 use App\Support\StoreEarnings;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -43,6 +44,7 @@ class DashboardController extends Controller
                 'shipped' => (int) ($orders['shipped'] ?? 0),
             ],
             'earnings' => StoreEarnings::summary($store),
+            'codLimit' => ['limit_cents' => CodLimit::cents(), 'blocked' => CodLimit::blocks($store)],
             'products' => [
                 'total' => (int) $products->total,
                 'published' => (int) $products->published,

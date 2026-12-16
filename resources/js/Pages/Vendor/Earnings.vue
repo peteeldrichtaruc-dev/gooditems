@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Badge from '@/Components/Badge.vue';
 import Button from '@/Components/Button.vue';
+import CodLimitMeter from '@/Components/CodLimitMeter.vue';
 import DataTable, { type Column } from '@/Components/DataTable.vue';
 import Field from '@/Components/Field.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -10,15 +11,24 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { Paginated } from '@/types';
 import { manilaDate } from '@/types/admin';
 import type {
+    CodLimitState,
     EarningsRefund,
     EarningsRow,
     EarningsSummary,
     EarningsTab,
     PayoutPanel,
     PayoutRow,
+    SettleDetails,
+    SettlementRow,
 } from '@/types/vendor';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Banknote, CreditCard, Landmark, Wallet } from 'lucide-vue-next';
+import {
+    Banknote,
+    CreditCard,
+    Landmark,
+    Smartphone,
+    Wallet,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 
 /*
@@ -34,6 +44,9 @@ const props = defineProps<{
     account: { label: string; account_name: string } | null;
     payout: PayoutPanel;
     refunds: EarningsRefund[];
+    settlements: SettlementRow[];
+    settle: SettleDetails;
+    codLimit: CodLimitState;
     parcels: Paginated<EarningsRow>;
 }>();
 
@@ -175,12 +188,98 @@ const states: Record<
                             >.</span
                         >
                     </p>
-                    <p v-if="owes" class="font-semibold">
+                </div>
+            </section>
+
+            <!-- Below zero: what's owed and how to pay it. -->
+            <section
+                v-if="owes"
+                aria-labelledby="owe-heading"
+                class="space-y-4 border-2 border-ink px-5 py-4"
+            >
+                <div class="space-y-1">
+                    <h2 id="owe-heading" class="text-lg font-semibold">
+                        Paying what you owe
+                    </h2>
+                    <p class="max-w-prose">
                         Your Cash on Delivery commission is more than your
-                        online earnings, so there’s nothing to pay out yet. It
-                        evens out as online orders are delivered.
+                        online earnings, by
+                        <Price
+                            :cents="-summary.balance_cents"
+                            class="font-semibold"
+                        />. It evens out as online orders are delivered, or you
+                        can pay it now.
                     </p>
                 </div>
+
+                <CodLimitMeter
+                    :owed-cents="-summary.balance_cents"
+                    :limit-cents="codLimit.limit_cents"
+                    :blocked="codLimit.blocked"
+                />
+
+                <ul
+                    v-if="settle.gcash || settle.bank"
+                    class="grid gap-3 sm:grid-cols-2"
+                    aria-label="Where to send it"
+                >
+                    <li
+                        v-if="settle.gcash"
+                        class="flex items-start gap-3 bg-board-line/40 px-4 py-3"
+                    >
+                        <Smartphone
+                            class="mt-0.5 h-5 w-5 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <div>
+                            <p class="font-semibold">GCash</p>
+                            <p class="tnum text-lg">
+                                {{ settle.gcash.number }}
+                            </p>
+                            <p class="text-sm text-board-muted">
+                                {{ settle.gcash.name }}
+                            </p>
+                        </div>
+                    </li>
+                    <li
+                        v-if="settle.bank"
+                        class="flex items-start gap-3 bg-board-line/40 px-4 py-3"
+                    >
+                        <Landmark
+                            class="mt-0.5 h-5 w-5 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <div>
+                            <p class="font-semibold">{{ settle.bank.bank }}</p>
+                            <p class="tnum text-lg">
+                                {{ settle.bank.number }}
+                            </p>
+                            <p class="text-sm text-board-muted">
+                                {{ settle.bank.name }}
+                            </p>
+                        </div>
+                    </li>
+                </ul>
+
+                <p class="max-w-prose text-sm leading-relaxed">
+                    <template v-if="settle.gcash || settle.bank">
+                        Then email the amount and the reference number to
+                        <a
+                            :href="`mailto:${settle.email}`"
+                            class="font-semibold underline underline-offset-4"
+                            >{{ settle.email }}</a>. We record it here and email
+                        you, usually within a working day.
+                    </template>
+                    <template v-else>
+                        Write to
+                        <a
+                            :href="`mailto:${settle.email}`"
+                            class="font-semibold underline underline-offset-4"
+                            >{{ settle.email }}</a
+                        >
+                        and we’ll tell you where to send it.
+                    </template>
+                </p>
             </section>
 
             <!-- Where payouts go. -->
@@ -310,6 +409,41 @@ const states: Record<
                         </p>
                     </li>
                 </ul>
+
+                <div v-if="settlements.length" class="space-y-2">
+                    <h3 class="font-semibold">What you’ve paid us</h3>
+                    <ul
+                        class="divide-y divide-board-line border-y border-board-line"
+                        aria-label="What you’ve paid us"
+                    >
+                        <li
+                            v-for="row in settlements"
+                            :key="row.id"
+                            class="space-y-1 py-3"
+                        >
+                            <p class="flex flex-wrap items-center gap-2">
+                                <Price
+                                    :cents="row.amount_cents"
+                                    class="font-semibold"
+                                    :class="row.voided ? 'line-through' : ''"
+                                />
+                                <Badge :tone="row.voided ? 'ink' : 'tarp'">{{
+                                    row.voided ? 'Doesn’t count' : 'Received'
+                                }}</Badge>
+                            </p>
+                            <p class="text-sm text-board-muted">
+                                By {{ row.method }} · received
+                                {{ manilaDate(row.received_on) }} · reference
+                                <span class="tnum text-ink">{{
+                                    row.reference
+                                }}</span>
+                            </p>
+                            <p v-if="row.voided" class="text-sm">
+                                Corrected: {{ row.void_reason }}
+                            </p>
+                        </li>
+                    </ul>
+                </div>
             </section>
 
             <!-- Refunds after problem reports, one line each. -->

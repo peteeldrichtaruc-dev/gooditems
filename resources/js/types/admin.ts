@@ -168,6 +168,26 @@ export interface SettingChange {
     at: string;
 }
 
+/** Admins only: what a store owes and the settlements against it. */
+export interface StoreMoney {
+    owed_cents: number;
+    balance_cents: number;
+    settled_cents: number;
+    methods: Record<string, string>;
+    limit_cents: number;
+    /** At or over the limit: shoppers can't pay its items by Cash on Delivery. */
+    cod_blocked: boolean;
+    settlements: import('./vendor').SettlementRow[];
+}
+
+/** A store whose balance is below zero, on the payouts "Owed to us" tab. */
+export interface OwingStore {
+    id: number;
+    name: string;
+    owed_cents: number;
+    settled_cents: number;
+}
+
 export interface StoreCommission {
     /** The store's own rate as typed, or "" for the platform rate. */
     override: string;

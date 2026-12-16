@@ -20,6 +20,7 @@ export interface VendorDashboardProps {
     }[];
     orders: { new: number; packing: number; shipped: number };
     earnings: EarningsSummary;
+    codLimit: CodLimitState;
     products: {
         total: number;
         published: number;
@@ -170,6 +171,35 @@ export interface EarningsRefund {
     created_at: string;
 }
 
+/** Money a stall sent Gooditems for what it owed. Staff-only fields are null for sellers. */
+export interface SettlementRow {
+    id: number;
+    amount_cents: number;
+    method: string;
+    reference: string;
+    /** YYYY-MM-DD */
+    received_on: string;
+    note: string | null;
+    recorded_by: string | null;
+    voided: boolean;
+    void_reason: string | null;
+    voided_at: string | null;
+    voided_by: string | null;
+}
+
+/** The most a stall may owe before Cash on Delivery turns off for its items. */
+export interface CodLimitState {
+    limit_cents: number;
+    blocked: boolean;
+}
+
+/** Where a stall sends what it owes; a way that isn't set is null. */
+export interface SettleDetails {
+    gcash: { number: string; name: string } | null;
+    bank: { bank: string; name: string; number: string } | null;
+    email: string;
+}
+
 export interface EarningsSummary {
     /** Refunds after problem reports, and the commission returned on them. */
     refunded_cents: number;
@@ -187,7 +217,9 @@ export interface EarningsSummary {
     /** A payout asked for, not sent yet. */
     requested_cents: number;
     paid_out_cents: number;
-    /** available − owed − requested − paid out. Below zero: the stall owes Gooditems. */
+    /** Paid to Gooditems for what the stall owed (settlements, not voided). */
+    settled_cents: number;
+    /** available − owed − requested − paid out + settled. Below zero: the stall owes Gooditems. */
     balance_cents: number;
 }
 
