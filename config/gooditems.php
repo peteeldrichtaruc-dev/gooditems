@@ -21,4 +21,14 @@ return [
         'business_address' => env('BUSINESS_ADDRESS', 'Philippines'),
     ],
 
+    /*
+    | Demo site notice: a strip at the top of every page (resources/js/Components/
+    | DemoBanner.vue) while DEMO_MODE is on. A safety notice, so it can't be
+    | dismissed. DEMO_BANNER_TEXT replaces the wording; empty keeps the default.
+    */
+    'demo' => [
+        'enabled' => (bool) env('DEMO_MODE', false),
+        'banner' => env('DEMO_BANNER_TEXT') ?: 'Demo site: payments run in the PayMongo sandbox, so no real money is taken. Please do not enter real card or GCash details. Orders, stalls and deliveries are not real.',
+    ],
+
 ];

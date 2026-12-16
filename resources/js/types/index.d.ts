@@ -31,6 +31,8 @@ export type PageProps<
 > = T & {
     /** config('app.name'), from APP_NAME. Use it for every visible mention of the name. */
     appName: string;
+    /** The demo site notice (DEMO_MODE), or null when it's off. */
+    demoBanner: string | null;
     /** Who runs the market (config/gooditems.php). */
     contact: import('./legal').Contact;
     auth: {

@@ -143,6 +143,7 @@ Fill in at least:
 - **`DB_PASSWORD`** and **`DB_ROOT_PASSWORD`**: long random values. Make them with `openssl rand -base64 24 | tr -d '/+='`. Set them before the first start: the database is created with them.
 - **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: a Turnstile widget for this domain in the Cloudflare dashboard.
 - **`PAYMONGO_SECRET_KEY`**: your `sk_test_…` key for the demo. The webhook secret comes in section 8.
+- **`DEMO_MODE=true`** for a demo: every page then opens with a notice that payments run in the PayMongo sandbox and that visitors shouldn't enter real card or GCash details. Change the wording with `DEMO_BANNER_TEXT` (one line, in quotes). Set it back to `false` before real shoppers use the site, then run `bash scripts/deploy.sh`.
 
 Save with **Ctrl+O, Enter**, quit with **Ctrl+X**.
 

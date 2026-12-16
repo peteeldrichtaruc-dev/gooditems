@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DemoBanner from '@/Components/DemoBanner.vue';
 import LoadingOverlay from '@/Components/LoadingOverlay.vue';
 import Toaster from '@/Components/Toaster.vue';
 import Wordmark from '@/Components/Wordmark.vue';
@@ -262,7 +263,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-board text-ink lg:flex">
+    <div class="min-h-screen bg-board text-ink">
         <a
             href="#content"
             class="sr-only z-50 bg-sun px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -270,142 +271,154 @@ onBeforeUnmount(() => {
             Skip to content
         </a>
 
-        <!-- Mobile and tablet bar -->
-        <div
-            class="on-ink flex h-14 items-center gap-3 bg-ink px-4 text-board lg:hidden"
-        >
-            <Link
-                :href="route(home)"
-                class="flex items-baseline gap-2"
-                :aria-label="`${$page.props.appName} ${area.label} home`"
-            >
-                <Wordmark />
-                <span class="font-semibold">{{ area.label }}</span>
-            </Link>
-            <button
-                ref="menuButton"
-                type="button"
-                class="-mr-2 ml-auto flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
-                aria-controls="dashboard-nav"
-                :aria-expanded="menuOpen"
-                @click="menuOpen = !menuOpen"
-            >
-                <X v-if="menuOpen" class="h-6 w-6" aria-hidden="true" />
-                <Menu v-else class="h-6 w-6" aria-hidden="true" />
-                <span>Menu</span>
-            </button>
-        </div>
+        <DemoBanner :text="page.props.demoBanner" />
 
-        <aside
-            id="dashboard-nav"
-            class="on-ink flex-col bg-ink text-board lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0"
-            :class="menuOpen ? 'flex' : 'hidden'"
-        >
-            <Link
-                :href="route(home)"
-                class="hidden items-baseline gap-2 px-6 pb-6 pt-6 lg:flex"
-                :aria-label="`${$page.props.appName} ${area.label} home`"
+        <div class="lg:flex">
+            <!-- Mobile and tablet bar -->
+            <div
+                class="on-ink flex h-14 items-center gap-3 bg-ink px-4 text-board lg:hidden"
             >
-                <Wordmark />
-                <span class="font-semibold">{{ area.label }}</span>
-            </Link>
-
-            <nav
-                :aria-label="area.label"
-                class="flex-1 overflow-y-auto px-3 py-3 lg:py-0"
-            >
-                <ul class="space-y-1">
-                    <li v-for="item in navItems" :key="item.route">
-                        <Link
-                            :href="route(item.route)"
-                            class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market"
-                            :class="
-                                route().current(item.current ?? item.route)
-                                    ? 'bg-board text-ink'
-                                    : 'text-board hover:bg-tarp'
-                            "
-                            :aria-current="
-                                route().current(item.current ?? item.route)
-                                    ? 'page'
-                                    : undefined
-                            "
-                        >
-                            <component
-                                :is="item.icon"
-                                class="h-5 w-5 shrink-0"
-                                aria-hidden="true"
-                            />
-                            {{ item.label }}
-                            <span
-                                v-if="countFor(item) > 0"
-                                class="tnum ml-auto min-w-6 bg-sun px-1.5 text-center text-sm text-ink"
-                            >
-                                {{ countFor(item)
-                                }}<span class="sr-only"> waiting</span>
-                            </span>
-                        </Link>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="space-y-1 border-t border-board/20 px-3 py-4">
-                <p v-if="user" class="px-3 pb-2 leading-snug">
-                    <span class="block truncate font-semibold">{{
-                        user.name
-                    }}</span>
-                    <span class="block truncate text-sm text-board/70">{{
-                        props.area === 'vendor'
-                            ? (page.props.auth.store?.name ?? '')
-                            : user.role_label
-                    }}</span>
-                </p>
                 <Link
-                    :href="route('home')"
-                    class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                    :href="route(home)"
+                    class="flex items-baseline gap-2"
+                    :aria-label="`${$page.props.appName} ${area.label} home`"
                 >
-                    <ArrowLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
-                    Back to the shop
+                    <Wordmark />
+                    <span class="font-semibold">{{ area.label }}</span>
                 </Link>
                 <button
+                    ref="menuButton"
                     type="button"
-                    class="flex h-11 w-full items-center gap-3 px-3 text-left font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
-                    @click="logOut"
+                    class="-mr-2 ml-auto flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                    aria-controls="dashboard-nav"
+                    :aria-expanded="menuOpen"
+                    @click="menuOpen = !menuOpen"
                 >
-                    <LogOut class="h-5 w-5 shrink-0" aria-hidden="true" />
-                    Log out
+                    <X v-if="menuOpen" class="h-6 w-6" aria-hidden="true" />
+                    <Menu v-else class="h-6 w-6" aria-hidden="true" />
+                    <span>Menu</span>
                 </button>
             </div>
-        </aside>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header
-                class="flex min-h-16 flex-wrap items-center gap-3 border-b border-board-line px-4 py-4 md:px-8"
+            <aside
+                id="dashboard-nav"
+                class="on-ink flex-col bg-ink text-board lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0"
+                :class="menuOpen ? 'flex' : 'hidden'"
             >
-                <h1 class="sign text-2xl">{{ title }}</h1>
-                <div v-if="$slots.actions" class="ml-auto flex gap-2">
-                    <slot name="actions" />
-                </div>
-            </header>
-
-            <main id="content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
-                <div
-                    v-if="suspended"
-                    class="mb-6 max-w-3xl border-l-4 border-ink bg-board-line/50 px-4 py-3"
-                    role="note"
+                <Link
+                    :href="route(home)"
+                    class="hidden items-baseline gap-2 px-6 pb-6 pt-6 lg:flex"
+                    :aria-label="`${$page.props.appName} ${area.label} home`"
                 >
-                    <p class="font-semibold">Your store is suspended</p>
-                    <p class="text-board-muted">
-                        Shoppers can’t see your products and no new orders come
-                        in. You can still pack, ship or cancel the orders below.
-                        <Link
-                            :href="route('sell.application')"
-                            class="font-semibold text-ink underline underline-offset-4"
-                            >Why it was suspended</Link
-                        >
+                    <Wordmark />
+                    <span class="font-semibold">{{ area.label }}</span>
+                </Link>
+
+                <nav
+                    :aria-label="area.label"
+                    class="flex-1 overflow-y-auto px-3 py-3 lg:py-0"
+                >
+                    <ul class="space-y-1">
+                        <li v-for="item in navItems" :key="item.route">
+                            <Link
+                                :href="route(item.route)"
+                                class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market"
+                                :class="
+                                    route().current(item.current ?? item.route)
+                                        ? 'bg-board text-ink'
+                                        : 'text-board hover:bg-tarp'
+                                "
+                                :aria-current="
+                                    route().current(item.current ?? item.route)
+                                        ? 'page'
+                                        : undefined
+                                "
+                            >
+                                <component
+                                    :is="item.icon"
+                                    class="h-5 w-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{ item.label }}
+                                <span
+                                    v-if="countFor(item) > 0"
+                                    class="tnum ml-auto min-w-6 bg-sun px-1.5 text-center text-sm text-ink"
+                                >
+                                    {{ countFor(item)
+                                    }}<span class="sr-only"> waiting</span>
+                                </span>
+                            </Link>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- Sticks to the bottom of the screen while the demo notice pushes the
+                 sidebar down, so Log out is always in view. -->
+                <div
+                    class="space-y-1 border-t border-board/20 bg-ink px-3 py-4 lg:sticky lg:bottom-0"
+                >
+                    <p v-if="user" class="px-3 pb-2 leading-snug">
+                        <span class="block truncate font-semibold">{{
+                            user.name
+                        }}</span>
+                        <span class="block truncate text-sm text-board/70">{{
+                            props.area === 'vendor'
+                                ? (page.props.auth.store?.name ?? '')
+                                : user.role_label
+                        }}</span>
                     </p>
+                    <Link
+                        :href="route('home')"
+                        class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                    >
+                        <ArrowLeft
+                            class="h-5 w-5 shrink-0"
+                            aria-hidden="true"
+                        />
+                        Back to the shop
+                    </Link>
+                    <button
+                        type="button"
+                        class="flex h-11 w-full items-center gap-3 px-3 text-left font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                        @click="logOut"
+                    >
+                        <LogOut class="h-5 w-5 shrink-0" aria-hidden="true" />
+                        Log out
+                    </button>
                 </div>
-                <slot />
-            </main>
+            </aside>
+
+            <div class="flex min-w-0 flex-1 flex-col">
+                <header
+                    class="flex min-h-16 flex-wrap items-center gap-3 border-b border-board-line px-4 py-4 md:px-8"
+                >
+                    <h1 class="sign text-2xl">{{ title }}</h1>
+                    <div v-if="$slots.actions" class="ml-auto flex gap-2">
+                        <slot name="actions" />
+                    </div>
+                </header>
+
+                <main id="content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
+                    <div
+                        v-if="suspended"
+                        class="mb-6 max-w-3xl border-l-4 border-ink bg-board-line/50 px-4 py-3"
+                        role="note"
+                    >
+                        <p class="font-semibold">Your store is suspended</p>
+                        <p class="text-board-muted">
+                            Shoppers can’t see your products and no new orders
+                            come in. You can still pack, ship or cancel the
+                            orders below.
+                            <Link
+                                :href="route('sell.application')"
+                                class="font-semibold text-ink underline underline-offset-4"
+                                >Why it was suspended</Link
+                            >
+                        </p>
+                    </div>
+                    <slot />
+                </main>
+            </div>
         </div>
 
         <Toaster />

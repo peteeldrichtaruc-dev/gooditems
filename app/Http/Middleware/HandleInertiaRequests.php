@@ -15,6 +15,7 @@ use App\Models\Store;
 use App\Models\SubOrder;
 use App\Rules\Turnstile;
 use App\Support\Basket;
+use App\Support\DemoBanner;
 use App\Support\Legal;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -48,6 +49,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             // The one source for the product name in UI text and titles (APP_NAME).
             'appName' => config('app.name'),
+            // The demo site notice (DEMO_MODE), or null: a strip above every layout.
+            'demoBanner' => DemoBanner::text(),
             // Who runs the market (config/gooditems.php): footer contact links.
             'contact' => fn () => Legal::contact(),
             'auth' => fn () => $this->auth($request),

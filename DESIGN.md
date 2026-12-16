@@ -465,6 +465,12 @@ Native `<dialog>` (focus trap, Escape, focus returns to the opener). Board panel
 - Client: a store fed by Inertia's `flash` event (registered once in app.ts), so toasts survive the page swap after a redirect; each layout mounts one `Toaster`.
 - A board panel with 2px ink border and lift at the bottom of the screen (full width on mobile, 24rem bottom-right from sm), newest three only. Success: tarp CircleCheck, `role=status`, leaves after 6 s, paused on hover and focus. Error: price-red CircleAlert, `role=alert`, stays until dismissed. Messages are full sentences that say what happened ("Store details saved.").
 
+### Demo site notice (`DemoBanner`)
+- Only while `DEMO_MODE` is on (`config('gooditems.demo')`, shared as `demoBanner`). A slim full-width strip above everything else on every layout: storefront (and so the auth pages), the seller and staff dashboards, and the error pages.
+- Board fill, ink text, a 1px ink bottom border, text-sm centred under a 48rem measure, no icon. Informative, not an alarm: no sun or price red. It wraps to about four lines at 375px.
+- `role="note"` with the label "Demo site notice". Not dismissible (it's a safety notice) and rendered in the server HTML, so nothing shifts on load. Never animate it.
+- In the dashboards it pushes the sticky sidebar down at the top of the page, so the sidebar's account block (name, Back to the shop, Log out) sticks to the bottom of the screen to stay in view.
+
 ### Notice (`Notice`)
 A status line inside a board: something happened ("We sent a new link") or something to know ("Your email isn't confirmed yet"). Tarp-soft fill with a 4px tarp left rule, ink text and a tarp Lucide icon (CircleCheck for success with `role=status`, Info for info). It sits above the form it belongs to. Never for errors: those go on the field (`Field`) or in a toast.
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DemoBanner from '@/Components/DemoBanner.vue';
 import SearchForm from '@/Components/SearchForm.vue';
 import Wordmark from '@/Components/Wordmark.vue';
 import { Head, usePage } from '@inertiajs/vue3';
@@ -25,6 +26,7 @@ import { computed } from 'vue';
 const props = defineProps<{
     status: 403 | 404 | 419 | 429 | 500 | 503;
     appName: string;
+    demoBanner: string | null;
 }>();
 
 interface Message {
@@ -88,6 +90,7 @@ const signedIn = computed(() => Boolean(usePage().props.auth?.user));
     </Head>
 
     <div class="flex min-h-screen flex-col bg-kraft text-ink">
+        <DemoBanner :text="demoBanner" />
         <header class="on-tarp bg-tarp text-board">
             <div
                 class="mx-auto flex max-w-market items-center px-4 pb-3 pt-4 md:px-6"

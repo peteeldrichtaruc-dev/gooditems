@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DemoBanner from '@/Components/DemoBanner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import LoadingOverlay from '@/Components/LoadingOverlay.vue';
@@ -53,6 +54,8 @@ watch(basketCount, async (now, before) => {
         >
             Skip to content
         </a>
+
+        <DemoBanner :text="$page.props.demoBanner" />
 
         <header class="on-tarp bg-tarp text-board">
             <div
