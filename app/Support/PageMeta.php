@@ -13,7 +13,8 @@ class PageMeta
 {
     /**
      * @param  array<string, string>  $extra  Additional Open Graph properties (e.g. product:price:amount).
-     * @return array{description: string, canonical: string, image: string|null, type: string, robots: string|null, extra: array<string, string>}
+     * @param  list<array<string, mixed>>  $schema  schema.org objects (App\Support\StructuredData).
+     * @return array{description: string, canonical: string, image: string|null, type: string, robots: string|null, extra: array<string, string>, json_ld: string|null}
      */
     public static function make(
         string $description,
@@ -22,6 +23,7 @@ class PageMeta
         string $type = 'website',
         bool $index = true,
         array $extra = [],
+        array $schema = [],
     ): array {
         return [
             'description' => Str::limit(trim((string) preg_replace('/\s+/u', ' ', $description)), 160),
@@ -30,6 +32,7 @@ class PageMeta
             'type' => $type,
             'robots' => $index ? null : 'noindex, follow',
             'extra' => $extra,
+            'json_ld' => StructuredData::encode($schema),
         ];
     }
 }

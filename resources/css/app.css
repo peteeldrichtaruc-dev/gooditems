@@ -292,6 +292,44 @@ html #nprogress .peg {
     }
 
     /* Inline text link: ink, underlined, the underline drops on hover. Works on kraft and board. */
+    /* Long-form legal text (Pages/Storefront/Legal.vue), from Markdown. */
+    .legal-prose {
+        @apply max-w-prose text-base leading-relaxed text-ink md:text-lg;
+    }
+    .legal-prose > * + * {
+        @apply mt-4;
+    }
+    .legal-prose h2 {
+        @apply sign mt-12 scroll-mt-24 border-t-2 border-dashed border-kraft-deep pt-8 text-3xl;
+    }
+    .legal-prose h3 {
+        @apply mt-8 text-xl font-semibold;
+    }
+    .legal-prose h2 + *,
+    .legal-prose h3 + * {
+        @apply mt-3;
+    }
+    .legal-prose ul,
+    .legal-prose ol {
+        @apply space-y-2 pl-6;
+    }
+    .legal-prose ul {
+        @apply list-disc;
+    }
+    .legal-prose ol {
+        @apply list-decimal;
+    }
+    .legal-prose li::marker {
+        @apply text-kraft-ink;
+    }
+    .legal-prose a {
+        @apply font-semibold underline underline-offset-4 hover:no-underline;
+        overflow-wrap: anywhere;
+    }
+    .legal-prose strong {
+        @apply font-semibold;
+    }
+
     .text-link {
         @apply font-semibold text-ink underline underline-offset-4 hover:no-underline;
     }

@@ -11,7 +11,7 @@
         <link rel="manifest" href="/site.webmanifest">
 
         <!-- Scripts -->
-        @routes
+        @routes(null, \Illuminate\Support\Facades\Vite::cspNonce())
         @vite(['resources/js/app.ts', "resources/js/Pages/{$page['component']}.vue"])
         {{-- SSR head (page <title>, meta) when SSR is on; the fallback title only without it. --}}
         <x-inertia::head>

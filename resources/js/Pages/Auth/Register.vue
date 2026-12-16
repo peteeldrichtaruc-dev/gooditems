@@ -103,6 +103,17 @@ const submit = async () => {
             <Button type="submit" block :loading="checking || form.processing">
                 Create account
             </Button>
+            <p class="text-sm leading-relaxed text-kraft-ink">
+                By creating an account, you confirm you’re 18 or older and agree
+                to the
+                <Link :href="route('legal.terms')" class="text-link"
+                    >Terms of Use</Link
+                >
+                and the
+                <Link :href="route('legal.privacy')" class="text-link"
+                    >Privacy Policy</Link
+                >.
+            </p>
         </form>
 
         <template #after>

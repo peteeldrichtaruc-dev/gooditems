@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
 use App\Support\PageMeta;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
@@ -43,6 +44,7 @@ class HomeController extends Controller
             'meta' => PageMeta::make(
                 description: "{$app} is a market of independent Filipino stores, each checked before it opens. Fill one basket from many stores and pay once, including cash on delivery.",
                 canonical: route('home'),
+                schema: StructuredData::home(),
             ),
             'featuredCategories' => $this->featuredCategories(),
             'featuredProducts' => StorefrontProductResource::collection($products)->resolve(),

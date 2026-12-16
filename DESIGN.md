@@ -357,6 +357,64 @@ The only way to show money. It takes integer centavos (`cents`) and renders `₱
 ### Product image (`ProductImage`)
 It has a square aspect, 600×600 dimensions, and lazy loading unless `eager`. Without a photo, or if the image fails, it shows a tinted fallback (sun, tarp, kraft or price tone) with a small Lucide icon (1/5 of the width, stroke 1.5) and a `role="img"` alt. An optional `label` adds a visible tag below the icon. `ProductBoard` passes "No photo yet" (shown only on the fallback) and uses the alt "… (no photo yet)".
 
+**Sizes (resized copies).** Every upload gets WebP copies at 400, 800 and 1600px, plus one at its own width when it's smaller (`App\Support\Media`, made by a queued job). Until they exist the original shows, so nothing ever breaks.
+- Small pictures (thumbnails in lists, baskets, orders and dashboards; logos; the gallery's thumbnail buttons) get the 400px copy straight from the server as `*_url(400)`. No `srcset` is needed.
+- Pictures that grow with the layout pass `srcset` and a `sizes` that matches the grid: product boards `(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw`; the product page's main photo `(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw`; store banners `(min-width: 1280px) 1200px, 100vw`. A new grid with different column widths writes its own `sizes`.
+- Sharing tags and structured data use the original JPEG or PNG, not a WebP copy.
+
+### Problem reports (shopper: `Pages/Account/Problems`)
+Brand register, one board form like the review form.
+- **On the order page:** each delivered parcel shows a "Report a problem · until {date}" link. Once something is reported, the link becomes the report's reason and status.
+- **Form sections, in order:** what happened (radio cards, two columns from 640px); which items (a checkbox per line, and a stepper when more than one was bought; the stepper wraps under the name on phones); a note; photos (dashed 96px "Add photo" tile, previews with a 44px remove target, up to 3); what you'd like (radio cards, each explaining how it would be paid); and for Cash on Delivery, where a refund should go (the payout-account fields). It ends with a line saying it's a request and when our team steps in.
+- **"Never arrived":** ticks every item at full quantity.
+- **Report page:** "What happens next" comes first (who has to act, and by when, with a `<time>`), then what was reported. The status badge uses sun for waiting on someone, tarp for a return in progress, and neutral once resolved.
+
+### Stall problem replies (`Pages/Vendor/Problems`)
+Product register.
+- **Where it shows:** a **Problems** sidebar item with the count waiting on the stall (a reply, or a returned item to deal with). On the seller order page, the problem sits above everything: a 2px ink border on a light sun ground while the stall has to act, a plain hairline once it doesn't.
+- **List:** tabs Needs a reply, Coming back, With our team, Resolved. "Needs a reply" sorts by deadline, and an overdue one says "Reply overdue" in price red.
+- **Reply page:** the reply comes first, then what the shopper reported (with SKUs, "1 of 2", photos) beside the parcel's money ("Still refundable") and a "So far" history.
+- **Five radio cards** (Full refund with its amount, Partial refund, Send a replacement, Ask for it back first, Decline). Picking one opens one small form under the cards; "Not now" closes it. Once a returned item is marked received, only refund and replacement remain.
+- **Cash on Delivery refunds** show the shopper's account in full in a muted box ("Send it to the shopper's GCash", the number, the name), then how it was sent and the receipt reference. Online refunds say PayMongo sends it back.
+- **Earnings:** each refund after a report is its own line: the parcel (linking to the report), what was refunded, the commission back, and what it does to the balance (−share for online, +commission for Cash on Delivery).
+
+### Staff problem decisions (`Pages/Admin/Problems`)
+Product register, for moderators and admins.
+- **List:** tabs Waiting for us (the queue, longest waiting first, "waiting 2 days"), With the stall, and Resolved. The sidebar count is what's waiting for us.
+- **Report page:** why it's here comes first, in the same 2px ink box on light sun as the stall's notice (the escalation reason, since when, and the shopper's words). Then the decision: four radio cards (Full refund with its amount, Partial refund, Replacement, Decline) in two columns, the amount and, on Cash on Delivery, the shopper's account and receipt reference, then a required reason. Below: both sides' story and the parcel's money.
+- **After deciding:** a hairline box "Decided: {resolution}" with who, when and the reason. The shopper and the stall see the reason with "This decision is final in the app."
+- **Shopper side:** a resolved report the shopper can still question ends with "Not put right? Ask our team to look" (until a date), which opens a note. A GCash or bank refund line asks "Did it arrive?" with "It arrived" and, for the stall's own refunds, "It never arrived".
+
+### Legal pages (`Pages/Storefront/Legal.vue`)
+The Terms of Use, Seller Agreement, Privacy Policy and Returns & Refunds Policy, in the Read register.
+- **Layout:**
+  - a row linking the four documents (the current one isn't a link);
+  - a sign heading, the one-line summary and "Effective {date}" ("Takes effect on {date}" in bold for an announced future version);
+  - on large screens, an "On this page" contents list in a sticky side column, with a "Questions?" email under it (privacy questions go to the Data Protection Officer, the rest to legal);
+  - the text in `.legal-prose`: a readable measure, sections as sign headings above a dashed kraft rule, discs and numbers for lists, underlined links.
+- **Text:** never typed in Vue. It's Markdown in `resources/legal`, filled in on the server from `config/gooditems.php › contact`. Emails are `mailto:` links.
+- **Print:** the navigation and contents list hide.
+- **Where people agree:**
+  - sign-up: a line under the button, with no checkbox;
+  - checkout: a line by Place order;
+  - a first store application: a required checkbox that states the commission.
+- **Returns & refunds links:** footer "Returns & refunds"; on the product page a line in the facts list ("7-day problem reporting · Returns & refunds", with a rotate icon); a sentence by Place order; "How returns and refunds work" under a parcel's report link; a line in the order email.
+  - The footer's bottom bar links all three documents and the help email.
+
+### Error pages (`Pages/Error.vue`)
+These cover 403, 404, 419, 429, 500 and 503, rendered from `bootstrap/app.php`. While `APP_DEBUG` is on, server errors keep Laravel's debug page.
+- **Layout:** a stripped storefront shell: the tarp band with the wordmark, then the awning, then one centred `board` (max-w-2xl) with the small awning.
+- **Content:** a Lucide icon (kraft-ink, stroke 1.5), a sign heading that says what happened in market words ("This stall isn't here"), and one sentence saying what to do. "Error 404" sits in small text at the bottom for support. There's no eyebrow above the heading.
+- **Actions:**
+  - 404 adds the search box.
+  - 419, 429, 500 and 503 add a sun **Try again** button that reloads.
+  - 403 adds **Log in**, only for guests.
+  - Every page has **Back to the market** as a board-coloured secondary button.
+- **Plain links:** after an error, a full page load is the safest way back, so the links are plain `<a>` tags.
+- **No shared props:** the page can't rely on them, because unknown addresses never reach the web middleware. That rules out the account menu, the basket and the aisle row. It gets `status`, `appName` and `ziggy` from the handler, and falls back to Laravel's plain page if even that fails.
+- **Indexing:** always `noindex`.
+- **Expired forms:** an expired form (419) during an Inertia visit isn't sent here; the page handles it with a toast.
+
 ### Site header and footer (`StorefrontLayout`)
 These are tarp bands with `.on-tarp`. The header holds the Wordmark (sign 3xl, board), search (md and up, or a second row on mobile unless the page has its own), and then, pinned right, the account dropdown or Log in and Basket (with a sun count badge only when the count is above 0). Header links are Barlow 600 and turn sun on hover. The awning follows, then the aisle strip (unless `aisleNav` is false). The footer has three columns: blurb in tarp-soft, then sign headings in sun. A skip link (sun, sign) is first in the tab order.
 

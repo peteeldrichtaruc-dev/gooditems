@@ -6,6 +6,7 @@ use App\Enums\ModerationAction;
 use App\Http\Controllers\Controller;
 use App\Models\ModerationLog;
 use App\Models\Payout;
+use App\Models\ProblemReport;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Setting;
@@ -30,7 +31,7 @@ class ModerationLogController extends Controller
         Gate::authorize('access-admin');
 
         $admin = $request->user()->can('manage-platform');
-        $groups = $admin ? ['stores', 'products', 'reviews', 'users', 'money'] : ['stores', 'products', 'reviews'];
+        $groups = $admin ? ['stores', 'products', 'reviews', 'problems', 'users', 'money'] : ['stores', 'products', 'reviews', 'problems'];
 
         $filters = $request->validate([
             'type' => ['nullable', Rule::in($groups)],
@@ -51,6 +52,7 @@ class ModerationLogController extends Controller
                     Product::class => ['store:id,name'],
                     Review::class => ['product:id,name,slug'],
                     Payout::class => ['store:id,name'],
+                    ProblemReport::class => ['subOrder.store:id,name'],
                 ]),
             ])
             ->latest('created_at')
@@ -78,7 +80,7 @@ class ModerationLogController extends Controller
             'logs' => $logs,
             'filters' => ['type' => $type, 'staff' => $staffId],
             'types' => collect($groups)->map(fn ($g) => ['key' => $g, 'label' => match ($g) {
-                'stores' => 'Stores', 'products' => 'Products', 'reviews' => 'Reviews', 'users' => 'Accounts', 'money' => 'Money and settings',
+                'stores' => 'Stores', 'products' => 'Products', 'reviews' => 'Reviews', 'problems' => 'Problems', 'users' => 'Accounts', 'money' => 'Money and settings',
             }])->values(),
             'staff' => $staff,
         ]);
@@ -94,6 +96,7 @@ class ModerationLogController extends Controller
             $s instanceof Product => ['label' => $s->name, 'detail' => $s->store?->name, 'href' => null],
             $s instanceof Review => ['label' => "{$s->rating}-star rating", 'detail' => $s->product?->name, 'href' => null],
             $s instanceof Payout => ['label' => Money::format($s->amount_cents).' payout', 'detail' => $s->store?->name, 'href' => route('admin.payouts.show', $s)],
+            $s instanceof ProblemReport => ['label' => 'Problem '.$s->reference(), 'detail' => $s->subOrder?->store?->name, 'href' => route('admin.problems.show', $s)],
             $s instanceof Setting => ['label' => 'Platform settings', 'detail' => null, 'href' => route('admin.settings.edit')],
             $s instanceof User => ['label' => $s->name, 'detail' => $s->email, 'href' => route('admin.users.show', $s)],
             default => ['label' => 'Something since deleted', 'detail' => null, 'href' => null],

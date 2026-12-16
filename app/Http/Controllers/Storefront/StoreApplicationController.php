@@ -6,11 +6,13 @@ use App\Enums\StoreStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\StoreApplicationRequest;
 use App\Models\Store;
+use App\Support\Commission;
+use App\Support\Legal;
+use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,6 +29,7 @@ class StoreApplicationController extends Controller
 
         return Inertia::render('Storefront/StoreApplication/Form', [
             'application' => null,
+            'commission' => Commission::percent(Commission::platformBps()),
         ]);
     }
 
@@ -37,6 +40,8 @@ class StoreApplicationController extends Controller
         $store->logo_path = $this->storeImage($request->file('logo'));
         $store->banner_path = $this->storeImage($request->file('banner'));
         $store->submitted_at = now();
+        $store->seller_terms_version = Legal::version('seller-terms');
+        $store->seller_terms_accepted_at = now();
         $store->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Application sent. We’ll email you when it’s reviewed.']);
@@ -89,7 +94,7 @@ class StoreApplicationController extends Controller
                 $old = $store->{$image.'_path'};
                 $store->{$image.'_path'} = $this->storeImage($request->file($image));
                 if ($old) {
-                    Storage::disk('public')->delete($old);
+                    Media::delete($old);
                 }
             }
         }
@@ -117,7 +122,7 @@ class StoreApplicationController extends Controller
 
     private function storeImage(?UploadedFile $file): ?string
     {
-        return $file?->store('stores', 'public') ?: null;
+        return $file?->store('stores', Media::diskName()) ?: null;
     }
 
     /** @return array<string, mixed> */
@@ -128,8 +133,8 @@ class StoreApplicationController extends Controller
             'slug' => $store->slug,
             'tagline' => $store->tagline,
             'description' => $store->description,
-            'logo_url' => $store->logoUrl(),
-            'banner_url' => $store->bannerUrl(),
+            'logo_url' => $store->logoUrl(400),
+            'banner_url' => $store->bannerUrl(1600),
             'contact_email' => $store->contact_email,
             'contact_phone' => $store->contact_phone,
             'address_street' => $store->address_street,

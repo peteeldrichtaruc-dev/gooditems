@@ -10,6 +10,9 @@ import { ref, type Component } from 'vue';
 const props = withDefaults(
     defineProps<{
         src?: string | null;
+        /** WebP copies ("url 400w, …"); the browser picks one for `sizes`. */
+        srcset?: string | null;
+        sizes?: string;
         alt: string;
         icon?: Component;
         tone?: 'sun' | 'tarp' | 'kraft' | 'price';
@@ -19,6 +22,8 @@ const props = withDefaults(
     }>(),
     {
         src: null,
+        srcset: null,
+        sizes: undefined,
         icon: undefined,
         tone: 'kraft',
         eager: false,
@@ -41,6 +46,8 @@ const tones: Record<NonNullable<typeof props.tone>, string> = {
         <img
             v-if="src && !failed"
             :src="src"
+            :srcset="srcset ?? undefined"
+            :sizes="srcset ? sizes : undefined"
             :alt="alt"
             width="600"
             height="600"

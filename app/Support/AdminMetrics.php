@@ -9,6 +9,7 @@ use App\Enums\SubOrderStatus;
 use App\Models\ModerationLog;
 use App\Models\Order;
 use App\Models\Payout;
+use App\Models\Refund;
 use App\Models\Review;
 use App\Models\Store;
 use App\Models\SubOrder;
@@ -61,7 +62,16 @@ class AdminMetrics
             ->where('orders.created_at', '>=', $from->utc())
             ->where('orders.created_at', '<', $to->utc())
             ->toBase()
-            ->get(['orders.id as order_id', 'orders.created_at', 'sub_orders.items_cents', 'sub_orders.commission_cents']);
+            // Refunds after problem reports come off the sale and the commission.
+            ->select('orders.id as order_id', 'orders.created_at')
+            ->selectRaw('sub_orders.items_cents - coalesce(r.items, 0) as items_cents, sub_orders.commission_cents - coalesce(r.commission, 0) as commission_cents')
+            ->leftJoinSub(
+                Refund::query()->where('reason', Refund::PROBLEM_REPORTED)->where('status', '!=', 'failed')
+                    ->groupBy('sub_order_id')
+                    ->selectRaw('sub_order_id, sum(items_cents) as items, sum(commission_returned_cents) as commission'),
+                'r', 'r.sub_order_id', '=', 'sub_orders.id',
+            )
+            ->get();
     }
 
     /** Money figures: admins only. */

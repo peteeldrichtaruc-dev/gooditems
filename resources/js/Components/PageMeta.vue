@@ -67,5 +67,13 @@ const card = computed(() =>
             :content="content"
         />
         <meta head-key="twitter:card" name="twitter:card" :content="card" />
+        <!-- Escaped on the server (StructuredData::encode), so it's safe as raw text. -->
+        <component
+            :is="'script'"
+            v-if="meta.json_ld"
+            head-key="ld+json"
+            type="application/ld+json"
+            >{{ meta.json_ld }}</component
+        >
     </Head>
 </template>

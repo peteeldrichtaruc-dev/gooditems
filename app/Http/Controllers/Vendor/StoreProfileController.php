@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendor\UpdateStoreProfileRequest;
+use App\Support\Media;
 use App\Support\Money;
 use App\Support\ShippingDefaults;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,8 +25,8 @@ class StoreProfileController extends Controller
                 'slug' => $store->slug,
                 'tagline' => $store->tagline,
                 'description' => $store->description,
-                'logo_url' => $store->logoUrl(),
-                'banner_url' => $store->bannerUrl(),
+                'logo_url' => $store->logoUrl(400),
+                'banner_url' => $store->bannerUrl(1600),
                 'contact_email' => $store->contact_email,
                 'contact_phone' => $store->contact_phone,
                 'address_street' => $store->address_street,
@@ -59,9 +59,9 @@ class StoreProfileController extends Controller
         foreach (['logo', 'banner'] as $image) {
             if ($request->hasFile($image)) {
                 $old = $store->{$image.'_path'};
-                $store->{$image.'_path'} = $request->file($image)->store('stores', 'public');
+                $store->{$image.'_path'} = $request->file($image)->store('stores', Media::diskName());
                 if ($old) {
-                    Storage::disk('public')->delete($old);
+                    Media::delete($old);
                 }
             }
         }

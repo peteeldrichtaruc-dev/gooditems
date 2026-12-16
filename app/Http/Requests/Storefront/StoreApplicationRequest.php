@@ -46,6 +46,8 @@ class StoreApplicationRequest extends FormRequest
 
         return [
             ...self::detailRules($store?->id),
+            // A first application must agree to the Seller Agreement; a correction already did.
+            'accept_seller_terms' => [$store ? 'nullable' : 'accepted'],
             'turnstile_token' => [new Turnstile($this->ip())],
         ];
     }
@@ -80,7 +82,10 @@ class StoreApplicationRequest extends FormRequest
 
     public function messages(): array
     {
-        return self::detailMessages();
+        return [
+            ...self::detailMessages(),
+            'accept_seller_terms.accepted' => 'Tick the box to agree to the Seller Agreement.',
+        ];
     }
 
     /** Problem plus fix, in plain words (DESIGN.md › Form field). */

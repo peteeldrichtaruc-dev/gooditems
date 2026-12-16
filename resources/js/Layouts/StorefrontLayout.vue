@@ -138,6 +138,10 @@ watch(basketCount, async (now, before) => {
                                     :href="route('account.reviews.index')"
                                     >Your reviews</DropdownLink
                                 >
+                                <DropdownLink
+                                    :href="route('account.problems.index')"
+                                    >Problem reports</DropdownLink
+                                >
                                 <button
                                     type="button"
                                     class="block w-full px-4 py-2.5 text-start text-base leading-5 text-ink transition-colors hover:bg-sun/40 focus:outline-none focus-visible:bg-sun/60"
@@ -316,12 +320,54 @@ watch(basketCount, async (now, before) => {
                 </nav>
             </div>
             <div class="border-t border-tarp-deep">
-                <p
-                    class="mx-auto max-w-market px-4 py-4 text-sm text-tarp-soft md:px-6"
+                <div
+                    class="mx-auto flex max-w-market flex-col gap-3 px-4 py-4 text-sm text-tarp-soft md:flex-row md:items-center md:justify-between md:px-6"
                 >
-                    © 2026 {{ $page.props.appName }} · Ships within the
-                    Philippines · Prices in ₱ (PHP)
-                </p>
+                    <p>
+                        © 2026 {{ $page.props.contact.legal_name }} · Ships
+                        within the Philippines · Prices in ₱ (PHP)
+                    </p>
+                    <nav aria-label="Policies and help">
+                        <ul class="flex flex-wrap gap-x-5 gap-y-2">
+                            <li>
+                                <Link
+                                    :href="route('legal.terms')"
+                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    >Terms</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('legal.seller-terms')"
+                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    >Seller agreement</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('legal.privacy')"
+                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    >Privacy</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('legal.refunds')"
+                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    >Returns &amp; refunds</Link
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    :href="`mailto:${$page.props.contact.support_email}`"
+                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    >Help:
+                                    {{ $page.props.contact.support_email }}</a
+                                >
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </footer>
 

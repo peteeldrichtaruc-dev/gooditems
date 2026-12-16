@@ -22,7 +22,8 @@ class StorefrontProductResource extends JsonResource
             'name' => $this->name,
             'price_cents' => $this->price_cents,
             'stock' => $this->stock,
-            'image_url' => $this->primaryImage?->url(),
+            'image_url' => $this->primaryImage?->url(800),
+            'image_srcset' => $this->primaryImage?->srcset(),
             'rating' => $this->ratingSummary(),
             // Subcategories borrow their aisle's icon.
             'category_icon' => ($this->category?->icon ?? $this->category?->parent?->icon)?->value,

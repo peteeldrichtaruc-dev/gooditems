@@ -58,6 +58,18 @@ class SubOrder extends Model
         return $this->belongsTo(Store::class);
     }
 
+    /** @return HasMany<ProblemReport, $this> */
+    public function problemReports(): HasMany
+    {
+        return $this->hasMany(ProblemReport::class)->latest('id');
+    }
+
+    /** @return HasMany<Refund, $this> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+
     /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {

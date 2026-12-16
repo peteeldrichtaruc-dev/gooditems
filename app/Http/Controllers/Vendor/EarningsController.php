@@ -7,6 +7,7 @@ use App\Enums\PayoutStatus;
 use App\Enums\SubOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Payout;
+use App\Models\Refund;
 use App\Models\SubOrder;
 use App\Support\Commission;
 use App\Support\StoreEarnings;
@@ -61,6 +62,19 @@ class EarningsController extends Controller
                     'decided_at' => $payout->decided_at?->toIso8601String(),
                 ]),
             ],
+            // Each refund after a problem report, as its own line.
+            'refunds' => StoreEarnings::refunds($store)
+                ->select('refunds.*', 'sub_orders.number as parcel_number', 'orders.payment_method as order_payment_method')
+                ->orderByDesc('refunds.id')->limit(20)->get()
+                ->map(fn (Refund $refund) => [
+                    'id' => $refund->id,
+                    'parcel' => $refund->parcel_number,
+                    'problem_id' => $refund->problem_report_id,
+                    'online' => $refund->order_payment_method === PaymentMethod::Online->value,
+                    'amount_cents' => $refund->amount_cents,
+                    'commission_returned_cents' => $refund->commission_returned_cents,
+                    'created_at' => $refund->created_at->toIso8601String(),
+                ]),
             'rate' => Commission::percent(Commission::bpsFor($store)),
             'tab' => $tab,
             'account' => $account ? ['label' => $account->label(), 'account_name' => $account->account_name] : null,

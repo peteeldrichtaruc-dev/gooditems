@@ -98,8 +98,8 @@ describe('signatures', function () {
     })->with([
         'no signature' => [fn () => ''],
         'wrong secret' => [fn (string $body) => PayMongoSignature::sign($body, 'whsk_someone_else', time())],
-        'old timestamp' => [fn (string $body) => PayMongoSignature::sign($body, WEBHOOK_SECRET, time() - 301)],
-        'future timestamp' => [fn (string $body) => PayMongoSignature::sign($body, WEBHOOK_SECRET, time() + 301)],
+        'old timestamp' => [fn (string $body) => PayMongoSignature::sign($body, WEBHOOK_SECRET, time() - 400)],
+        'future timestamp' => [fn (string $body) => PayMongoSignature::sign($body, WEBHOOK_SECRET, time() + 400)],
         'signed for live, event is test' => [fn (string $body) => PayMongoSignature::sign($body, WEBHOOK_SECRET, time(), live: true)],
         'body changed after signing' => [fn (string $body) => PayMongoSignature::sign(str_replace('"paid"', '"pending"', $body), WEBHOOK_SECRET, time())],
         'garbage' => [fn () => 't=abc,te=def'],

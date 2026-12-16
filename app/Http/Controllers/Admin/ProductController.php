@@ -57,7 +57,7 @@ class ProductController extends Controller
                     'category' => $product->category?->name,
                     'price_cents' => $product->price_cents,
                     'stock' => $product->stock,
-                    'image_url' => $product->primaryImage?->url(),
+                    'image_url' => $product->primaryImage?->url(400),
                     'store' => ['id' => $product->store->id, 'name' => $product->store->name, 'slug' => $product->store->slug],
                     'published_at' => $product->published_at?->toIso8601String(),
                 ])->all(),

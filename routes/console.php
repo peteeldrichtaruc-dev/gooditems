@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 // Online orders not paid in time give their stock back.
 Schedule::command('orders:expire-unpaid')->everyMinute()->withoutOverlapping();
+// Problem reports the stall didn't answer, or returns it didn't confirm, go to staff.
+Schedule::command('problems:escalate-overdue')->everyMinute()->withoutOverlapping();
+// GCash and bank refunds count as received when the shopper doesn't answer in time.
+Schedule::command('problems:confirm-refunds')->hourly()->withoutOverlapping();

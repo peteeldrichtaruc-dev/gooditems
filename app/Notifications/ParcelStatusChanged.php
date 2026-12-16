@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Enums\SubOrderStatus;
+use App\Models\ProblemReport;
 use App\Models\SubOrder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -79,9 +80,13 @@ class ParcelStatusChanged extends Notification implements ShouldQueue
         $store = $this->subOrder->store;
         $contact = collect([$store->contact_email, $store->contact_phone])->filter()->implode(' or ');
 
-        return $contact !== ''
-            ? "If it hasn’t reached you, contact {$store->name} at {$contact}."
-            : "If it hasn’t reached you, contact {$store->name} through their store page.";
+        $deadline = ProblemReport::reportDeadline($this->subOrder)?->timezone(config('app.timezone'))->format('F j');
+
+        return 'Something wrong with it, or it never came? Report a problem from your order page'
+            .($deadline ? " by {$deadline}" : '').'. '
+            .($contact !== ''
+                ? "You can also reach {$store->name} at {$contact}."
+                : "You can also reach {$store->name} through their store page.");
     }
 
     private function othersStillComing(): bool

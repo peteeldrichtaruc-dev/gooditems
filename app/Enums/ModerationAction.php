@@ -12,6 +12,7 @@ enum ModerationAction: string
     case PayoutPaid = 'payout.paid';
     case PayoutDeclined = 'payout.declined';
     case ReviewHidden = 'review.hidden';
+    case ProblemDecided = 'problem.decided';
     case StoreSuspended = 'store.suspended';
     case StoreReinstated = 'store.reinstated';
     case UserSuspended = 'user.suspended';
@@ -32,6 +33,7 @@ enum ModerationAction: string
             self::StoreApproved, self::StoreRejected, self::StoreSuspended, self::StoreReinstated => 'stores',
             self::ProductUnpublished => 'products',
             self::ReviewHidden => 'reviews',
+            self::ProblemDecided => 'problems',
             self::CommissionChanged, self::StoreCommissionChanged, self::PayoutPaid, self::PayoutDeclined, self::ShippingDefaultsChanged => 'money',
             self::UserSuspended, self::UserReinstated, self::RoleChanged => 'users',
         };
@@ -60,6 +62,7 @@ enum ModerationAction: string
             self::PayoutPaid => 'Paid the payout',
             self::PayoutDeclined => 'Declined the payout',
             self::ReviewHidden => 'Hid the review',
+            self::ProblemDecided => 'Decided the problem report',
             self::StoreSuspended => 'Suspended the store',
             self::StoreReinstated => 'Reinstated the store',
             self::UserSuspended => 'Suspended the account',

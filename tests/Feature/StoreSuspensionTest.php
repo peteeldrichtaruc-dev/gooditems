@@ -217,7 +217,7 @@ describe('the moderation log', function () {
                 ->where('logs.data.0.subject.detail', $store->name)
                 ->where('logs.data.1.action', 'store.approved')
                 ->where('logs.data.1.actor', 'Ana Admin')
-                ->has('types', 5));
+                ->has('types', 6));
     });
 
     it('never shows moderators money decisions', function () {
@@ -232,7 +232,7 @@ describe('the moderation log', function () {
         $this->actingAs($moderator)->get('/admin/log')
             ->assertInertia(fn (Assert $page) => $page->has('logs.data', 1)
                 ->where('logs.data.0.action', 'store.approved')
-                ->has('types', 3)
+                ->has('types', 4)
                 ->where('staff', [['id' => $moderator->id, 'name' => $moderator->name]]));
         $this->actingAs($moderator)->get('/admin/log?type=money')->assertSessionHasErrors('type');
         $this->actingAs($moderator)->get("/admin/stores/{$store->id}")

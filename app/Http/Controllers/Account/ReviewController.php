@@ -42,7 +42,7 @@ class ReviewController extends Controller
             'toRate' => $toRate->map(fn (OrderItem $i) => [
                 'id' => $i->id,
                 'name' => $i->product_name,
-                'image_url' => $i->product?->primaryImage?->url(),
+                'image_url' => $i->product?->primaryImage?->url(400),
                 'category_icon' => ($i->product?->category?->icon ?? $i->product?->category?->parent?->icon)?->value,
                 'delivered_at' => $i->subOrder->delivered_at?->timezone('Asia/Manila')->format('j M Y'),
             ])->values(),
@@ -50,7 +50,7 @@ class ReviewController extends Controller
                 'id' => $r->id,
                 'name' => $r->orderItem->product_name,
                 'slug' => $r->product->isVisible() ? $r->product->slug : null,
-                'image_url' => $r->product->primaryImage?->url(),
+                'image_url' => $r->product->primaryImage?->url(400),
                 'category_icon' => ($r->product->category?->icon ?? $r->product->category?->parent?->icon)?->value,
                 'rating' => $r->rating,
                 'body' => $r->body,
@@ -71,7 +71,7 @@ class ReviewController extends Controller
             'item' => [
                 'id' => $item->id,
                 'name' => $item->product_name,
-                'image_url' => $item->product->primaryImage?->url(),
+                'image_url' => $item->product->primaryImage?->url(400),
                 'category_icon' => ($item->product->category?->icon ?? $item->product->category?->parent?->icon)?->value,
                 'store_name' => $item->product->store->name,
                 'order_number' => $item->subOrder->order->number,

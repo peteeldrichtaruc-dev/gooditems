@@ -8,13 +8,13 @@ use App\Http\Requests\Vendor\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Support\Media;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -69,7 +69,7 @@ class ProductController extends Controller
                     'price_cents' => $product->price_cents,
                     'stock' => $product->stock,
                     'stock_state' => $product->stockState(),
-                    'image_url' => $product->primaryImage?->url(),
+                    'image_url' => $product->primaryImage?->url(400),
                     'unpublished_by_staff' => $product->unpublished_reason !== null,
                 ])->all(),
             ],
@@ -129,7 +129,7 @@ class ProductController extends Controller
                 'unpublished_at' => $product->unpublished_at?->toIso8601String(),
                 'images' => $product->images->map(fn (ProductImage $image) => [
                     'id' => $image->id,
-                    'url' => $image->url(),
+                    'url' => $image->url(400),
                     'alt' => $image->alt ?? '',
                 ])->all(),
             ],
@@ -164,7 +164,7 @@ class ProductController extends Controller
 
         $paths = $product->images()->pluck('path')->all();
         $product->delete();
-        Storage::disk('public')->delete($paths);
+        Media::delete($paths);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Deleted {$product->name}."]);
 
@@ -215,20 +215,20 @@ class ProductController extends Controller
                     $image->update(['position' => $position, 'alt' => $alt]);
                     $kept[] = $image->id;
                 } elseif (($entry['file'] ?? null) instanceof UploadedFile) {
-                    $path = $entry['file']->store("products/{$product->id}", 'public');
+                    $path = $entry['file']->store("products/{$product->id}", Media::diskName());
                     $stored[] = $path;
                     $kept[] = $product->images()->create(['path' => $path, 'alt' => $alt, 'position' => $position])->id;
                 }
             }
         } catch (\Throwable $e) {
-            Storage::disk('public')->delete($stored);
+            Media::delete($stored);
             throw $e;
         }
 
         $removed = $existing->except($kept);
         if ($removed->isNotEmpty()) {
             ProductImage::whereKey($removed->modelKeys())->delete();
-            DB::afterCommit(fn () => Storage::disk('public')->delete($removed->pluck('path')->all()));
+            DB::afterCommit(fn () => Media::delete($removed->pluck('path')->all()));
         }
     }
 

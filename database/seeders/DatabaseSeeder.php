@@ -3,10 +3,15 @@
 namespace Database\Seeders;
 
 use App\Actions\Payments\ExpireUnpaidOrder;
+use App\Actions\Problems\EscalateProblem;
 use App\Enums\ModerationAction;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
+use App\Enums\ProblemOutcome;
+use App\Enums\ProblemReason;
+use App\Enums\ProblemResolution;
+use App\Enums\ProblemStatus;
 use App\Enums\ProductStatus;
 use App\Enums\SubOrderStatus;
 use App\Models\Address;
@@ -14,6 +19,7 @@ use App\Models\Category;
 use App\Models\ModerationLog;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\ProblemReport;
 use App\Models\Product;
 use App\Models\Refund;
 use App\Models\Review;
@@ -21,12 +27,12 @@ use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
 use App\Support\Commission;
+use App\Support\Media;
 use App\Support\StoreEarnings;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -111,6 +117,9 @@ class DatabaseSeeder extends Seeder
         $this->seedOrders($shopper, $customers);
         $this->seedReviews($shopper);
         $this->seedAccounts($admin, $moderator);
+
+        // Model events are off while seeding, so queue the photos' WebP copies here.
+        $this->command->call('images:variants');
 
         // One product the moderator took down, so Habi Lane's seller sees the notice.
         $towels = Product::where('sku', 'HL-TWL-2')->firstOrFail();
@@ -244,6 +253,10 @@ class DatabaseSeeder extends Seeder
         // Older online orders Luwad delivered: the money its payouts come from.
         $orders[] = [$customers[2]->addresses()->firstOrFail(), 20, ['LS-PLT-26' => 3, 'LS-MUG-ASH' => 2], ['luwad-studio' => SubOrderStatus::Delivered], ['paid', 'card']];
         $orders[] = [$customers[0]->addresses()->firstOrFail(), 15, ['LS-BWL-24' => 2], ['luwad-studio' => SubOrderStatus::Delivered], ['paid', 'gcash']];
+        // Problem reports (seedProblems): a mug that arrived chipped, and a runner
+        // a customer says isn't as described.
+        $orders[] = [$home, 4, ['LS-MUG-ASH' => 2], ['luwad-studio' => SubOrderStatus::Delivered]];
+        $orders[] = [$customers[0]->addresses()->firstOrFail(), 6, ['HL-RUN-BIN' => 1], ['habi-lane' => SubOrderStatus::Delivered]];
         // The month before, so the staff overview has a period to compare with.
         $orders[] = [$customers[3]->addresses()->firstOrFail(), 38, ['HL-POU-COIN' => 2], ['habi-lane' => SubOrderStatus::Delivered]];
         $orders[] = [$customers[4]->addresses()->firstOrFail(), 44, ['SL-SOAP-CAL' => 3, 'LS-MUG-ASH' => 1], ['sabon-ni-lola' => SubOrderStatus::Delivered, 'luwad-studio' => SubOrderStatus::Delivered]];
@@ -321,6 +334,8 @@ class DatabaseSeeder extends Seeder
             'type' => 'gcash', 'account_name' => 'Lola Remedios Cruz', 'account_number' => '09189876543',
         ]);
 
+        // Refunds first: payouts are sized from what's left.
+        $this->seedProblems($shopper, $customers);
         $this->seedPayouts();
     }
 
@@ -398,6 +413,96 @@ class DatabaseSeeder extends Seeder
      * Account history for /admin/users: the moderator's promotion, and one
      * shopper suspended (log in as suspended@gooditems.test to see the refusal).
      */
+    /**
+     * Four problem reports, one in each place it can sit: the shopper's open
+     * report waiting for Luwad, one Habi Lane didn't answer (with our team), an
+     * online refund Luwad sent, and a GCash refund Sabon ni Lola sent that the
+     * customer hasn't confirmed yet. Written as finished records, no emails.
+     *
+     * @param  Collection<int, User>  $customers
+     */
+    private function seedProblems(User $shopper, Collection $customers): void
+    {
+        $parcel = fn (User $buyer, string $store, string $sku) => SubOrder::query()
+            ->with('items', 'order.payment')
+            ->whereHas('order', fn ($q) => $q->where('user_id', $buyer->id))
+            ->whereHas('store', fn ($q) => $q->where('slug', $store))
+            ->whereHas('items', fn ($q) => $q->where('sku', $sku))
+            ->where('status', SubOrderStatus::Delivered)
+            ->latest('id')->firstOrFail();
+        $report = function (SubOrder $sub, string $sku, int $quantity, array $attributes, Carbon $at) {
+            $report = (new ProblemReport)->forceFill([
+                'sub_order_id' => $sub->id, 'user_id' => $sub->order->user_id, 'wanted' => ProblemOutcome::Refund,
+                'reply_due_at' => $at->copy()->addDays(ProblemReport::REPLY_DAYS), ...$attributes,
+                'created_at' => $at, 'updated_at' => $at,
+            ]);
+            $report->save();
+            $report->items()->create(['order_item_id' => $sub->items->firstWhere('sku', $sku)->id, 'quantity' => $quantity]);
+
+            return $report;
+        };
+        $refund = function (ProblemReport $report, SubOrder $sub, string $sku, int $quantity, array $attributes, Carbon $at) {
+            $items = $sub->items->firstWhere('sku', $sku)->unit_price_cents * $quantity;
+            $refund = (new Refund)->forceFill([
+                'sub_order_id' => $sub->id, 'problem_report_id' => $report->id,
+                'amount_cents' => $items, 'items_cents' => $items, 'shipping_cents' => 0,
+                'commission_returned_cents' => Commission::of($items, $sub->commission_bps),
+                'reason' => Refund::PROBLEM_REPORTED, ...$attributes,
+                'created_at' => $at, 'updated_at' => $at,
+            ]);
+            $refund->save();
+
+            return $refund;
+        };
+
+        // 1. Open: the shopper's mug arrived chipped; Luwad has until the day after tomorrow.
+        $mugs = $parcel($shopper, 'luwad-studio', 'LS-MUG-ASH');
+        $report($mugs, 'LS-MUG-ASH', 1, [
+            'reason' => ProblemReason::Damaged, 'status' => ProblemStatus::Open,
+            'note' => 'One of the two mugs has a chip on the rim, about the size of a fingernail. The box looked fine from outside, so it probably happened before packing.',
+            'refund_account_type' => 'gcash', 'refund_account_name' => 'Lia Mendoza', 'refund_account_number' => '09171234567',
+        ], now()->subHours(20));
+
+        // 2. With our team: Habi Lane didn't reply in time.
+        $runner = $parcel($customers[0], 'habi-lane', 'HL-RUN-BIN');
+        $at = $runner->delivered_at->copy()->addHours(2);
+        $report($runner, 'HL-RUN-BIN', 1, [
+            'reason' => ProblemReason::NotAsDescribed, 'status' => ProblemStatus::Escalated,
+            'note' => 'The listing says 180 cm, but it measures 150 cm end to end, and the colour is much darker than the photos.',
+            'refund_account_type' => 'bank', 'refund_bank_name' => 'BPI', 'refund_account_name' => $customers[0]->name, 'refund_account_number' => '3149012345',
+            'escalated_at' => $at->copy()->addDays(ProblemReport::REPLY_DAYS), 'escalation_reason' => EscalateProblem::STALL_NO_REPLY,
+        ], $at);
+
+        // 3. Resolved online: one cracked plate, refunded through PayMongo.
+        $plates = $parcel($customers[2], 'luwad-studio', 'LS-PLT-26');
+        $at = $plates->delivered_at->copy()->addDay();
+        $cracked = $report($plates, 'LS-PLT-26', 1, [
+            'reason' => ProblemReason::Damaged, 'status' => ProblemStatus::Resolved, 'resolution' => ProblemResolution::PartiallyRefunded,
+            'note' => 'One of the three plates came cracked in two. The other plates and the mugs are perfect.',
+            'stall_response' => 'partial_refund', 'stall_note' => 'So sorry about that. We’ve refunded the plate and we’ll double-box plates from now on.',
+            'responded_at' => $at->copy()->addHours(6), 'resolved_at' => $at->copy()->addHours(6),
+        ], $at);
+        $sent = $refund($cracked, $plates, 'LS-PLT-26', 1, [
+            'payment_id' => $plates->order->payment->id, 'method' => Refund::METHOD_PAYMONGO, 'from_platform' => true,
+            'provider_refund_id' => 'ref_seed_'.Str::lower(Str::random(16)), 'status' => 'succeeded',
+        ], $at->copy()->addHours(6));
+        $plates->order->payment->increment('refunded_cents', $sent->amount_cents);
+
+        // 4. Resolved Cash on Delivery: the wrong soap; Sabon ni Lola sent GCash, not confirmed yet.
+        $soap = $parcel($customers[1], 'sabon-ni-lola', 'SL-SOAP-CAL');
+        $at = $soap->delivered_at->copy()->addHours(5);
+        $wrong = $report($soap, 'SL-SOAP-CAL', 1, [
+            'reason' => ProblemReason::WrongItem, 'status' => ProblemStatus::Resolved, 'resolution' => ProblemResolution::PartiallyRefunded,
+            'note' => 'I ordered calamansi soap but one of the bars is oatmeal. Happy to keep it if I can get that one refunded.',
+            'refund_account_type' => 'gcash', 'refund_account_name' => $customers[1]->name, 'refund_account_number' => '09281234567',
+            'stall_response' => 'partial_refund', 'stall_note' => 'Our mistake, sorry! Keep the oatmeal bar. We’ve sent the calamansi one back to you by GCash.',
+            'responded_at' => $at->copy()->addDay(), 'resolved_at' => $at->copy()->addDay(),
+        ], $at);
+        $refund($wrong, $soap, 'SL-SOAP-CAL', 1, [
+            'method' => Refund::METHOD_GCASH, 'reference' => '7012 334 918', 'from_platform' => false, 'status' => 'sent',
+        ], $at->copy()->addDay());
+    }
+
     private function seedAccounts(User $admin, User $moderator): void
     {
         $log = ModerationLog::record($admin, ModerationAction::RoleChanged, $moderator, 'From Customer to Moderator.');
@@ -489,7 +594,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedProducts(): void
     {
-        Storage::disk('public')->deleteDirectory('products');
+        Media::disk()->deleteDirectory('products');
 
         // [store, name, category, price, compare-at, stock, sku, published?, photos]
         $products = [
@@ -536,7 +641,7 @@ class DatabaseSeeder extends Seeder
 
             for ($n = 0; $n < $photos; $n++) {
                 $path = "products/{$product->id}/seed-{$n}.jpg";
-                Storage::disk('public')->put($path, $this->tile($tints[$categorySlug], $n));
+                Media::disk()->put($path, $this->tile($tints[$categorySlug], $n));
                 $product->images()->create(['path' => $path, 'position' => $n, 'alt' => null]);
             }
         }

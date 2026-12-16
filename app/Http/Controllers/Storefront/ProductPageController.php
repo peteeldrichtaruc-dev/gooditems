@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StorefrontProductResource;
+use App\Models\ProblemReport;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
 use App\Support\Basket;
 use App\Support\PageMeta;
+use App\Support\StructuredData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -37,6 +39,12 @@ class ProductPageController extends Controller
         $aisle = $category?->parent ?? $category;
 
         $app = config('app.name');
+        $trail = [
+            ['name' => $app, 'url' => route('home')],
+            ...collect([$category?->parent, $category])->filter()
+                ->map(fn ($c) => ['name' => $c->name, 'url' => route('categories.show', $c->slug)])->values()->all(),
+            ['name' => $product->name, 'url' => route('products.show', $product->slug)],
+        ];
         $meta = PageMeta::make(
             description: $product->description ?: "{$product->name}, sold by {$product->store->name} at {$app}.",
             canonical: route('products.show', $product->slug),
@@ -47,6 +55,7 @@ class ProductPageController extends Controller
                 'product:price:currency' => 'PHP',
                 'product:availability' => $product->stock > 0 ? 'in stock' : 'out of stock',
             ],
+            schema: StructuredData::product($product, $trail),
         );
 
         return Inertia::render('Storefront/Product', [
@@ -60,7 +69,9 @@ class ProductPageController extends Controller
                 'stock' => $product->stock,
                 'category_icon' => $aisle?->icon?->value,
                 'images' => $product->images->map(fn (ProductImage $image, int $i) => [
-                    'url' => $image->url(),
+                    'url' => $image->url(1600),
+                    'srcset' => $image->srcset(),
+                    'thumb_url' => $image->url(400),
                     // Sellers may skip the description; the name (and position) stands in.
                     'alt' => $image->alt ?: ($i === 0 ? $product->name : "{$product->name}, photo ".($i + 1)),
                 ])->all(),
@@ -71,7 +82,7 @@ class ProductPageController extends Controller
                     'name' => $product->store->name,
                     'stall' => $product->store->stall_number,
                     'town' => $product->store->town(),
-                    'logo_url' => $product->store->logoUrl(),
+                    'logo_url' => $product->store->logoUrl(400),
                     'shipping_fee_cents' => $product->store->shipping_fee_cents,
                 ],
             ],
@@ -86,6 +97,7 @@ class ProductPageController extends Controller
                 'breakdown' => $this->breakdown($product),
             ] : null,
             'reviews' => Inertia::defer(fn () => $this->reviews($product, $request)),
+            'reportDays' => ProblemReport::REPORT_DAYS,
             'can' => [
                 // The seller sees "This is your product" instead of the buy area.
                 'edit' => $canEdit,

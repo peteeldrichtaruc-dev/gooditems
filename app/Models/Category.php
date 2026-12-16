@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\CategoryIcon;
+use App\Models\Concerns\HasImageVariants;
+use App\Support\Media;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +12,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * A product category, one level deep: top-level categories are the storefront's
@@ -22,11 +23,14 @@ class Category extends Model
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
+    use HasImageVariants;
+
     protected function casts(): array
     {
         return [
             'icon' => CategoryIcon::class,
             'position' => 'integer',
+            'image_variants' => 'array',
         ];
     }
 
@@ -60,9 +64,14 @@ class Category extends Model
         return self::query()->where('parent_id', $parentId);
     }
 
-    public function imageUrl(): ?string
+    public static function imageColumns(): array
     {
-        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+        return ['image_path' => 'image_variants'];
+    }
+
+    public function imageUrl(?int $width = null): ?string
+    {
+        return Media::url($this->image_path, $this->image_variants, $width);
     }
 
     /** @return HasMany<Product, $this> */

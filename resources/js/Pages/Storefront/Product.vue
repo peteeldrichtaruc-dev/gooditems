@@ -20,6 +20,7 @@ import {
     Clock,
     MapPin,
     Pencil,
+    RotateCcw,
     ShoppingBasket,
     Store,
     Truck,
@@ -116,6 +117,8 @@ function addToBasket() {
                     <div class="board overflow-hidden">
                         <ProductImage
                             :src="photo?.url"
+                            :srcset="photo?.srcset"
+                            sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
                             :alt="
                                 photo?.alt ?? `${product.name} (no photo yet)`
                             "
@@ -145,7 +148,7 @@ function addToBasket() {
                                 @click="shown = i"
                             >
                                 <img
-                                    :src="image.url"
+                                    :src="image.thumb_url"
                                     alt=""
                                     width="80"
                                     height="80"
@@ -377,6 +380,20 @@ function addToBasket() {
                             />
                             Stall checked by {{ $page.props.appName }}
                         </li>
+                        <li class="flex items-start gap-2">
+                            <RotateCcw
+                                class="mt-0.5 h-5 w-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span
+                                >{{ reportDays }}-day problem reporting ·
+                                <Link
+                                    :href="route('legal.refunds')"
+                                    class="text-link text-ink"
+                                    >Returns &amp; refunds</Link
+                                ></span
+                            >
+                        </li>
                     </ul>
 
                     <section
@@ -483,6 +500,7 @@ function addToBasket() {
                                 :store-name="item.store.name"
                                 :stall="item.store.stall"
                                 :image-src="item.image_url"
+                                :image-srcset="item.image_srcset"
                                 :rating="item.rating"
                                 :icon="categoryIcon(item.category_icon)"
                                 :tone="tones[i % tones.length]"

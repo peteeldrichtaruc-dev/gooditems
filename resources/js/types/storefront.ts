@@ -48,6 +48,8 @@ export interface StorefrontProduct {
     price_cents: number;
     stock: number;
     image_url: string | null;
+    /** WebP copies for <img srcset>; null until they're made. */
+    image_srcset: string | null;
     rating: RatingSummary | null;
     category_icon: CategoryIcon | null;
     store: StallRef;
@@ -76,6 +78,7 @@ export interface HomePageProps {
 
 export interface ProductPageProps {
     meta: PageMeta;
+    reportDays: number;
     product: {
         slug: string;
         name: string;
@@ -84,7 +87,12 @@ export interface ProductPageProps {
         compare_at_cents: number | null;
         stock: number;
         category_icon: CategoryIcon | null;
-        images: { url: string; alt: string }[];
+        images: {
+            url: string;
+            srcset: string | null;
+            thumb_url: string;
+            alt: string;
+        }[];
         trail: { name: string; slug: string }[];
         store: {
             slug: string;
@@ -145,6 +153,8 @@ export interface PageMeta {
     type: 'website' | 'product' | 'profile';
     robots: string | null;
     extra: Record<string, string>;
+    /** schema.org JSON-LD, already escaped for a <script> tag. */
+    json_ld: string | null;
 }
 
 export interface BasketLine {

@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutStatus;
 use App\Enums\SubOrderStatus;
+use App\Models\Refund;
 use App\Models\Store;
 use App\Models\SubOrder;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,8 +39,25 @@ class StoreEarnings
     }
 
     /**
+     * Refunds made on delivered parcels after a problem report, failed ones left out.
+     * They come off what the stall earned; the commission on them comes back.
+     *
+     * @return Builder<Refund>
+     */
+    public static function refunds(Store $store): Builder
+    {
+        return Refund::query()
+            ->where('refunds.reason', Refund::PROBLEM_REPORTED)
+            ->where('refunds.status', '!=', 'failed')
+            ->join('sub_orders', 'sub_orders.id', '=', 'refunds.sub_order_id')
+            ->join('orders', 'orders.id', '=', 'sub_orders.order_id')
+            ->where('sub_orders.store_id', $store->id);
+    }
+
+    /**
      * @return array{available_cents: int, pending_cents: int, cod_owed_cents: int, cod_pending_cents: int,
-     *     sales_cents: int, commission_cents: int, requested_cents: int, paid_out_cents: int, balance_cents: int}
+     *     sales_cents: int, commission_cents: int, refunded_cents: int, commission_returned_cents: int,
+     *     requested_cents: int, paid_out_cents: int, balance_cents: int}
      */
     public static function summary(Store $store): array
     {
@@ -57,8 +75,18 @@ class StoreEarnings
             [$online, $delivered, $online, $delivered, $cod, $delivered, $cod, $delivered, $delivered, $delivered],
         )->first();
 
-        $available = (int) $row->available;
-        $codOwed = (int) $row->cod_owed;
+        // Refunds Gooditems sent (online, or decided by staff) take the stall's share
+        // off what's available. Cash on Delivery refunds the stall sent itself: only
+        // the commission on them comes back, as less owed.
+        $refunds = self::refunds($store)->toBase()->selectRaw(
+            'coalesce(sum(refunds.amount_cents), 0) as refunded,
+             coalesce(sum(refunds.commission_returned_cents), 0) as returned,
+             coalesce(sum(case when refunds.from_platform then refunds.amount_cents - refunds.commission_returned_cents else 0 end), 0) as online_net,
+             coalesce(sum(case when refunds.from_platform then 0 else refunds.commission_returned_cents end), 0) as cod_returned',
+        )->first();
+
+        $available = (int) $row->available - (int) $refunds->online_net;
+        $codOwed = (int) $row->cod_owed - (int) $refunds->cod_returned;
         $payouts = $store->payouts()->toBase()
             ->selectRaw('coalesce(sum(case when status = ? then amount_cents else 0 end), 0) as requested, coalesce(sum(case when status = ? then amount_cents else 0 end), 0) as paid',
                 [PayoutStatus::Requested->value, PayoutStatus::Paid->value])
@@ -72,7 +100,9 @@ class StoreEarnings
             'cod_owed_cents' => $codOwed,
             'cod_pending_cents' => (int) $row->cod_pending,
             'sales_cents' => (int) $row->sales,
-            'commission_cents' => (int) $row->commission,
+            'commission_cents' => (int) $row->commission - (int) $refunds->returned,
+            'refunded_cents' => (int) $refunds->refunded,
+            'commission_returned_cents' => (int) $refunds->returned,
             'requested_cents' => $requested,
             'paid_out_cents' => $paidOut,
             'balance_cents' => $available - $codOwed - $requested - $paidOut,

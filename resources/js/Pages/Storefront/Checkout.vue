@@ -544,6 +544,18 @@ async function placeOrder() {
                             :error="form.errors.turnstile_token"
                             action="checkout"
                         />
+                        <p class="text-sm leading-relaxed text-board-muted">
+                            By placing this order, you agree to the
+                            <Link :href="route('legal.terms')" class="text-link"
+                                >Terms of Use</Link
+                            >. Each stall sells and ships its own items.
+                            Something wrong when it arrives? See
+                            <Link
+                                :href="route('legal.refunds')"
+                                class="text-link"
+                                >Returns &amp; refunds</Link
+                            >.
+                        </p>
                         <Button
                             type="submit"
                             class="w-full"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Enums\ProblemStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendor\ShipSubOrderRequest;
 use App\Models\SubOrder;
@@ -70,7 +71,8 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $subOrder);
 
-        $subOrder->load(['order', 'items.product.primaryImage', 'items.product.store']);
+        $subOrder->load(['order', 'items.product.primaryImage', 'items.product.store', 'problemReports']);
+        $problem = $subOrder->problemReports->first();
         $storeId = $subOrder->store_id;
 
         return Inertia::render('Vendor/Orders/Show', [
@@ -92,6 +94,16 @@ class OrderController extends Controller
                 'cancel_reason' => $subOrder->cancel_reason,
                 'delivery' => $subOrder->order->delivery(),
                 'timeline' => $subOrder->timeline(),
+                // The latest problem report, shown above everything while it needs the stall.
+                'problem' => $problem ? [
+                    'id' => $problem->id,
+                    'reference' => $problem->reference(),
+                    'reason' => $problem->reason->label(),
+                    'status' => $problem->status->value,
+                    'status_label' => $problem->status->label(),
+                    'needs_you' => in_array($problem->status, [ProblemStatus::Open, ProblemStatus::AwaitingReturn], true),
+                    'reply_due_at' => $problem->status === ProblemStatus::Open ? $problem->reply_due_at->toIso8601String() : null,
+                ] : null,
                 'items' => $subOrder->items->map(fn ($item) => [
                     'id' => $item->id,
                     'name' => $item->product_name,
@@ -99,7 +111,7 @@ class OrderController extends Controller
                     'unit_price_cents' => $item->unit_price_cents,
                     'quantity' => $item->quantity,
                     'line_cents' => $item->line_cents,
-                    'image_url' => $item->product?->primaryImage?->url(),
+                    'image_url' => $item->product?->primaryImage?->url(400),
                     // Link back to the seller's product while it still exists in this store.
                     'product_id' => $item->product?->store_id === $storeId ? $item->product_id : null,
                 ])->all(),

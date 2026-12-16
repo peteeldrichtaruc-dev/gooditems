@@ -22,6 +22,7 @@ import {
     CreditCard,
     LoaderCircle,
     MapPin,
+    MessageSquareWarning,
     Phone,
     Star,
     Truck,
@@ -487,6 +488,45 @@ onMounted(() => {
                                     “{{ sub.cancel_reason }}”
                                 </p>
                             </div>
+                            <Link
+                                v-if="sub.problem"
+                                :href="
+                                    route(
+                                        'account.problems.show',
+                                        sub.problem.id,
+                                    )
+                                "
+                                class="flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+                            >
+                                <MessageSquareWarning
+                                    class="h-5 w-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{ sub.problem.reason }}:
+                                {{ sub.problem.status_label }}
+                            </Link>
+                            <Link
+                                v-if="sub.can_report"
+                                :href="
+                                    route('account.problems.create', sub.number)
+                                "
+                                class="text-link inline-flex min-h-11 items-center gap-2"
+                            >
+                                <MessageSquareWarning
+                                    class="h-5 w-5 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                Report a problem
+                                <span class="font-normal text-board-muted"
+                                    >· until {{ sub.report_until }}</span
+                                >
+                            </Link>
+                            <Link
+                                v-if="sub.can_report || sub.problem"
+                                :href="route('legal.refunds')"
+                                class="inline-flex min-h-11 items-center text-sm text-board-muted underline underline-offset-4 hover:text-ink"
+                                >How returns and refunds work</Link
+                            >
                         </div>
                         <ul class="divide-y divide-dashed divide-board-line">
                             <li

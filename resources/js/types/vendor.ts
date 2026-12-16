@@ -89,6 +89,7 @@ export interface PublicStore {
     town: string;
     logo_url: string | null;
     banner_url: string | null;
+    banner_srcset: string | null;
     shipping_fee_cents: number | null;
     rating: RatingSummary | null;
 }
@@ -119,8 +120,19 @@ export interface VendorOrderItem {
     product_id: number | null;
 }
 
+export interface VendorOrderProblem {
+    id: number;
+    reference: string;
+    reason: string;
+    status: import('./problems').ProblemStatus;
+    status_label: string;
+    needs_you: boolean;
+    reply_due_at: string | null;
+}
+
 export interface VendorOrderDetail {
     number: string;
+    problem: VendorOrderProblem | null;
     placed_at: string;
     status: SubOrderStatus;
     status_label: string;
@@ -147,7 +159,21 @@ export interface VendorOrderDetail {
     items: VendorOrderItem[];
 }
 
+/** A refund made after a problem report: its own line on the earnings page. */
+export interface EarningsRefund {
+    id: number;
+    parcel: string;
+    problem_id: number | null;
+    online: boolean;
+    amount_cents: number;
+    commission_returned_cents: number;
+    created_at: string;
+}
+
 export interface EarningsSummary {
+    /** Refunds after problem reports, and the commission returned on them. */
+    refunded_cents: number;
+    commission_returned_cents: number;
     /** Online parcels delivered: the stall's share, to be paid out. */
     available_cents: number;
     /** Online parcels not delivered yet. */

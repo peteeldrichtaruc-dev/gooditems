@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Order;
+use App\Models\ProblemReport;
 use App\Models\SubOrder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -60,6 +61,7 @@ class OrderPlaced extends Notification implements ShouldQueue
             ->line('**Total: '.self::peso($order->total_cents).'**')
             ->line("Delivering to {$d['recipient_name']} ({$d['phone']}), ".implode(', ', $d['lines']).'.')
             ->action('See your order', route('account.orders.show', $order))
+            ->line('Something wrong when a parcel arrives? You can report it from your order page within '.ProblemReport::REPORT_DAYS.' days. [How returns and refunds work]('.route('legal.refunds').')')
             ->salutation("The {$app} team");
     }
 

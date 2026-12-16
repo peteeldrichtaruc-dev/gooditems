@@ -118,7 +118,7 @@ class OrderController extends Controller
                         'unit_price_cents' => $item->unit_price_cents,
                         'quantity' => $item->quantity,
                         'line_cents' => $item->line_cents,
-                        'image_url' => $item->product?->primaryImage?->url(),
+                        'image_url' => $item->product?->primaryImage?->url(400),
                     ])->all(),
                 ])->all(),
             ],

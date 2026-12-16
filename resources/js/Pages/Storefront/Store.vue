@@ -50,6 +50,8 @@ defineProps<{
                 <img
                     v-if="store.banner_url"
                     :src="store.banner_url"
+                    :srcset="store.banner_srcset ?? undefined"
+                    sizes="(min-width: 1280px) 1200px, 100vw"
                     alt=""
                     width="1600"
                     height="400"
@@ -172,6 +174,7 @@ defineProps<{
                             :store-name="product.store.name"
                             :stall="product.store.stall"
                             :image-src="product.image_url"
+                            :image-srcset="product.image_srcset"
                             :rating="product.rating"
                             :icon="categoryIcon(product.category_icon)"
                             :tone="tones[i % tones.length]"

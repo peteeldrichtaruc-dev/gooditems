@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Button from '@/Components/Button.vue';
+import Checkbox from '@/Components/Checkbox.vue';
 import StoreFields from '@/Components/StoreFields.vue';
 import Turnstile from '@/Components/Turnstile.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { StoreApplication } from '@/types/sell';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { CircleAlert } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 /*
@@ -13,6 +15,8 @@ import { computed, ref, watch } from 'vue';
  */
 const props = defineProps<{
     application: StoreApplication | null;
+    /** The commission on items, like "10%" (first application only). */
+    commission?: string;
 }>();
 
 const editing = computed(() => props.application !== null);
@@ -51,6 +55,7 @@ const form = useForm({
     address_province: a?.address_province ?? '',
     address_region: a?.address_region ?? '',
     address_postal_code: a?.address_postal_code ?? '',
+    accept_seller_terms: false,
     turnstile_token: '',
 });
 
@@ -153,6 +158,41 @@ const submit = async () => {
                 />
 
                 <div class="space-y-5">
+                    <div v-if="!editing">
+                        <Checkbox
+                            v-model:checked="form.accept_seller_terms"
+                            :aria-invalid="
+                                form.errors.accept_seller_terms
+                                    ? 'true'
+                                    : undefined
+                            "
+                            :aria-describedby="
+                                form.errors.accept_seller_terms
+                                    ? 'seller-terms-error'
+                                    : undefined
+                            "
+                        >
+                            I’m 18 or older and agree to the
+                            <Link
+                                :href="route('legal.seller-terms')"
+                                class="text-link"
+                                target="_blank"
+                                >Seller Agreement</Link
+                            >, including the {{ commission }} commission on
+                            items.
+                        </Checkbox>
+                        <p
+                            v-if="form.errors.accept_seller_terms"
+                            id="seller-terms-error"
+                            class="mt-1 flex items-start gap-1.5 text-sm font-semibold text-price"
+                        >
+                            <CircleAlert
+                                class="mt-px h-4 w-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{{ form.errors.accept_seller_terms }}</span>
+                        </p>
+                    </div>
                     <Turnstile
                         ref="turnstile"
                         v-model="form.turnstile_token"

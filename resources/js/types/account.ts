@@ -106,6 +106,16 @@ export interface OrderDetail {
         courier: string | null;
         tracking_number: string | null;
         cancel_reason: string | null;
+        /** Delivered, within 7 days, nothing open: "Report a problem". */
+        can_report: boolean;
+        report_until: string | null;
+        /** The latest problem report on this parcel. */
+        problem: {
+            id: number;
+            status: import('./problems').ProblemStatus;
+            status_label: string;
+            reason: string;
+        } | null;
         /** Cancelled after being paid online: its share is refunded. */
         refunded: boolean;
         timeline: ParcelStep[];

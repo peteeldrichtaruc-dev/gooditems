@@ -3,16 +3,19 @@
 namespace App\Http\Middleware;
 
 use App\Enums\PayoutStatus;
+use App\Enums\ProblemStatus;
 use App\Enums\StoreStatus;
 use App\Enums\SubOrderStatus;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Payout;
+use App\Models\ProblemReport;
 use App\Models\Review;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Rules\Turnstile;
 use App\Support\Basket;
+use App\Support\Legal;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -45,6 +48,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             // The one source for the product name in UI text and titles (APP_NAME).
             'appName' => config('app.name'),
+            // Who runs the market (config/gooditems.php): footer contact links.
+            'contact' => fn () => Legal::contact(),
             'auth' => fn () => $this->auth($request),
             // Counts for the dashboard navigation, only inside /admin.
             'adminCounts' => fn () => $request->routeIs('admin.*') && $request->user()?->can('viewAny', Store::class)
@@ -52,12 +57,16 @@ class HandleInertiaRequests extends Middleware
                     'pendingStores' => Store::query()->where('status', StoreStatus::Pending)->count(),
                     'pendingPayouts' => $request->user()->can('viewAny', Payout::class)
                         ? Payout::query()->where('status', PayoutStatus::Requested)->count() : 0,
+                    'escalatedProblems' => ProblemReport::query()->where('status', ProblemStatus::Escalated)->count(),
                 ]
                 : null,
             // Counts for the seller navigation, only inside /vendor.
             'vendorCounts' => fn () => $request->routeIs('vendor.*') && $request->user()?->can('viewAny', SubOrder::class)
                 ? [
                     'newOrders' => $request->user()->store->subOrders()->where('status', SubOrderStatus::Pending)->count(),
+                    // Problems waiting on the stall: a reply, or a returned item to deal with.
+                    'openProblems' => ProblemReport::query()->whereIn('status', [ProblemStatus::Open, ProblemStatus::AwaitingReturn])
+                        ->whereHas('subOrder', fn ($q) => $q->where('store_id', $request->user()->store->id))->count(),
                     'unrepliedReviews' => Review::query()->visible()->whereNull('reply')
                         ->whereHas('product', fn ($q) => $q->where('store_id', $request->user()->store->id))->count(),
                 ]

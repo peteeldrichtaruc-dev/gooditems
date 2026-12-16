@@ -32,7 +32,7 @@ class SendRefund implements ShouldQueue
     public function handle(PayMongo $payMongo): void
     {
         $refund = $this->refund->fresh(['payment']);
-        if (! $refund || $refund->provider_refund_id || $refund->status === 'failed') {
+        if (! $refund || ! $refund->payment || $refund->provider_refund_id || $refund->status === 'failed') {
             return; // gone, already sent, or refused before
         }
 
@@ -47,7 +47,11 @@ class SendRefund implements ShouldQueue
             $sent = $payMongo->refund(
                 $payment->provider_payment_id,
                 $refund->amount_cents,
-                $refund->reason === Refund::LATE_PAYMENT ? 'Paid after the order expired' : "Parcel {$refund->subOrder?->number} cancelled by the stall",
+                match ($refund->reason) {
+                    Refund::LATE_PAYMENT => 'Paid after the order expired',
+                    Refund::PROBLEM_REPORTED => "Problem reported on parcel {$refund->subOrder?->number}",
+                    default => "Parcel {$refund->subOrder?->number} cancelled by the stall",
+                },
             );
         } catch (PayMongoRefused $e) {
             $refund->forceFill(['status' => 'failed'])->save();

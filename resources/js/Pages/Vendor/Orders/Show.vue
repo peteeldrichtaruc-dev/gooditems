@@ -16,6 +16,7 @@ import {
     Banknote,
     CircleAlert,
     ImageOff,
+    MessageSquareWarning,
     Phone,
     Truck,
 } from 'lucide-vue-next';
@@ -134,6 +135,49 @@ const open = computed(() =>
                     {{ order.payment_label }}
                 </span>
             </div>
+
+            <!-- A problem the shopper reported comes before everything else. -->
+            <section
+                v-if="order.problem"
+                aria-labelledby="problem-heading"
+                :class="[
+                    'flex flex-wrap items-start gap-x-4 gap-y-3 border p-5',
+                    order.problem.needs_you
+                        ? 'border-2 border-ink bg-sun/25'
+                        : 'border-board-line',
+                ]"
+            >
+                <MessageSquareWarning
+                    class="mt-0.5 h-6 w-6 shrink-0"
+                    aria-hidden="true"
+                />
+                <div class="min-w-0 flex-1 space-y-1">
+                    <h2 id="problem-heading" class="font-semibold">
+                        {{
+                            order.problem.needs_you
+                                ? 'The shopper reported a problem'
+                                : 'A problem was reported'
+                        }}:
+                        {{ order.problem.reason.toLowerCase() }}
+                    </h2>
+                    <p class="text-board-muted">
+                        {{ order.problem.reference }} ·
+                        {{ order.problem.status_label
+                        }}<template v-if="order.problem.reply_due_at">
+                            · reply by
+                            <time :datetime="order.problem.reply_due_at">{{
+                                manilaDate(order.problem.reply_due_at, true)
+                            }}</time></template
+                        >
+                    </p>
+                </div>
+                <Link
+                    :href="route('vendor.problems.show', order.problem.id)"
+                    class="inline-flex h-11 items-center font-semibold underline underline-offset-4"
+                >
+                    {{ order.problem.needs_you ? 'Reply' : 'See the report' }}
+                </Link>
+            </section>
 
             <p
                 v-if="statusError"

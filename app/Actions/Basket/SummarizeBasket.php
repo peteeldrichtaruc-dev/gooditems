@@ -72,7 +72,7 @@ class SummarizeBasket
             $groups[$store->id]['items'][] = [
                 'slug' => $product->slug,
                 'name' => $product->name,
-                'image_url' => $product->primaryImage?->url(),
+                'image_url' => $product->primaryImage?->url(400),
                 'category_icon' => ($product->category?->icon ?? $product->category?->parent?->icon)?->value,
                 'price_cents' => $product->price_cents,
                 'quantity' => $quantity,

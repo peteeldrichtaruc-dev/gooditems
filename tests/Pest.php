@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\PhRegion;
 use App\Enums\SubOrderStatus;
 use App\Models\Order;
@@ -10,8 +11,10 @@ use App\Models\Review;
 use App\Models\Store;
 use App\Models\SubOrder;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -116,4 +119,69 @@ function ratedProduct(?Store $store = null): Product
     $store ??= Store::factory()->approved()->withShippingFee(10000)->create();
 
     return Product::factory()->for($store)->published()->create();
+}
+
+/** A complete store application (StoreApplicationTest, LegalPagesTest). */
+function application(array $overrides = []): array
+{
+    return [
+        'name' => 'Kape Bukid',
+        'slug' => 'kape-bukid',
+        'tagline' => 'Small-lot arabica roasted every Monday',
+        'description' => 'We grow and roast arabica on our family farm in La Trinidad, Benguet.',
+        'contact_email' => 'hello@kapebukid.example',
+        'contact_phone' => '0917 123 4567',
+        'address_street' => '12 Km 5',
+        'address_barangay' => 'Betag',
+        'address_city' => 'La Trinidad',
+        'address_province' => 'Benguet',
+        'address_region' => 'CAR',
+        'address_postal_code' => '2601',
+        'accept_seller_terms' => '1',
+        ...$overrides,
+    ];
+}
+
+/**
+ * A delivered parcel for $buyer: 2 mugs at ₱250 and 1 bowl at ₱300 (₱800 of
+ * items), ₱100 shipping, 10% commission. Cash on Delivery, or paid online by GCash.
+ */
+function parcelToReport(?User $buyer = null, bool $online = false, ?Store $store = null, ?CarbonInterface $deliveredAt = null): SubOrder
+{
+    $buyer ??= User::factory()->create();
+    $store ??= Store::factory()->approved()->withShippingFee(10000)->create();
+    $mug = Product::factory()->for($store)->published()->create(['name' => 'Stoneware mug', 'price_cents' => 25000]);
+    $bowl = Product::factory()->for($store)->published()->create(['name' => 'Rice bowl', 'price_cents' => 30000]);
+
+    $order = new Order;
+    $order->forceFill([
+        'number' => Order::newNumber(), 'user_id' => $buyer->id,
+        'payment_method' => $online ? PaymentMethod::Online : PaymentMethod::CashOnDelivery,
+        'payment_status' => $online ? PaymentStatus::Paid : PaymentStatus::Unpaid,
+        'items_cents' => 80000, 'shipping_cents' => 10000, 'total_cents' => 90000,
+        'recipient_name' => 'Ana Reyes', 'phone' => '09171234567', 'street' => '12 Mabini St.',
+        'barangay' => 'San Antonio', 'city' => 'Quezon City', 'province' => 'Metro Manila',
+        'region' => PhRegion::Ncr, 'postal_code' => '1105',
+    ])->save();
+
+    if ($online) {
+        $order->payment()->create([
+            'checkout_session_id' => 'cs_'.Str::random(10), 'checkout_url' => 'https://checkout.paymongo.com/x',
+            'amount_cents' => 90000, 'status' => PaymentStatus::Paid,
+            'provider_payment_id' => 'pay_'.Str::random(8), 'method' => 'gcash', 'paid_at' => now(),
+        ]);
+    }
+
+    $parcel = new SubOrder;
+    $parcel->forceFill([
+        'order_id' => $order->id, 'store_id' => $store->id, 'number' => $order->number.'-1',
+        'status' => SubOrderStatus::Delivered, 'items_cents' => 80000, 'shipping_cents' => 10000, 'total_cents' => 90000,
+        'commission_bps' => 1000, 'commission_cents' => 8000, 'net_cents' => 82000,
+        'delivered_at' => $deliveredAt ?? now(),
+    ])->save();
+
+    $parcel->items()->create(['product_id' => $mug->id, 'product_name' => 'Stoneware mug', 'unit_price_cents' => 25000, 'quantity' => 2, 'line_cents' => 50000]);
+    $parcel->items()->create(['product_id' => $bowl->id, 'product_name' => 'Rice bowl', 'unit_price_cents' => 30000, 'quantity' => 1, 'line_cents' => 30000]);
+
+    return $parcel->load('items', 'order', 'store');
 }

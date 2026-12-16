@@ -362,6 +362,7 @@ const sorts = [
                                 :store-name="product.store.name"
                                 :stall="product.store.stall"
                                 :image-src="product.image_url"
+                                :image-srcset="product.image_srcset"
                                 :rating="product.rating"
                                 :icon="categoryIcon(product.category_icon)"
                                 :tone="tones[i % tones.length]"

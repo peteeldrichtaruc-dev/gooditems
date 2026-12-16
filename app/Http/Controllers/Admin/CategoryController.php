@@ -6,11 +6,11 @@ use App\Enums\CategoryIcon;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
+use App\Support\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -51,7 +51,7 @@ class CategoryController extends Controller
     {
         $category = new Category($request->safe()->except('image'));
         $category->position = $this->nextPosition($category->parent_id);
-        $category->image_path = $request->file('image')?->store('categories', 'public');
+        $category->image_path = $request->file('image')?->store('categories', Media::diskName());
         $category->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Added {$category->name}."]);
@@ -68,7 +68,7 @@ class CategoryController extends Controller
         return Inertia::render('Admin/Categories/Form', [
             'category' => [
                 ...$this->row($category),
-                'image_url' => $category->imageUrl(),
+                'image_url' => $category->imageUrl(400),
                 'children_count' => $category->children_count,
             ],
             'parentOptions' => $this->parentOptions(except: $category),
@@ -90,9 +90,9 @@ class CategoryController extends Controller
 
         if ($request->hasFile('image')) {
             $old = $category->image_path;
-            $category->image_path = $request->file('image')->store('categories', 'public');
+            $category->image_path = $request->file('image')->store('categories', Media::diskName());
             if ($old) {
-                Storage::disk('public')->delete($old);
+                Media::delete($old);
             }
         }
 
@@ -152,7 +152,7 @@ class CategoryController extends Controller
 
         $category->delete();
         if ($category->image_path) {
-            Storage::disk('public')->delete($category->image_path);
+            Media::delete($category->image_path);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Deleted {$category->name}."]);

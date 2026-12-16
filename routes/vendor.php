@@ -6,6 +6,7 @@ use App\Http\Controllers\Vendor\FulfilmentController;
 use App\Http\Controllers\Vendor\OrderController;
 use App\Http\Controllers\Vendor\PayoutAccountController;
 use App\Http\Controllers\Vendor\PayoutController;
+use App\Http\Controllers\Vendor\ProblemController;
 use App\Http\Controllers\Vendor\ProductController;
 use App\Http\Controllers\Vendor\ReviewController;
 use App\Http\Controllers\Vendor\StoreProfileController;
@@ -27,6 +28,17 @@ Route::middleware('can:fulfil-orders')->group(function () {
     Route::put('/orders/{subOrder:number}/tracking', [FulfilmentController::class, 'tracking'])->name('orders.tracking');
     Route::post('/orders/{subOrder:number}/deliver', [FulfilmentController::class, 'deliver'])->name('orders.deliver');
     Route::post('/orders/{subOrder:number}/cancel', [FulfilmentController::class, 'cancel'])->name('orders.cancel');
+
+    // Problems shoppers reported on delivered parcels (suspended stores still answer them).
+    Route::get('/problems', [ProblemController::class, 'index'])->name('problems.index');
+    Route::get('/problems/{problem}', [ProblemController::class, 'show'])->name('problems.show');
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::post('/problems/{problem}/refund', [ProblemController::class, 'refund'])->name('problems.refund');
+        Route::post('/problems/{problem}/replace', [ProblemController::class, 'replace'])->name('problems.replace');
+        Route::post('/problems/{problem}/return', [ProblemController::class, 'askForReturn'])->name('problems.return');
+        Route::post('/problems/{problem}/received', [ProblemController::class, 'received'])->name('problems.received');
+        Route::post('/problems/{problem}/decline', [ProblemController::class, 'decline'])->name('problems.decline');
+    });
 });
 
 Route::middleware('can:access-vendor')->group(function () {

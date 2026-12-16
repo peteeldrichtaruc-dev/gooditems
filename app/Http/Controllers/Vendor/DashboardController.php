@@ -28,7 +28,7 @@ class DashboardController extends Controller
                 'slug' => $store->slug,
                 'stall_number' => $store->stall_number,
                 'town' => $store->town(),
-                'logo_url' => $store->logoUrl(),
+                'logo_url' => $store->logoUrl(400),
                 'shipping_fee_cents' => $store->shipping_fee_cents,
             ],
             'checklist' => [

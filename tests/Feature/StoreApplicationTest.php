@@ -17,25 +17,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(fn () => Storage::fake('public'));
 
 /** A complete, valid application. */
-function application(array $overrides = []): array
-{
-    return [
-        'name' => 'Kape Bukid',
-        'slug' => 'kape-bukid',
-        'tagline' => 'Small-lot arabica roasted every Monday',
-        'description' => 'We grow and roast arabica on our family farm in La Trinidad, Benguet.',
-        'contact_email' => 'hello@kapebukid.example',
-        'contact_phone' => '0917 123 4567',
-        'address_street' => '12 Km 5',
-        'address_barangay' => 'Betag',
-        'address_city' => 'La Trinidad',
-        'address_province' => 'Benguet',
-        'address_region' => 'CAR',
-        'address_postal_code' => '2601',
-        ...$overrides,
-    ];
-}
-
 describe('the sell page', function () {
     it('offers the one next step for whoever is looking', function (Closure $who, string $next) {
         $user = $who();

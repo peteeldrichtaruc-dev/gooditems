@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\StoreStatus;
+use App\Models\Concerns\HasImageVariants;
+use App\Support\Media;
 use Database\Factories\StoreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * A seller's store. Status, stall number, review fields and the owner are never
@@ -28,6 +29,8 @@ class Store extends Model
     /** @use HasFactory<StoreFactory> */
     use HasFactory;
 
+    use HasImageVariants;
+
     protected $attributes = [
         'status' => 'pending',
     ];
@@ -42,6 +45,8 @@ class Store extends Model
             'shipping_fee_cents' => 'integer',
             'commission_bps' => 'integer',
             'stall_number' => 'integer',
+            'logo_variants' => 'array',
+            'banner_variants' => 'array',
         ];
     }
 
@@ -63,14 +68,25 @@ class Store extends Model
         return $this->address_city.', '.$this->address_province;
     }
 
-    public function logoUrl(): ?string
+    public static function imageColumns(): array
     {
-        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
+        return ['logo_path' => 'logo_variants', 'banner_path' => 'banner_variants'];
     }
 
-    public function bannerUrl(): ?string
+    /** The logo, or its smallest copy at least $width wide. */
+    public function logoUrl(?int $width = null): ?string
     {
-        return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;
+        return Media::url($this->logo_path, $this->logo_variants, $width);
+    }
+
+    public function bannerUrl(?int $width = null): ?string
+    {
+        return Media::url($this->banner_path, $this->banner_variants, $width);
+    }
+
+    public function bannerSrcset(): ?string
+    {
+        return Media::srcset($this->banner_path, $this->banner_variants);
     }
 
     /** @return HasMany<Product, $this> */

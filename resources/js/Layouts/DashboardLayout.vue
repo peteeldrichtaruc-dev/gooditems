@@ -14,6 +14,7 @@ import {
     LogOut,
     Menu,
     MessageSquareText,
+    MessageSquareWarning,
     Package,
     ReceiptText,
     Settings,
@@ -46,7 +47,12 @@ interface NavItem {
     current?: string;
     /** A shared adminCounts or vendorCounts key shown as a count beside the label. */
     count?:
-        'pendingStores' | 'pendingPayouts' | 'newOrders' | 'unrepliedReviews';
+        | 'pendingStores'
+        | 'pendingPayouts'
+        | 'escalatedProblems'
+        | 'newOrders'
+        | 'openProblems'
+        | 'unrepliedReviews';
 }
 
 const props = defineProps<{
@@ -78,6 +84,13 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 current: 'admin.orders.*',
                 icon: ReceiptText,
                 ability: 'viewOrders',
+            },
+            {
+                label: 'Problems',
+                route: 'admin.problems.index',
+                current: 'admin.problems.*',
+                icon: MessageSquareWarning,
+                count: 'escalatedProblems',
             },
             {
                 label: 'Products',
@@ -146,6 +159,14 @@ const areas: Record<Area, { label: string; home: string; items: NavItem[] }> = {
                 count: 'newOrders',
             },
             {
+                label: 'Problems',
+                route: 'vendor.problems.index',
+                ability: 'fulfilOrders',
+                current: 'vendor.problems.*',
+                icon: MessageSquareWarning,
+                count: 'openProblems',
+            },
+            {
                 label: 'Products',
                 route: 'vendor.products.index',
                 ability: 'accessVendor',
@@ -203,8 +224,12 @@ const countFor = (item: NavItem) => {
         return page.props.adminCounts?.pendingStores ?? 0;
     if (item.count === 'pendingPayouts')
         return page.props.adminCounts?.pendingPayouts ?? 0;
+    if (item.count === 'escalatedProblems')
+        return page.props.adminCounts?.escalatedProblems ?? 0;
     if (item.count === 'newOrders')
         return page.props.vendorCounts?.newOrders ?? 0;
+    if (item.count === 'openProblems')
+        return page.props.vendorCounts?.openProblems ?? 0;
     if (item.count === 'unrepliedReviews')
         return page.props.vendorCounts?.unrepliedReviews ?? 0;
     return 0;

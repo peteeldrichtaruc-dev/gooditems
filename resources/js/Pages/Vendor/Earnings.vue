@@ -10,6 +10,7 @@ import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { Paginated } from '@/types';
 import { manilaDate } from '@/types/admin';
 import type {
+    EarningsRefund,
     EarningsRow,
     EarningsSummary,
     EarningsTab,
@@ -32,6 +33,7 @@ const props = defineProps<{
     tab: EarningsTab;
     account: { label: string; account_name: string } | null;
     payout: PayoutPanel;
+    refunds: EarningsRefund[];
     parcels: Paginated<EarningsRow>;
 }>();
 
@@ -305,6 +307,80 @@ const states: Record<
                         </p>
                         <p v-if="row.status === 'declined'" class="text-sm">
                             Not sent: {{ row.decline_reason }}
+                        </p>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Refunds after problem reports, one line each. -->
+            <section
+                v-if="refunds.length"
+                aria-labelledby="refunds-heading"
+                class="space-y-3"
+            >
+                <div class="space-y-1">
+                    <h2 id="refunds-heading" class="text-lg font-semibold">
+                        Refunds
+                    </h2>
+                    <p class="max-w-prose text-sm text-board-muted">
+                        Refunds after a problem report come off your earnings,
+                        and the commission on them comes back to you. On Cash on
+                        Delivery parcels you sent the refund yourself, so only
+                        the commission comes back, as less owed.
+                    </p>
+                </div>
+                <ul
+                    class="divide-y divide-board-line border-y border-board-line"
+                >
+                    <li
+                        v-for="refund in refunds"
+                        :key="refund.id"
+                        class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+                    >
+                        <p class="min-w-0">
+                            <Link
+                                v-if="refund.problem_id"
+                                :href="
+                                    route(
+                                        'vendor.problems.show',
+                                        refund.problem_id,
+                                    )
+                                "
+                                class="tnum font-semibold underline underline-offset-4"
+                                >{{ refund.parcel }}</Link
+                            >
+                            <span v-else class="tnum font-semibold">{{
+                                refund.parcel
+                            }}</span>
+                            <span class="block text-sm text-board-muted"
+                                >{{ manilaDate(refund.created_at) }} ·
+                                {{
+                                    refund.online
+                                        ? 'Refunded online'
+                                        : 'You sent it (Cash on Delivery)'
+                                }}
+                                · commission back
+                                <Price
+                                    :cents="refund.commission_returned_cents"
+                            /></span>
+                        </p>
+                        <p class="tnum text-right font-semibold">
+                            <template v-if="refund.online"
+                                >−<Price
+                                    :cents="
+                                        refund.amount_cents -
+                                        refund.commission_returned_cents
+                                    "
+                            /></template>
+                            <template v-else
+                                >+<Price
+                                    :cents="refund.commission_returned_cents"
+                            /></template>
+                            <span
+                                class="block text-sm font-normal text-board-muted"
+                                ><Price :cents="refund.amount_cents" />
+                                refunded</span
+                            >
                         </p>
                     </li>
                 </ul>

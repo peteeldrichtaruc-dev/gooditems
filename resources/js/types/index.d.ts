@@ -31,6 +31,8 @@ export type PageProps<
 > = T & {
     /** config('app.name'), from APP_NAME. Use it for every visible mention of the name. */
     appName: string;
+    /** Who runs the market (config/gooditems.php). */
+    contact: import('./legal').Contact;
     auth: {
         user: User | null;
         /** The signed-in user's own store, if they have applied. */
@@ -40,9 +42,17 @@ export type PageProps<
     /** Cloudflare Turnstile site key; null when the check is switched off. */
     turnstile: { siteKey: string | null };
     /** Dashboard navigation counts; only inside /admin for staff. */
-    adminCounts: { pendingStores: number; pendingPayouts: number } | null;
+    adminCounts: {
+        pendingStores: number;
+        pendingPayouts: number;
+        escalatedProblems: number;
+    } | null;
     /** Seller navigation counts; only inside /vendor. */
-    vendorCounts: { newOrders: number; unrepliedReviews: number } | null;
+    vendorCounts: {
+        newOrders: number;
+        openProblems: number;
+        unrepliedReviews: number;
+    } | null;
     /** Header basket count: total items. */
     basket: { count: number };
     navCategories: StorefrontCategory[];

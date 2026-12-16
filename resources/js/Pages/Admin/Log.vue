@@ -13,7 +13,7 @@ import { ref, watch } from 'vue';
  * and the reason. Read-only. Money decisions only reach admins (the server
  * leaves them out for moderators, tab included).
  */
-type Group = 'stores' | 'products' | 'reviews' | 'money';
+type Group = 'stores' | 'products' | 'reviews' | 'problems' | 'money';
 
 interface Entry {
     id: number;

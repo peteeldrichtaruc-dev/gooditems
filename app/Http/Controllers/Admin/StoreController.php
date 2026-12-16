@@ -98,8 +98,8 @@ class StoreController extends Controller
                 'slug' => $store->slug,
                 'tagline' => $store->tagline,
                 'description' => $store->description,
-                'logo_url' => $store->logoUrl(),
-                'banner_url' => $store->bannerUrl(),
+                'logo_url' => $store->logoUrl(400),
+                'banner_url' => $store->bannerUrl(1600),
                 'contact_email' => $store->contact_email,
                 'contact_phone' => $store->contact_phone,
                 'address' => [

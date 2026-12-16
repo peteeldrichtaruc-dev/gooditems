@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ModerationLogController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PayoutController;
+use App\Http\Controllers\Admin\ProblemController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -51,6 +52,11 @@ Route::middleware('can:manage-platform')->group(function () {
 });
 
 // Products on the storefront (moderators and admins).
+// Problem reports: every one to read, escalated ones to decide (moderators and admins).
+Route::get('/problems', [ProblemController::class, 'index'])->name('problems.index');
+Route::get('/problems/{problem}', [ProblemController::class, 'show'])->name('problems.show');
+Route::post('/problems/{problem}/decide', [ProblemController::class, 'decide'])->middleware('throttle:30,1')->name('problems.decide');
+
 Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
 Route::post('/reviews/{review}/hide', [ReviewController::class, 'hide'])->name('reviews.hide');
 

@@ -19,6 +19,7 @@ const props = defineProps<{
     storeName: string;
     stall: number;
     imageSrc?: string | null;
+    imageSrcset?: string | null;
     icon?: Component;
     tone?: 'sun' | 'tarp' | 'kraft' | 'price';
     /** Shown only once the product has ratings. */
@@ -45,6 +46,8 @@ const stockLabel = computed(() => {
         <div class="border-y-2 border-ink">
             <ProductImage
                 :src="imageSrc"
+                :srcset="imageSrcset"
+                sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw"
                 :alt="imageSrc ? name : `${name} (no photo yet)`"
                 :icon="icon"
                 :tone="tone"

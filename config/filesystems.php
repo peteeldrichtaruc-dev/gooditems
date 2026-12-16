@@ -28,6 +28,13 @@ return [
     |
     */
 
+    /*
+    | The disk every upload goes to (App\Support\Media): "public" locally,
+    | "r2" in production. Switching is this one .env value.
+    */
+
+    'media' => env('MEDIA_DISK', 'public'),
+
     'disks' => [
 
         'local' => [
@@ -44,6 +51,22 @@ return [
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Uploads in production: Cloudflare R2 (S3-compatible). MEDIA_URL is the
+        // bucket's public address (a custom domain or the r2.dev URL).
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'url' => env('MEDIA_URL'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'public',
+            'throw' => true,
             'report' => false,
         ],
 

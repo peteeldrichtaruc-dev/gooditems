@@ -9,6 +9,7 @@ use App\Exceptions\PayMongoUnavailable;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\ProblemReport;
 use App\Models\Review;
 use App\Models\SubOrder;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class OrderController extends Controller
     {
         Gate::authorize('view', $order);
 
-        $order->load('payment', 'subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent', 'subOrders.items.review');
+        $order->load('payment', 'subOrders.store', 'subOrders.items.product.primaryImage', 'subOrders.items.product.store', 'subOrders.items.product.category.parent', 'subOrders.items.review', 'subOrders.problemReports');
 
         return Inertia::render('Account/Orders/Show', [
             'justPlaced' => (bool) $request->session()->get('order_placed'),
@@ -81,6 +82,14 @@ class OrderController extends Controller
                     // Cancelled after being paid online: its share is refunded.
                     'refunded' => $order->paidOnline() && $s->status === SubOrderStatus::Cancelled,
                     'timeline' => $s->setRelation('order', $order)->timeline(),
+                    'can_report' => $request->user()->can('create', [ProblemReport::class, $s]),
+                    'report_until' => ProblemReport::reportDeadline($s)?->timezone('Asia/Manila')->format('F j'),
+                    'problem' => ($p = $s->problemReports->first()) ? [
+                        'id' => $p->id,
+                        'status' => $p->status->value,
+                        'status_label' => $p->status->label(),
+                        'reason' => $p->reason->label(),
+                    ] : null,
                     'items' => $s->items->map(fn (OrderItem $i) => [
                         'id' => $i->id,
                         'review' => $i->review ? ['rating' => $i->review->rating] : null,
@@ -88,7 +97,7 @@ class OrderController extends Controller
                         'name' => $i->product_name,
                         // Link only while the product is still for sale.
                         'slug' => $i->product?->isVisible() ? $i->product->slug : null,
-                        'image_url' => $i->product?->primaryImage?->url(),
+                        'image_url' => $i->product?->primaryImage?->url(400),
                         'category_icon' => ($i->product?->category?->icon ?? $i->product?->category?->parent?->icon)?->value,
                         'unit_price_cents' => $i->unit_price_cents,
                         'quantity' => $i->quantity,

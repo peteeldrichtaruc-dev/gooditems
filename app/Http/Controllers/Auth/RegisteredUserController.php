@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\Turnstile;
+use App\Support\Legal;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,9 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        // Signing up means agreeing to the Terms and Privacy Policy (the line under the button).
+        $user->forceFill(['terms_version' => Legal::version('terms'), 'terms_accepted_at' => now()])->save();
 
         event(new Registered($user));
 

@@ -25,9 +25,13 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 - PHP format: `docker compose exec -u www-data app ./vendor/bin/pint`
 - Fresh DB + seed: `docker compose exec -u www-data app php artisan migrate:fresh --seed`
 - Fix ownership left by an earlier root command: `docker compose exec app chown -R www-data:www-data storage bootstrap/cache`
+- Uploads go to the `media` disk (`MEDIA_DISK`: `public` locally, `r2` in production) through `App\Support\Media`; never hard-code a disk. Resized WebP copies are made by the queue worker. For images that have none (or after changing the sizes): `docker compose exec -u www-data app php artisan images:variants` (`--force` remakes them).
 - Online payments locally: PayMongo can't reach `gooditems.test`, so after paying on PayMongo's test page run `docker compose exec -u www-data app php artisan paymongo:simulate GI-XXXXXX-XXXX` to send the app the signed "paid" webhook (needs `PAYMONGO_WEBHOOK_SECRET` set; any value works locally).
 - Type check: `npx vue-tsc --noEmit` · Lint: `npm run lint` (run on the host)
 - Production build check: `npm run build` (client + SSR bundles)
+
+## Production
+- Deployment, the production `.env`, backups and the go-live checklists: `docs/DEPLOYMENT.md`. Update it when a feature adds a process, a service or an env key.
 
 ## Codebase map
 - Routes by area: `routes/web.php` (storefront), `routes/vendor.php` (`/vendor`), `routes/admin.php` (`/admin`). Create the vendor/admin files when those areas arrive.
