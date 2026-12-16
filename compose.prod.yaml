@@ -1,0 +1,166 @@
+# Production on one server (docs/DEPLOYMENT-EC2.md). Local development uses
+# compose.yaml and is not affected by this file.
+#
+#   docker compose -f compose.prod.yaml build
+#   docker compose -f compose.prod.yaml up -d --wait
+#
+# Config: the server's .env (from .env.production.example). Compose reads it for
+# the ${...} values below, and it is mounted read-only as the app's .env.
+
+name: gooditems-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-php: &php
+  image: gooditems-prod-app
+  restart: unless-stopped
+  logging: *logging
+  environment:
+    # Only Caddy can reach nginx, so the X-Forwarded-* headers can be trusted
+    # (HTTPS links and secure cookies behind the proxy). Read in bootstrap/app.php.
+    TRUSTED_PROXIES: "*"
+  volumes:
+    - ${APP_ENV_FILE:-./.env}:/var/www/html/.env:ro
+    - uploads:/var/www/html/storage/app/public
+    - logs:/var/www/html/storage/logs
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      nginx:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: web
+      args: &build-args
+        VITE_APP_NAME: ${APP_NAME:-Gooditems}
+        INSTALL_DEV_PACKAGES: ${INSTALL_DEV_PACKAGES:-false}
+    image: gooditems-prod-web
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - uploads:/var/www/html/storage/app/public:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health > /dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  app:
+    <<: *php
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: app
+      args: *build-args
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  queue:
+    <<: *php
+    # Sends every email, makes image copies and sends refunds. Restarted after
+    # an hour (and on each deploy, by queue:restart) to start fresh.
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      # [a] keeps the pattern from matching this check's own command line.
+      test: ["CMD-SHELL", "pgrep -f '[a]rtisan queue:work' > /dev/null"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  scheduler:
+    <<: *php
+    # routes/console.php: expiring unpaid online orders, problem escalations…
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '[a]rtisan schedule:work' > /dev/null"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  ssr:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: ssr
+      args: *build-args
+    image: gooditems-prod-ssr
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:13714/health | grep -q OK"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    logging: *logging
+    # Not published: only the containers on this network can reach it.
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-gooditems}
+      MYSQL_USER: ${DB_USERNAME:-gooditems}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mysql:
+  uploads:
+  logs:
+  caddy_data:
+  caddy_config:

@@ -1,6 +1,6 @@
 # Deploying Gooditems
 
-This guide covers a production setup on a **VPS in Singapore managed with Laravel Forge**. It also lists the outside services the app needs and what to check before going live. Local development uses Docker instead (see `CLAUDE.md`). The production server runs the same pieces without containers.
+This guide covers a production setup on a **VPS in Singapore managed with Laravel Forge**. For a single AWS EC2 server running everything with Docker Compose (simpler, good for a demo or a small launch), see [`DEPLOYMENT-EC2.md`](DEPLOYMENT-EC2.md). It also lists the outside services the app needs and what to check before going live. Local development uses Docker instead (see `CLAUDE.md`). The production server runs the same pieces without containers.
 
 > Forge, Cloudflare, Sentry and PayMongo change their screens from time to time. Where this guide names a menu, look for the closest match.
 

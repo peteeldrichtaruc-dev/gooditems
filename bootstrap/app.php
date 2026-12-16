@@ -42,6 +42,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'local-only' => LocalOnly::class,
         ]);
 
+        // Behind a proxy (production: Caddy → nginx), trust its X-Forwarded-* headers
+        // so links are https:// and secure cookies work. Set only by compose.prod.yaml,
+        // as a real environment variable: this runs before .env is loaded.
+        if (is_string($proxies = getenv('TRUSTED_PROXIES')) && $proxies !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         // Every response, including error pages for unknown addresses (which never
         // reach the web group).
         $middleware->append(SecurityHeaders::class);
