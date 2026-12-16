@@ -84,6 +84,7 @@ class ProductPageController extends Controller
                     'town' => $product->store->town(),
                     'logo_url' => $product->store->logoUrl(400),
                     'shipping_fee_cents' => $product->store->shipping_fee_cents,
+                    'cod' => $product->store->takesCashOnDelivery(),
                 ],
             ],
             // Below the fold and not the page's main content: loaded right after the

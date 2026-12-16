@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendor\UpdateStoreProfileRequest;
+use App\Support\CodLimit;
 use App\Support\Media;
 use App\Support\Money;
 use App\Support\ShippingDefaults;
@@ -42,6 +43,11 @@ class StoreProfileController extends Controller
                     default => null,
                 },
             ],
+            'payment' => [
+                'accepts_cod' => $store->accepts_cod,
+                // On, but owing too much: shoppers can't pay by cash until it's paid down.
+                'limit_blocked' => CodLimit::blocks($store),
+            ],
             'shipping' => [
                 'suggested' => $store->shipping_fee_cents === null && ShippingDefaults::suggestedCents() !== null,
                 'max_label' => Money::format(ShippingDefaults::maxCents()),
@@ -53,7 +59,10 @@ class StoreProfileController extends Controller
     {
         $store = $request->user()->store;
 
-        $store->fill($request->safe()->except(['logo', 'banner', 'shipping_fee']));
+        $store->fill($request->safe()->except(['logo', 'banner', 'shipping_fee', 'accepts_cod']));
+        if ($request->has('accepts_cod')) {
+            $store->accepts_cod = $request->boolean('accepts_cod');
+        }
         $store->shipping_fee_cents = $request->shippingFeeCentavos();
 
         foreach (['logo', 'banner'] as $image) {

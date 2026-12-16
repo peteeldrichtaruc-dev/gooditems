@@ -92,6 +92,8 @@ export interface PublicStore {
     banner_url: string | null;
     banner_srcset: string | null;
     shipping_fee_cents: number | null;
+    /** Shoppers can pay this stall's items by Cash on Delivery. */
+    cod: boolean;
     rating: RatingSummary | null;
 }
 

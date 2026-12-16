@@ -93,6 +93,14 @@ function voidIt() {
                 <Price :cents="money.owed_cents" class="font-semibold" /> in
                 Cash on Delivery commission, after its online earnings.
             </p>
+            <p class="text-sm">
+                <span class="font-semibold">Takes Cash on Delivery:</span>
+                {{
+                    money.accepts_cod
+                        ? 'Yes'
+                        : 'No, the seller turned it off (online payment only)'
+                }}
+            </p>
             <p v-if="money.owed_cents > 0" class="text-sm text-board-muted">
                 <template v-if="money.cod_blocked"
                     ><span class="font-semibold text-price"

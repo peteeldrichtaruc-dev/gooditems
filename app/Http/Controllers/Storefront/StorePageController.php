@@ -44,6 +44,7 @@ class StorePageController extends Controller
                 'banner_url' => $store->bannerUrl(1600),
                 'banner_srcset' => $store->bannerSrcset(),
                 'shipping_fee_cents' => $store->shipping_fee_cents,
+                'cod' => $store->takesCashOnDelivery(),
                 'rating' => $store->ratingSummary(),
             ],
             'products' => StorefrontProductResource::collection(

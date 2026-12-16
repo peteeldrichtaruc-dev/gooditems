@@ -9,7 +9,15 @@ import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { PageMeta as PageMetaProps } from '@/types/storefront';
 import type { PublicStore, PublicStoreProduct } from '@/types/vendor';
 import { Link } from '@inertiajs/vue3';
-import { BadgeCheck, MapPin, Package, Pencil, Truck } from 'lucide-vue-next';
+import {
+    BadgeCheck,
+    Banknote,
+    CreditCard,
+    MapPin,
+    Package,
+    Pencil,
+    Truck,
+} from 'lucide-vue-next';
 
 /*
  * A store's public page: banner, the stall sign, who they are, and their
@@ -140,6 +148,18 @@ defineProps<{
                                         shipping per order
                                     </template>
                                 </span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <component
+                                    :is="store.cod ? Banknote : CreditCard"
+                                    class="h-4 w-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                {{
+                                    store.cod
+                                        ? 'Cash on Delivery available'
+                                        : 'Online payment only'
+                                }}
                             </li>
                         </ul>
                         <p

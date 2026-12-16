@@ -4,7 +4,6 @@ namespace App\Actions\Basket;
 
 use App\Models\Product;
 use App\Support\Basket;
-use App\Support\CodLimit;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -69,8 +68,8 @@ class SummarizeBasket
                 'items' => [],
                 'subtotal_cents' => 0,
                 'shipping_cents' => 0,
-                // Cash on Delivery is off while the store owes over the limit.
-                'cod' => ! CodLimit::blocks($store),
+                // The stall's own choice and the limit, as one yes or no.
+                'cod' => $store->takesCashOnDelivery(),
             ];
 
             $groups[$store->id]['items'][] = [

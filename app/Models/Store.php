@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StoreStatus;
 use App\Models\Concerns\HasImageVariants;
+use App\Support\CodLimit;
 use App\Support\Media;
 use Database\Factories\StoreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,6 +33,7 @@ class Store extends Model
     use HasImageVariants;
 
     protected $attributes = [
+        'accepts_cod' => true,
         'status' => 'pending',
     ];
 
@@ -42,6 +44,7 @@ class Store extends Model
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'accepts_cod' => 'boolean',
             'shipping_fee_cents' => 'integer',
             'commission_bps' => 'integer',
             'stall_number' => 'integer',
@@ -93,6 +96,16 @@ class Store extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * Whether shoppers can pay for this stall's items by Cash on Delivery: the
+     * stall takes it, and it owes Gooditems less than the limit. The one rule
+     * the basket, checkout, order placing and the public pages all use.
+     */
+    public function takesCashOnDelivery(): bool
+    {
+        return $this->accepts_cod && ! CodLimit::blocks($this);
     }
 
     /** Money the store paid Gooditems for what it owed. @return HasMany<Settlement, $this> */

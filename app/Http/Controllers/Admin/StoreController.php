@@ -135,6 +135,7 @@ class StoreController extends Controller
                 'settled_cents' => $summary['settled_cents'],
                 'methods' => Settlement::METHODS,
                 'limit_cents' => CodLimit::cents(),
+                'accepts_cod' => $store->accepts_cod,
                 'cod_blocked' => CodLimit::blocks($store),
                 'settlements' => $store->settlements()->with('recorder:id,name', 'voider:id,name')->latest('received_on')->latest('id')->limit(20)->get()
                     ->map(fn (Settlement $s) => $s->row(staff: true)),

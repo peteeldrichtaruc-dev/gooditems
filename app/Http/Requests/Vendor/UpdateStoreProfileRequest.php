@@ -39,6 +39,8 @@ class UpdateStoreProfileRequest extends FormRequest
     {
         return [
             ...Arr::except(StoreApplicationRequest::detailRules($this->user()->store?->id), ['slug']),
+            // Left out, the store keeps its current setting.
+            'accepts_cod' => ['sometimes', 'boolean'],
             // Flat fee per order from this store, in pesos (stored as centavos), up to the platform maximum.
             // Optional until first set (it's a checklist step); once set it can't be blanked.
             'shipping_fee' => [Rule::requiredIf($this->user()->store?->shipping_fee_cents !== null), 'nullable', 'string', 'regex:'.Money::PESOS_PATTERN, function (string $attribute, mixed $value, \Closure $fail) {

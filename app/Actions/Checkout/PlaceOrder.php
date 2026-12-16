@@ -11,7 +11,6 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Basket;
-use App\Support\CodLimit;
 use App\Support\Commission;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +58,7 @@ class PlaceOrder
             }
 
             if ($method === PaymentMethod::CashOnDelivery) {
-                $blocked = $products->pluck('store')->unique('id')->filter(fn ($store) => CodLimit::blocks($store));
+                $blocked = $products->pluck('store')->unique('id')->reject(fn ($store) => $store->takesCashOnDelivery());
                 if ($blocked->isNotEmpty()) {
                     throw new CheckoutChanged('Cash on Delivery isn’t available for '.$blocked->pluck('name')->join(', ', ' and ').'’s items right now. Pay online, or remove them from your basket to pay the rest by Cash on Delivery.');
                 }

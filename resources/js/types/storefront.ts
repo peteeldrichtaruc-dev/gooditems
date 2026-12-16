@@ -101,6 +101,8 @@ export interface ProductPageProps {
             town: string;
             logo_url: string | null;
             shipping_fee_cents: number | null;
+            /** Shoppers can pay this stall's items by Cash on Delivery (its choice and the owing limit). */
+            cod: boolean;
         };
     };
     /** Deferred: undefined until it loads after the page. */

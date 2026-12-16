@@ -2,19 +2,22 @@
 import Button from '@/Components/Button.vue';
 import Field from '@/Components/Field.vue';
 import StoreFields from '@/Components/StoreFields.vue';
+import Switch from '@/Components/Switch.vue';
 import TextInput from '@/Components/TextInput.vue';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import type { VendorStoreProfile } from '@/types/vendor';
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 /*
  * The seller's store profile: the same details as the application (the web
- * address is fixed now) plus the flat shipping fee per order.
+ * address is fixed now) plus the flat shipping fee per order and whether the
+ * stall takes Cash on Delivery.
  */
 const props = defineProps<{
     store: VendorStoreProfile;
     shipping: { suggested: boolean; max_label: string };
+    payment: { accepts_cod: boolean; limit_blocked: boolean };
 }>();
 
 const s = props.store;
@@ -35,6 +38,7 @@ const form = useForm({
     address_region: s.address_region,
     address_postal_code: s.address_postal_code,
     shipping_fee: s.shipping_fee ?? '',
+    accepts_cod: props.payment.accepts_cod,
 });
 
 const host = computed(() =>
@@ -48,6 +52,7 @@ function save() {
         ...data,
         _method: 'put',
         shipping_fee: data.shipping_fee === '' ? null : data.shipping_fee,
+        accepts_cod: data.accepts_cod ? 1 : 0,
     })).post(route('vendor.store.update'), {
         preserveScroll: 'errors',
         onSuccess: () => form.reset('logo', 'banner'),
@@ -106,6 +111,49 @@ function save() {
                         />
                     </div>
                 </Field>
+            </section>
+
+            <section
+                aria-labelledby="payment-title"
+                class="space-y-4 border border-board-line p-5"
+            >
+                <div>
+                    <h2 id="payment-title" class="text-lg font-semibold">
+                        Payment
+                    </h2>
+                    <p class="mt-1 text-board-muted">
+                        Shoppers can always pay for your items online (GCash,
+                        Maya or card).
+                    </p>
+                </div>
+                <Switch id="accepts-cod" v-model="form.accepts_cod">
+                    Accept Cash on Delivery
+                    <template #hint>
+                        Many shoppers prefer to pay in cash when the parcel
+                        arrives. If a shopper refuses a parcel, you pay shipping
+                        both ways. With it off, shoppers pay for your items
+                        online; orders already placed stay as they are.
+                    </template>
+                </Switch>
+                <p
+                    v-if="form.accepts_cod && payment.limit_blocked"
+                    class="max-w-prose text-sm leading-relaxed"
+                >
+                    <span class="font-semibold text-price">Off for now:</span>
+                    you owe {{ $page.props.appName }} the Cash on Delivery limit
+                    or more. It comes back on its own once you pay it down.
+                    <Link
+                        :href="route('vendor.earnings.index')"
+                        class="font-semibold underline underline-offset-4"
+                        >See what you owe</Link
+                    >
+                </p>
+                <p
+                    v-if="form.errors.accepts_cod"
+                    class="text-sm font-semibold text-price"
+                >
+                    {{ form.errors.accepts_cod }}
+                </p>
             </section>
 
             <StoreFields

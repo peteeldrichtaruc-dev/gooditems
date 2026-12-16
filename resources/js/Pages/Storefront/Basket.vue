@@ -321,9 +321,9 @@ const summaryLine = computed(() => {
                                 aria-hidden="true"
                             />
                             <span
-                                >Cash on Delivery isn’t available for this
-                                stall’s items right now. You can pay for them
-                                online at checkout.</span
+                                >Online payment only: this stall’s items can’t
+                                be paid by Cash on Delivery. Pay for them online
+                                at checkout.</span
                             >
                         </p>
                     </section>

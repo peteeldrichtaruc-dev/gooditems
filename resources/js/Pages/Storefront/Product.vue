@@ -15,9 +15,11 @@ import type { ProductPageProps } from '@/types/storefront';
 import { Deferred, Link, useForm } from '@inertiajs/vue3';
 import {
     BadgeCheck,
+    Banknote,
     Check,
     ChevronRight,
     Clock,
+    CreditCard,
     MapPin,
     Pencil,
     RotateCcw,
@@ -365,6 +367,19 @@ function addToBasket() {
                                 items you buy
                             </span>
                             <span v-else>Shipping fee shown at checkout</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <component
+                                :is="product.store.cod ? Banknote : CreditCard"
+                                class="mt-0.5 h-5 w-5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span v-if="product.store.cod"
+                                >Cash on Delivery available, or pay online</span
+                            >
+                            <span v-else
+                                >Online payment only: GCash, Maya or card</span
+                            >
                         </li>
                         <li class="flex items-start gap-2">
                             <MapPin

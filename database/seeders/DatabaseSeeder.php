@@ -105,6 +105,7 @@ class DatabaseSeeder extends Seeder
                     'submitted_at' => now()->subWeeks(3), 'reviewed_at' => now()->subWeeks(2),
                 ]);
             $store->shipping_fee_cents = $slug === 'kape-bukid' ? null : $fee; // Kape Bukid still has setup to do.
+            $store->accepts_cod = $slug !== 'kape-bukid'; // and takes online payment only
             $store->save();
             ModerationLog::record($moderator, ModerationAction::StoreApproved, $store);
         }

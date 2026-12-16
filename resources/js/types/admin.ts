@@ -175,6 +175,8 @@ export interface StoreMoney {
     settled_cents: number;
     methods: Record<string, string>;
     limit_cents: number;
+    /** The seller's own setting. */
+    accepts_cod: boolean;
     /** At or over the limit: shoppers can't pay its items by Cash on Delivery. */
     cod_blocked: boolean;
     settlements: import('./vendor').SettlementRow[];
