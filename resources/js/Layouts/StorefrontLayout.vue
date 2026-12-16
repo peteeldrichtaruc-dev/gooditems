@@ -4,6 +4,7 @@ import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import LoadingOverlay from '@/Components/LoadingOverlay.vue';
 import SearchForm from '@/Components/SearchForm.vue';
+import StorefrontMenu, { type MainLink } from '@/Components/StorefrontMenu.vue';
 import Toaster from '@/Components/Toaster.vue';
 import Wordmark from '@/Components/Wordmark.vue';
 import { logOut, signingOut } from '@/logout';
@@ -12,7 +13,8 @@ import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 
 /*
- * Storefront shell: tarp header with search, basket and account; scalloped
+ * Storefront shell: tarp header with the main links (Shop all, Stalls, Sell;
+ * a Menu below 1024px), search, basket and account; scalloped
  * awning; aisle (category) signs; page; tarp footer.
  * Pages that carry their own large search (the home hero) pass :header-search="false"
  * to drop the mobile header search row.
@@ -34,6 +36,27 @@ const page = usePage();
 const user = computed(() => page.props.auth.user);
 const can = computed(() => page.props.auth.can);
 const categories = computed(() => page.props.navCategories);
+
+// Main links, as route names: route() is only reachable from templates during
+// server rendering. "Sell" hides once the person has a store (in any state);
+// the account menu then links to their seller pages or application.
+const mainLinks = computed<MainLink[]>(() => [
+    {
+        label: 'Shop all',
+        route: 'products.index',
+        current: ['products.index', 'categories.show'],
+    },
+    { label: 'Stalls', route: 'stores.index', current: ['stores.*'] },
+    ...(page.props.auth.store
+        ? []
+        : [
+              {
+                  label: `Sell on ${page.props.appName}`,
+                  route: 'sell',
+                  current: ['sell'],
+              },
+          ]),
+]);
 
 // Header basket count. It bumps once when it goes up (DESIGN.md › Motion: .bump).
 const basketCount = computed(() => page.props.basket.count);
@@ -69,15 +92,39 @@ watch(basketCount, async (now, before) => {
                     <Wordmark />
                 </Link>
 
+                <nav aria-label="Main" class="hidden lg:block">
+                    <ul class="flex items-center gap-1">
+                        <li v-for="link in mainLinks" :key="link.route">
+                            <Link
+                                :href="route(link.route)"
+                                class="sign flex h-11 items-center whitespace-nowrap px-2 text-xl underline-offset-4 hover:text-sun"
+                                :class="{
+                                    'underline decoration-sun decoration-2':
+                                        link.current.some((n) =>
+                                            route().current(n),
+                                        ),
+                                }"
+                                :aria-current="
+                                    link.current.some((n) => route().current(n))
+                                        ? 'page'
+                                        : undefined
+                                "
+                                >{{ link.label }}</Link
+                            >
+                        </li>
+                    </ul>
+                </nav>
+
                 <div v-if="headerSearch" class="hidden flex-1 md:block">
                     <SearchForm on-tarp />
                 </div>
 
                 <nav
                     aria-label="Account and basket"
-                    class="ml-auto flex items-center gap-1"
+                    class="ml-auto flex shrink-0 items-center gap-1"
                     :class="{ 'md:ml-0': headerSearch }"
                 >
+                    <StorefrontMenu :links="mainLinks" :aisles="categories" />
                     <template v-if="user">
                         <Dropdown align="right">
                             <template #trigger>
@@ -90,14 +137,14 @@ watch(basketCount, async (now, before) => {
                                         aria-hidden="true"
                                     />
                                     <span
-                                        class="hidden max-w-40 truncate lg:inline"
+                                        class="hidden max-w-40 truncate xl:inline"
                                         >{{ user.name }}</span
                                     >
-                                    <span class="sr-only lg:hidden"
+                                    <span class="sr-only xl:hidden"
                                         >Account menu for {{ user.name }}</span
                                     >
                                     <ChevronDown
-                                        class="hidden h-4 w-4 lg:block"
+                                        class="hidden h-4 w-4 xl:block"
                                         aria-hidden="true"
                                     />
                                 </button>
@@ -161,11 +208,11 @@ watch(basketCount, async (now, before) => {
                             class="flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
                         >
                             <UserRound class="h-6 w-6" aria-hidden="true" />
-                            <span>Log in</span>
+                            <span class="whitespace-nowrap">Log in</span>
                         </Link>
                         <Link
                             :href="route('register')"
-                            class="hidden h-11 items-center px-2 font-semibold underline-offset-4 hover:text-sun hover:underline lg:flex"
+                            class="hidden h-11 items-center whitespace-nowrap px-2 font-semibold underline-offset-4 hover:text-sun hover:underline xl:flex"
                         >
                             Sign up
                         </Link>
@@ -176,8 +223,8 @@ watch(basketCount, async (now, before) => {
                         class="relative flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
                     >
                         <ShoppingBasket class="h-6 w-6" aria-hidden="true" />
-                        <span class="hidden lg:inline">Basket</span>
-                        <span class="sr-only lg:hidden">Basket</span>
+                        <span class="hidden xl:inline">Basket</span>
+                        <span class="sr-only xl:hidden">Basket</span>
                         <span
                             v-if="basketCount > 0"
                             class="tnum absolute right-0 top-0 min-w-5 bg-sun px-1 text-center text-xs font-semibold text-ink"
@@ -243,13 +290,23 @@ watch(basketCount, async (now, before) => {
                         its own orders.
                     </p>
                 </div>
-                <nav
-                    v-if="categories.length"
-                    aria-label="Shop"
-                    class="space-y-3"
-                >
+                <nav aria-label="Shop" class="space-y-3">
                     <h2 class="sign text-xl text-sun">Shop</h2>
                     <ul class="space-y-2">
+                        <li>
+                            <Link
+                                :href="route('products.index')"
+                                class="underline-offset-4 hover:underline"
+                                >Shop all</Link
+                            >
+                        </li>
+                        <li>
+                            <Link
+                                :href="route('stores.index')"
+                                class="underline-offset-4 hover:underline"
+                                >Stalls</Link
+                            >
+                        </li>
                         <li
                             v-for="category in categories.slice(0, 4)"
                             :key="category.slug"

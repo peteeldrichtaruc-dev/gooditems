@@ -43,6 +43,7 @@ class SitemapController extends Controller
         $latestProduct = Product::query()->visible()->max('updated_at');
         $urls[] = [route('home'), $latestProduct];
         $urls[] = [route('products.index'), $latestProduct];
+        $urls[] = [route('stores.index'), Store::query()->where('status', StoreStatus::Approved)->max('updated_at')];
 
         Category::query()
             ->where(fn (Builder $q) => $q

@@ -209,3 +209,27 @@ export interface CheckoutPageProps extends BasketPageProps {
     /** Minutes an unpaid online order holds its items. */
     paymentWindow: number;
 }
+
+/** One stall on the Stalls page (StoreIndexController). */
+export interface StallCard {
+    slug: string;
+    name: string;
+    stall: number;
+    tagline: string;
+    town: string;
+    logo_url: string | null;
+    /** Published products on its boards. */
+    products_count: number;
+    rating: RatingSummary | null;
+    /** Shoppers can pay its items by Cash on Delivery. */
+    cod: boolean;
+}
+
+export interface StallsPageProps {
+    meta: PageMeta;
+    filters: { q: string; category: string };
+    category: { name: string; slug: string } | null;
+    stores: import('./index').Paginated<StallCard>;
+    /** Any approved stall exists (tells "none yet" from "none match"). */
+    hasStalls: boolean;
+}

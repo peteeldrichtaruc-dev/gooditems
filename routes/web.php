@@ -18,6 +18,7 @@ use App\Http\Controllers\Storefront\LegalController;
 use App\Http\Controllers\Storefront\ProductPageController;
 use App\Http\Controllers\Storefront\SellController;
 use App\Http\Controllers\Storefront\StoreApplicationController;
+use App\Http\Controllers\Storefront\StoreIndexController;
 use App\Http\Controllers\Storefront\StorePageController;
 use App\Http\Controllers\Webhooks\PayMongoWebhookController;
 use Illuminate\Http\Request;
@@ -46,6 +47,8 @@ Route::get('/search', fn (Request $request) => redirect()->route('products.index
 
 Route::get('/products/{slug}', ProductPageController::class)->name('products.show');
 
+// The Stalls page: every approved store, with a name search and an aisle filter.
+Route::get('/stores', StoreIndexController::class)->middleware('throttle:search')->name('stores.index');
 Route::get('/stores/{slug}', StorePageController::class)->name('stores.show');
 
 // Basket lines, for guests (session) and signed-in shoppers alike.

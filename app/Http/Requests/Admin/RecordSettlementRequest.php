@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Settlement;
+use App\Support\AdminMetrics;
 use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,11 +28,15 @@ class RecordSettlementRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        // Staff pick the date in Manila time; the app clock runs in UTC, which is
+        // still "yesterday" there until 8am.
+        $today = now(AdminMetrics::TZ);
+
         return [
             'amount' => ['required', 'string', 'regex:'.Money::PESOS_PATTERN, 'not_regex:/^0+(\.0+)?$/'],
             'method' => ['required', Rule::in(array_keys(Settlement::METHODS))],
             'reference' => ['required', 'string', 'max:60'],
-            'received_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.now()->subYear()->toDateString()],
+            'received_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$today->toDateString(), 'after_or_equal:'.$today->copy()->subYear()->toDateString()],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }

@@ -39,6 +39,7 @@ it('lists only public pages in the sitemap', function () {
     expect($xml)
         ->toContain('<loc>'.route('home').'</loc>')
         ->toContain('<loc>'.route('products.index').'</loc>')
+        ->toContain('<loc>'.route('stores.index').'</loc>')
         ->toContain('<loc>'.route('categories.show', 'kitchen-table').'</loc>')
         ->toContain('<loc>'.route('categories.show', 'mugs-cups').'</loc>')
         ->toContain('<loc>'.route('stores.show', 'luwad-studio').'</loc>')
@@ -50,9 +51,9 @@ it('lists only public pages in the sitemap', function () {
         ->not->toContain('hidden-plate')
         ->toContain('<lastmod>');
 
-    // Valid XML with one <url> per page, the four legal documents included.
+    // Valid XML with one <url> per page, the Stalls page and the four legal documents included.
     $doc = simplexml_load_string($xml);
-    expect($doc)->not->toBeFalse()->and(count($doc->url))->toBe(10)
+    expect($doc)->not->toBeFalse()->and(count($doc->url))->toBe(11)
         ->and($xml)->toContain('<loc>'.route('legal.refunds').'</loc>');
 });
 

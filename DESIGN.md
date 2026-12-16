@@ -343,6 +343,13 @@ The whole board is one link, stretched from the name, so it is one tab stop. Hov
 
 ### Store stall (`StoreStall`)
 A board with a tarp header strip ("STALL 14" in sun, and "Checked by Gooditems" in board with a sun BadgeCheck), then `.awning-sm`, the stall name (sign 3xl), what they sell, and "Ships from {town}" with MapPin. It uses the same stretched-link and lift behaviour as the product board.
+- **On the Stalls page** it also takes the logo (56px square, 1px ink border, beside the name), the stars with "4.6 (18)" once rated, the product count ("12 products", or "Stocking the stall" with none yet) with Package, and "Online payment only" with CreditCard when the stall can't take Cash on Delivery. The facts sit in one muted list at the foot of the board. The home page passes none of these.
+
+### Stalls page (`/stores`)
+- The aisle strip, then a sign h1 "Stalls", one line on what a stall is, and a search board (`role="search"`): "Stall name", "Sells in aisle" (every aisle, or one, subcategories included) and a sun "Show stalls", with "Clear" once a filter is on. One row from 768px. Filters live in the URL.
+- A semibold count announced politely ("4 stalls", "1 stall named like “luwad”, selling Kitchen & table"), then `StoreStall` boards (1 column, 2 from 640px, 3 from 1024px), newest stall first, 12 a page with `Pagination`.
+- Empty: with no stalls at all, `EmptyState` "The first stalls are setting up" → Sell on {app}; with nothing matching, "No stalls match" → See every stall. The search board hides when there are no stalls.
+- Filtered results are `noindex`; the canonical address keeps only the page number.
 
 ### Aisle sign
 It has two forms:
@@ -416,7 +423,10 @@ These cover 403, 404, 419, 429, 500 and 503, rendered from `bootstrap/app.php`. 
 - **Expired forms:** an expired form (419) during an Inertia visit isn't sent here; the page handles it with a toast.
 
 ### Site header and footer (`StorefrontLayout`)
-These are tarp bands with `.on-tarp`. The header holds the Wordmark (sign 3xl, board), search (md and up, or a second row on mobile unless the page has its own), and then, pinned right, the account dropdown or Log in and Basket (with a sun count badge only when the count is above 0). Header links are Barlow 600 and turn sun on hover. The awning follows, then the aisle strip (unless `aisleNav` is false). The footer has three columns: blurb in tarp-soft, then sign headings in sun. A skip link (sun, sign) is first in the tab order.
+These are tarp bands with `.on-tarp`. The header holds the Wordmark (sign 3xl, board), the main links from 1024px, search (md and up, or a second row on mobile unless the page has its own), and then, pinned right and never shrinking, the account dropdown or Log in and Basket (with a sun count badge only when the count is above 0). The account name, "Sign up" and the "Basket" label show from 1280px; below that the icons carry screen-reader names.
+- **Main links:** "Shop all" (current on all products and the aisles), "Stalls" (on `/stores` and each stall) and "Sell on {app}" (hidden once the person has a store in any state; the account menu links to their seller pages instead). Sign text-xl in board, sun on hover; the current page gets `aria-current="page"` and a 2px sun underline. No other colour.
+- **Menu (`StorefrontMenu`), below 1024px:** a Menu button (icon, with the word from 640px) before the account icon. It opens a native `<dialog>` (focus stays inside, Escape or a tap outside closes it, focus returns to the button) holding a tarp panel from the top: "Menu" in sun with a 44px close button, the three main links as sign text-3xl rows (48px tall, current one underlined in sun), then "Aisles" and each aisle (44px rows). It closes on any page change. It drops 8px in `duration-feedback`, and just appears with reduced motion.
+- **Footer "Shop" column:** Shop all and Stalls first, then four aisles. Header links are Barlow 600 and turn sun on hover. The awning follows, then the aisle strip (unless `aisleNav` is false). The footer has three columns: blurb in tarp-soft, then sign headings in sun. A skip link (sun, sign) is first in the tab order.
 
 ### Dropdown (`Dropdown`, `DropdownLink`)
 A board panel with a 2px ink border and lift, square corners, w-48. Links are Barlow 1rem in ink, sun/40 on hover and sun/60 on keyboard focus. It closes on Escape.
