@@ -27,7 +27,7 @@ Only one deploy runs at a time (GitHub's `deploy-production` group, and a lock i
 
 ## One-time setup
 
-You need the AWS account ID, the region, the security group ID of the server (EC2 › Instances › the instance › Security), the Elastic IP, and the GitHub repository name (`<github-user>/gooditems` below).
+You need the AWS account ID, the region, the security group ID of the server (EC2 › Instances › the instance › Security), the Elastic IP, and the repository's owner and name with their numeric IDs (for the trust policy's `sub`, below).
 
 ### 1. AWS: let GitHub Actions in (OIDC)
 
@@ -49,7 +49,7 @@ You need the AWS account ID, the region, the security group ID of the server (EC
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:<github-user>/gooditems:environment:production"
+          "token.actions.githubusercontent.com:sub": "repo:peteeldrichtaruc-dev@236943504/gooditems@1495007773:environment:production"
         }
       }
     }
@@ -58,6 +58,15 @@ You need the AWS account ID, the region, the security group ID of the server (EC
 ```
 
 Only jobs of this repository running in its `production` environment can take the role.
+
+**The `sub` GitHub sends for this repository** includes the owner's and the repository's numeric IDs, not just their names:
+
+```
+repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:production
+repo:peteeldrichtaruc-dev@236943504/gooditems@1495007773:environment:production
+```
+
+The trust policy must match it exactly: for this repository, a policy with the form without IDs (`repo:<owner>/<repo>:environment:production`) was refused with "Not authorized to perform sts:AssumeRoleWithWebIdentity". For another repository or a fork, find its IDs with the API: the owner's `id` from `https://api.github.com/users/<owner>`, and the repository's `id` from `https://api.github.com/repos/<owner>/<repo>` (signed in, for a private repository).
 
 Give the role no managed policies. Add one inline policy, `deploy-ssh-rule`, and nothing else:
 
@@ -165,7 +174,7 @@ A commit from before this setup has the older `deploy.sh`. Rolling back to one w
 |---|---|
 | CI red | The failing step's log. Run the same command locally (`CLAUDE.md`, Commands). |
 | Deploy didn't start after a green CI | It only follows CI on a push to `main`. Pull request runs and other branches never deploy. |
-| "Could not assume role" | The trust policy's `sub` (`repo:<github-user>/gooditems:environment:production`), the provider's audience, and `AWS_ROLE_ARN`. |
+| "Not authorized to perform sts:AssumeRoleWithWebIdentity" or "Could not assume role" | The trust policy's `sub` must be exactly `repo:peteeldrichtaruc-dev@236943504/gooditems@1495007773:environment:production` (with the IDs; see step 1), the job must run in the `production` environment, the provider's audience must be `sts.amazonaws.com`, and `AWS_ROLE_ARN` must name this role. |
 | "Host key verification failed" | `EC2_KNOWN_HOSTS` doesn't match the server (a new instance or Elastic IP). Scan and check it again. |
 | "Permission denied (publickey)" | The `authorized_keys` line (one line, the right public key) and `EC2_SSH_KEY` (the whole private key). |
 | Exit code 2 / 3 / 4 | 2: no `.env` on the server. 3: another deploy was running; run it again. 4: the commit isn't on `main`. |

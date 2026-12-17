@@ -55,17 +55,6 @@ jobs:
           fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
-      # TEMPORARY: remove this step once the AWS role sign-in works.
-      # Prints the OIDC token's claims (for the role's trust policy), never the token.
-      - name: "TEMPORARY: show the OIDC token's claims"
-        run: |
-          token="$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value')"
-          echo "::add-mask::$token"
-          payload="$(cut -d. -f2 <<<"$token" | tr '_-' '/+')"
-          while (( ${#payload} % 4 )); do payload+="="; done
-          base64 -d <<<"$payload" | jq '{sub, aud, repository, repository_owner, environment, ref}'
-
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
