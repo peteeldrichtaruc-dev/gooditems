@@ -146,6 +146,7 @@ Fill in at least:
 - **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: a Turnstile widget for this domain in the Cloudflare dashboard.
 - **`PAYMONGO_SECRET_KEY`**: your `sk_test_…` key for the demo. The webhook secret comes in section 8.
 - **`DEMO_MODE=true`** for a demo: every page then opens with a notice that payments run in the PayMongo sandbox and that visitors shouldn't enter real card or GCash details. Change the wording with `DEMO_BANNER_TEXT` (one line, in quotes). Set it back to `false` before real shoppers use the site, then run `bash scripts/reload-env.sh`.
+- **`CREDIT_NAME` and `CREDIT_URL`**: the "Designed and built by …" line at the foot of every storefront page, linked to the URL. Leave `CREDIT_NAME` empty to hide it.
 
 Save with **Ctrl+O, Enter**, quit with **Ctrl+X**.
 

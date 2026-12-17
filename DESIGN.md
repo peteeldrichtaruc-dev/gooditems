@@ -407,6 +407,7 @@ The Terms of Use, Seller Agreement, Privacy Policy and Returns & Refunds Policy,
   - a first store application: a required checkbox that states the commission.
 - **Returns & refunds links:** footer "Returns & refunds"; on the product page a line in the facts list ("7-day problem reporting · Returns & refunds", with a rotate icon); a sentence by Place order; "How returns and refunds work" under a parcel's report link; a line in the order email.
   - The footer's bottom bar links all three documents and the help email.
+  - Under the © line ("© {year} {app name}. All rights reserved.", the year in Manila time from the server), "Designed and built by {name}" from `config/gooditems.php › credit` (`CREDIT_NAME`, `CREDIT_URL`; empty name hides it). The name is a board-cream underlined link (sun on hover) that opens a new tab, `rel="author noopener"`, with a hidden "(opens in a new tab)". Storefront only; the dashboards have no footer.
 
 ### Error pages (`Pages/Error.vue`)
 These cover 403, 404, 419, 429, 500 and 503, rendered from `bootstrap/app.php`. While `APP_DEBUG` is on, server errors keep Laravel's debug page.

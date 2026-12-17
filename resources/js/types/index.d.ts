@@ -37,6 +37,11 @@ export type PageProps<
     onlinePayment: { labels: string[]; summary: string };
     /** Who runs the market (config/gooditems.php). */
     contact: import('./legal').Contact;
+    /** The footer's © year (Manila) and the designer credit (null when CREDIT_NAME is empty). */
+    footer: {
+        year: number;
+        credit: { name: string; url: string | null } | null;
+    };
     auth: {
         user: User | null;
         /** The signed-in user's own store, if they have applied. */

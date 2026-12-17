@@ -26,6 +26,13 @@ return [
     | DemoBanner.vue) while DEMO_MODE is on. A safety notice, so it can't be
     | dismissed. DEMO_BANNER_TEXT replaces the wording; empty keeps the default.
     */
+    // "Designed and built by …" in the storefront footer. An empty CREDIT_NAME
+    // hides the line; an empty CREDIT_URL shows the name without a link.
+    'credit' => [
+        'name' => env('CREDIT_NAME', 'Pete Eldrich Taruc'),
+        'url' => env('CREDIT_URL', 'https://www.peteeldrichtaruc.dev/'),
+    ],
+
     'demo' => [
         'enabled' => (bool) env('DEMO_MODE', false),
         'banner' => env('DEMO_BANNER_TEXT') ?: 'Demo site: payments run in the PayMongo sandbox, so no real money is taken. Please do not enter real card or GCash details. Orders, stalls and deliveries are not real.',

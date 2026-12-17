@@ -24,6 +24,8 @@
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="DEMO_MODE" value="false" force="true"/>
         <env name="PAYMONGO_METHODS" value="gcash,paymaya,card" force="true"/>
+        <env name="CREDIT_NAME" value="Pete Eldrich Taruc" force="true"/>
+        <env name="CREDIT_URL" value="https://www.peteeldrichtaruc.dev/" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
         <env name="BROADCAST_CONNECTION" value="null" force="true"/>

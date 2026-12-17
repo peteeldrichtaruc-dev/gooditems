@@ -134,6 +134,10 @@ PAYMONGO_PAYMENT_WINDOW=30
 # Online methods (card, gcash, paymaya, grab_pay, qrph, dob, dob_ubp, billease), each activated on the PayMongo account:
 PAYMONGO_METHODS=gcash,paymaya,card
 
+# The "Designed and built by …" footer line (empty CREDIT_NAME hides it):
+CREDIT_NAME="Pete Eldrich Taruc"
+CREDIT_URL=https://www.peteeldrichtaruc.dev/
+
 SENTRY_LARAVEL_DSN=<from the Sentry project>
 SENTRY_TRACES_SAMPLE_RATE=0
 

@@ -59,6 +59,9 @@ class HandleInertiaRequests extends Middleware
             ],
             // Who runs the market (config/gooditems.php): footer contact links.
             'contact' => fn () => Legal::contact(),
+            // The footer's © year (Manila time, from the server so SSR and the
+            // browser agree) and the designer credit.
+            'footer' => fn () => self::footer(),
             'auth' => fn () => $this->auth($request),
             // Counts for the dashboard navigation, only inside /admin.
             'adminCounts' => fn () => $request->routeIs('admin.*') && $request->user()?->can('viewAny', Store::class)
@@ -133,6 +136,22 @@ class HandleInertiaRequests extends Middleware
                 'viewOrders' => $user?->can('viewAny', Order::class) ?? false,
                 'accessVendor' => $user?->can('access-vendor') ?? false,
                 'fulfilOrders' => $user?->can('fulfil-orders') ?? false,
+            ],
+        ];
+    }
+
+    /** @return array{year: int, credit: array{name: string, url: ?string}|null} */
+    public static function footer(): array
+    {
+        $name = trim((string) config('gooditems.credit.name'));
+        $url = trim((string) config('gooditems.credit.url'));
+
+        return [
+            'year' => now('Asia/Manila')->year,
+            'credit' => $name === '' ? null : [
+                'name' => $name,
+                // Only web addresses become links.
+                'url' => preg_match('#^https?://#i', $url) ? $url : null,
             ],
         ];
     }

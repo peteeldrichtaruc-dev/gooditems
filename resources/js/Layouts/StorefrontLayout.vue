@@ -383,10 +383,30 @@ watch(basketCount, async (now, before) => {
                 <div
                     class="mx-auto flex max-w-market flex-col gap-3 px-4 py-4 text-sm text-tarp-soft md:flex-row md:items-center md:justify-between md:px-6"
                 >
-                    <p>
-                        © 2026 {{ $page.props.contact.legal_name }} · Ships
-                        within the Philippines · Prices in ₱ (PHP)
-                    </p>
+                    <div class="space-y-1">
+                        <p>
+                            © {{ $page.props.footer.year }}
+                            {{ $page.props.appName }}. All rights reserved. ·
+                            Ships within the Philippines
+                        </p>
+                        <p v-if="$page.props.footer.credit">
+                            Designed and built by
+                            <a
+                                v-if="$page.props.footer.credit.url"
+                                :href="$page.props.footer.credit.url"
+                                target="_blank"
+                                rel="author noopener"
+                                class="text-board underline underline-offset-4 hover:text-sun"
+                                >{{ $page.props.footer.credit.name
+                                }}<span class="sr-only">
+                                    (opens in a new tab)</span
+                                ></a
+                            >
+                            <template v-else>{{
+                                $page.props.footer.credit.name
+                            }}</template>
+                        </p>
+                    </div>
                     <nav aria-label="Policies and help">
                         <ul class="flex flex-wrap gap-x-5 gap-y-2">
                             <li>
