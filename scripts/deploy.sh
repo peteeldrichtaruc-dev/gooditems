@@ -27,15 +27,25 @@ if "${COMPOSE[@]}" ps --status running --services 2>/dev/null | grep -qx app; th
     trap 'echo; echo "Deploy failed. The site may still be in maintenance mode." >&2; echo "Bring it back with: docker compose -f compose.prod.yaml exec app php artisan up" >&2' ERR
 fi
 
+# The PHP containers are recreated, not just restarted: .env is mounted as a
+# single file, and an editor that saves a new copy of it leaves a running
+# container reading the old one. A fresh container reads the current .env.
 # The database and the app first: the workers need the migrated tables to start.
-echo "==> Starting the database and the app"
-"${COMPOSE[@]}" up -d --wait mysql app
+echo "==> Starting the database, and the app with the current .env"
+"${COMPOSE[@]}" up -d --wait mysql
+"${COMPOSE[@]}" up -d --wait --force-recreate app
 
 echo "==> Database migrations"
 artisan migrate --force
 
+echo "==> Recreating the queue worker and scheduler with the current .env"
+"${COMPOSE[@]}" up -d --wait --force-recreate queue scheduler
+
 echo "==> Caching config, routes, views and events"
-# Each PHP container also does this when it starts (docker/prod/php-entrypoint.sh).
+# --except=cache: the application cache holds maintenance mode, rate limits
+# and the sitemap, so it is left alone. Each PHP container also caches on
+# start (docker/prod/php-entrypoint.sh); this rebuilds the app's from scratch.
+artisan optimize:clear --except=cache
 artisan optimize
 artisan storage:link --force > /dev/null 2>&1 || true
 

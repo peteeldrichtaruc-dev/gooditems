@@ -143,7 +143,7 @@ Fill in at least:
 - **`DB_PASSWORD`** and **`DB_ROOT_PASSWORD`**: long random values. Make them with `openssl rand -base64 24 | tr -d '/+='`. Set them before the first start: the database is created with them.
 - **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: a Turnstile widget for this domain in the Cloudflare dashboard.
 - **`PAYMONGO_SECRET_KEY`**: your `sk_test_…` key for the demo. The webhook secret comes in section 8.
-- **`DEMO_MODE=true`** for a demo: every page then opens with a notice that payments run in the PayMongo sandbox and that visitors shouldn't enter real card or GCash details. Change the wording with `DEMO_BANNER_TEXT` (one line, in quotes). Set it back to `false` before real shoppers use the site, then run `bash scripts/deploy.sh`.
+- **`DEMO_MODE=true`** for a demo: every page then opens with a notice that payments run in the PayMongo sandbox and that visitors shouldn't enter real card or GCash details. Change the wording with `DEMO_BANNER_TEXT` (one line, in quotes). Set it back to `false` before real shoppers use the site, then run `bash scripts/reload-env.sh`.
 
 Save with **Ctrl+O, Enter**, quit with **Ctrl+X**.
 
@@ -206,6 +206,29 @@ bash scripts/deploy.sh
 
 The site shows a maintenance page while the new version starts (usually under a minute). The script prints a secret link that lets you look around meanwhile.
 
+A deploy also applies any `.env` changes: it recreates the app, queue and scheduler containers so they read the current `.env`, clears and rebuilds the cached config, and restarts the queue worker.
+
+### After changing `.env`
+
+The PHP containers cache their settings, so editing `.env` changes nothing until they reload it. For a `.env`-only change (no new code), this is quicker than a full deploy:
+
+```bash
+cd ~/gooditems
+nano .env                      # make the change, save
+bash scripts/reload-env.sh
+```
+
+It puts up the maintenance page, recreates `app`, `queue` and `scheduler` from the current `.env`, runs `php artisan optimize:clear --except=cache` and `php artisan optimize`, restarts the queue worker and brings the site back. It takes about 30 seconds; visitors see the maintenance page, except for about a second while PHP restarts, when a request can fail.
+
+Why recreate rather than restart: `.env` is mounted into the containers as a single file, and many editors save a new copy of it, so a running container can keep reading the old one. A recreated container always reads the current file. The cache store itself is left alone (`--except=cache`) because it holds maintenance mode, rate limits and the sitemap.
+
+Run `bash scripts/deploy.sh` instead when you changed:
+- `APP_NAME` or any `VITE_` key: they are baked into the front end, which only a deploy rebuilds;
+- `APP_DOMAIN`: Caddy reads it for the HTTPS certificate;
+- `INSTALL_DEV_PACKAGES`: it changes the image.
+
+If the site doesn't come back, a value in `.env` is probably wrong (a database password, say): check `logs app`, fix `.env` and run the script again.
+
 ### Is everything running?
 
 ```bash
@@ -247,7 +270,7 @@ docker compose -f compose.prod.yaml restart            # everything
 docker compose -f compose.prod.yaml restart queue      # one service
 ```
 
-After changing `.env`, run `bash scripts/deploy.sh` (it rebuilds the config cache). If you changed `APP_NAME`, the front end has to be rebuilt too, which the deploy does.
+`restart` keeps the old settings. After changing `.env`, use `bash scripts/reload-env.sh` (see "After changing `.env`").
 
 ## 8. PayMongo test webhook
 
@@ -256,7 +279,7 @@ PayMongo tells the app about payments through a webhook. Online orders only beco
 1. In the PayMongo dashboard (test mode): **Developers › Webhooks › Create**.
 2. **URL:** `https://<APP_DOMAIN>/webhooks/paymongo`, for example `https://gooditems.13-250-10-20.sslip.io/webhooks/paymongo`.
 3. **Events:** `checkout_session.payment.paid` and `payment.refund.updated`.
-4. Copy the webhook's secret key (`whsk_…`) into `.env` as `PAYMONGO_WEBHOOK_SECRET`, then run `bash scripts/deploy.sh`.
+4. Copy the webhook's secret key (`whsk_…`) into `.env` as `PAYMONGO_WEBHOOK_SECRET`, then run `bash scripts/reload-env.sh`.
 5. Place a test order with "Pay now" and pay on PayMongo's test page. The order should turn paid within a few seconds, and `logs queue` shows the order emails.
 
 This is also the moment to confirm the webhook signature format with a real PayMongo webhook (see `DEPLOYMENT.md`, PayMongo go-live). If the order doesn't turn paid, check `logs app` for "signature".
@@ -277,7 +300,7 @@ This is also the moment to confirm the webhook signature format with a real PayM
 
 1. In the PayMongo dashboard, check that every method you want is **activated** on the account (in test mode too). If one isn't, PayMongo refuses the whole checkout and shoppers see "Online payment isn't available right now".
 2. Edit `.env`, for example `PAYMONGO_METHODS=gcash,paymaya,grab_pay,qrph,card`.
-3. Run `bash scripts/deploy.sh` (the settings are cached, so a deploy is needed).
+3. Run `bash scripts/reload-env.sh` (the settings are cached, so they need reloading).
 4. Open checkout and check the "Pay now" line lists the new methods.
 
 Unknown values are left out and logged once a day (`logs app`, "PAYMONGO_METHODS"). If none are valid, the default `gcash,paymaya,card` is used.
