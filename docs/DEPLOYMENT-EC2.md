@@ -2,6 +2,8 @@
 
 This guide puts the whole app on **one EC2 server with Docker Compose**: good for a demo, a staging site or a small launch. It assumes you work from **Windows** and have never set up a server before.
 
+Once it runs, [`CI-CD.md`](CI-CD.md) sets up GitHub Actions to test every push and deploy `main` automatically.
+
 The alternative, a Forge-managed server with managed MySQL and R2, is in [`DEPLOYMENT.md`](DEPLOYMENT.md). That guide also covers the outside services (Turnstile, R2, Sentry, email, PayMongo live keys) and the launch checklist, which apply here too.
 
 > AWS changes its screens from time to time. Where this guide names a button, look for the closest match.
@@ -197,14 +199,17 @@ With `MAIL_MAILER=log`, emails (like the sign-up confirmation) aren't sent; they
 
 ### Deploying an update
 
-Push to GitHub from your computer, then on the server:
+With GitHub Actions set up ([`CI-CD.md`](CI-CD.md)), a push to `main` deploys itself once CI passes. By hand, on the server:
 
 ```bash
 cd ~/gooditems
-bash scripts/deploy.sh
+bash scripts/deploy.sh             # the latest main
+bash scripts/deploy.sh 1a2b3c4     # an older commit on main, to roll back
 ```
 
 The site shows a maintenance page while the new version starts (usually under a minute). The script prints a secret link that lets you look around meanwhile.
+
+> The deploy resets the server's code to the commit (`git checkout --force`): edits made to files on the server are thrown away (it lists them first). Only `.env` is kept, since git ignores it. Change code on your computer and push.
 
 A deploy also applies any `.env` changes: it recreates the app, queue and scheduler containers so they read the current `.env`, clears and rebuilds the cached config, and restarts the queue worker.
 

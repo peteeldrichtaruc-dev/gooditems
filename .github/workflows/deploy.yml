@@ -1,0 +1,157 @@
+# Deploys to the EC2 server after CI passes on main, or by hand from the
+# Actions tab (optionally an older commit, to roll back). docs/CI-CD.md.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to deploy (a hash on main). Empty: the latest main."
+        required: false
+        default: ""
+
+# One deploy at a time; a running deploy is never cancelled.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to production
+    # After CI: only a green run started by a push to main (not a pull request).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    env:
+      SG_ID: ${{ vars.EC2_SECURITY_GROUP_ID }}
+      SG_RULE_DESCRIPTION: github-actions-deploy
+    steps:
+      - name: Choose the commit
+        id: target
+        env:
+          # The commit CI tested, or the one typed in by hand (never run as code here).
+          TESTED: ${{ github.event.workflow_run.head_sha }}
+          REQUESTED: ${{ github.event.inputs.ref }}
+        run: |
+          ref="${TESTED:-$REQUESTED}"
+          if [ -n "$ref" ] && ! [[ "$ref" =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "::error::\"$ref\" isn't a commit hash. Leave it empty for the latest main."
+            exit 1
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gooditems-deploy-${{ github.run_id }}
+
+      - name: Open SSH to this runner
+        id: ip
+        run: |
+          ip="$(curl -fsS --retry 3 https://checkip.amazonaws.com | tr -d '[:space:]')"
+          [[ "$ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Couldn't read this runner's IP ($ip)."; exit 1; }
+          echo "ip=$ip" >> "$GITHUB_OUTPUT"
+          out="$(aws ec2 authorize-security-group-ingress --group-id "$SG_ID" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$ip/32,Description=$SG_RULE_DESCRIPTION}]" 2>&1)" \
+            || { grep -q InvalidPermission.Duplicate <<<"$out" || { echo "$out"; exit 1; }; echo "The rule was already there."; }
+          echo "Port 22 open to $ip/32 for this run."
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      # The key may only run scripts/deploy.sh on the server (authorized_keys
+      # command=…). The commit, if any, is all that is sent; the script checks it.
+      - name: Deploy
+        id: deploy
+        env:
+          EC2_USER: ${{ vars.EC2_USER }}
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          REF: ${{ steps.target.outputs.ref }}
+        run: |
+          set -o pipefail
+          args=()
+          [ -n "$REF" ] && args+=("$REF")
+          ssh -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=10 \
+            "$EC2_USER@$EC2_HOST" "${args[@]}" | tee deploy.log
+          sha="$(sed -n 's/^Deployed commit \([0-9a-f]\{40\}\)$/\1/p' deploy.log | tail -1)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Close SSH again
+        if: always() && steps.ip.outputs.ip != ''
+        env:
+          IP: ${{ steps.ip.outputs.ip }}
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG_ID" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$IP/32}]"
+          rm -f ~/.ssh/deploy_key
+          echo "Port 22 closed to $IP/32."
+
+      - name: Smoke test
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 10 "$APP_URL/up" > /dev/null; then
+              echo "$APP_URL/up answers."
+              exit 0
+            fi
+            echo "Not answering yet ($i/10)."
+            sleep 10
+          done
+          echo "::error::$APP_URL/up didn't answer after the deploy."
+          exit 1
+
+      - name: Summary
+        if: always()
+        env:
+          SHA: ${{ steps.deploy.outputs.sha }}
+          REQUESTED: ${{ steps.target.outputs.ref }}
+          APP_URL: ${{ vars.APP_URL }}
+          TRIGGER: ${{ github.event_name == 'workflow_dispatch' && format('by hand ({0})', github.actor) || 'after CI on main' }}
+          OUTCOME: ${{ job.status }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          {
+            echo "## Deploy: $OUTCOME"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            if [ -n "$SHA" ]; then
+              echo "| Commit | [\`${SHA:0:7}\`]($REPO_URL/commit/$SHA) |"
+            else
+              echo "| Commit | not deployed (asked for: ${REQUESTED:-latest main}) |"
+            fi
+            echo "| Started | $TRIGGER |"
+            echo "| Site | $APP_URL |"
+          } >> "$GITHUB_STEP_SUMMARY"

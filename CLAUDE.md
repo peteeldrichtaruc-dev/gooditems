@@ -31,7 +31,7 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 - Production build check: `npm run build` (client + SSR bundles)
 
 ## Production
-- Deployment, the production `.env`, backups and the go-live checklists: `docs/DEPLOYMENT.md` (Forge). One EC2 server with Docker instead: `docs/DEPLOYMENT-EC2.md`, using `compose.prod.yaml`, `docker/php/Dockerfile.prod`, `docker/prod/`, `docker/caddy/`, `.env.production.example` and `scripts/deploy.sh` / `scripts/reload-env.sh` (`.env`-only changes) / `scripts/backup-db.sh`. Update both when a feature adds a process, a service or an env key.
+- Deployment, the production `.env`, backups and the go-live checklists: `docs/DEPLOYMENT.md` (Forge). One EC2 server with Docker instead: `docs/DEPLOYMENT-EC2.md`, using `compose.prod.yaml`, `docker/php/Dockerfile.prod`, `docker/prod/`, `docker/caddy/`, `.env.production.example` and `scripts/deploy.sh` / `scripts/reload-env.sh` (`.env`-only changes) / `scripts/backup-db.sh`. Update both when a feature adds a process, a service or an env key. CI and automatic deploys: `.github/workflows/` (`ci.yml`, `deploy.yml`), explained in `docs/CI-CD.md`; keep CI's PHP extensions in step with `Dockerfile.prod`.
 
 ## Codebase map
 - Routes by area: `routes/web.php` (storefront), `routes/vendor.php` (`/vendor`), `routes/admin.php` (`/admin`). Create the vendor/admin files when those areas arrive.
