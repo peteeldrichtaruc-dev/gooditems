@@ -280,10 +280,10 @@ onBeforeUnmount(() => {
             >
                 <Link
                     :href="route(home)"
-                    class="flex items-baseline gap-2"
+                    class="flex items-center gap-2"
                     :aria-label="`${$page.props.appName} ${area.label} home`"
                 >
-                    <Wordmark />
+                    <Wordmark variant="compact" />
                     <span class="font-semibold">{{ area.label }}</span>
                 </Link>
                 <button
@@ -307,10 +307,10 @@ onBeforeUnmount(() => {
             >
                 <Link
                     :href="route(home)"
-                    class="hidden items-baseline gap-2 px-6 pb-6 pt-6 lg:flex"
+                    class="hidden items-center gap-2 px-6 pb-6 pt-6 lg:flex"
                     :aria-label="`${$page.props.appName} ${area.label} home`"
                 >
-                    <Wordmark />
+                    <Wordmark variant="compact" />
                     <span class="font-semibold">{{ area.label }}</span>
                 </Link>
 

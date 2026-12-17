@@ -67,6 +67,12 @@ const card = computed(() =>
             :content="content"
         />
         <meta head-key="twitter:card" name="twitter:card" :content="card" />
+        <meta
+            v-if="meta.image"
+            head-key="twitter:image"
+            name="twitter:image"
+            :content="meta.image"
+        />
         <!-- Escaped on the server (StructuredData::encode), so it's safe as raw text. -->
         <component
             :is="'script'"

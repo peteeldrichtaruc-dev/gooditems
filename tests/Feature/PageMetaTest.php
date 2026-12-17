@@ -4,7 +4,28 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
 use App\Support\PageMeta;
+use Illuminate\Foundation\Vite;
+use Illuminate\Support\Facades\Vite as ViteFacade;
+use Illuminate\Support\HtmlString;
 use Inertia\Testing\AssertableInertia as Assert;
+
+/** Vite as after a build: built files get a hash in their name. */
+function hashedVite(): void
+{
+    ViteFacade::clearResolvedInstance();
+    app()->instance(Vite::class, new class extends Vite
+    {
+        public function __invoke($entrypoints, $buildDirectory = null)
+        {
+            return new HtmlString('');
+        }
+
+        public function asset($asset, $buildDirectory = null)
+        {
+            return asset('build/assets/'.pathinfo($asset, PATHINFO_FILENAME).'-Hx3k9q.'.pathinfo($asset, PATHINFO_EXTENSION));
+        }
+    });
+}
 
 /*
 | Chunk 3, step 3: search and sharing tags on storefront pages. The page
@@ -42,13 +63,16 @@ it('describes a product with its photo, price and availability', function () {
         ]));
 });
 
-it('falls back to a plain sentence and no image when a product has neither', function () {
+it('falls back to a plain sentence and the Gooditems sign when a product has neither', function () {
+    hashedVite();
     $store = Store::factory()->approved()->create(['name' => 'Luwad Studio']);
     Product::factory()->published()->for($store)->create(['name' => 'Bowl', 'slug' => 'bowl', 'description' => ''])->images()->delete();
 
     $this->get('/products/bowl')->assertInertia(fn (Assert $page) => $page
         ->where('meta.description', 'Bowl, sold by Luwad Studio at '.config('app.name').'.')
-        ->where('meta.image', null));
+        ->where('meta.image', url('build/assets/gooditems-social-Hx3k9q.png'))
+        ->where('meta.extra.og:image:width', '1200')
+        ->where('meta.extra.og:image:height', '630'));
 });
 
 it('keeps only the page number in a category’s canonical URL', function () {
@@ -93,4 +117,24 @@ it('gives the home page its description and canonical URL', function () {
     $this->get('/')->assertInertia(fn (Assert $page) => $page
         ->where('meta.canonical', route('home'))
         ->where('meta.description', fn (string $d) => str_contains($d, 'independent Filipino stores')));
+});
+
+it('shares the Gooditems sign by default, as an absolute hashed URL', function () {
+    hashedVite();
+
+    expect(PageMeta::DEFAULT_IMAGE)->toBe('resources/images/brand/generated/gooditems-social.png')
+        ->and(file_exists(base_path(PageMeta::DEFAULT_IMAGE)))->toBeTrue()
+        ->and(getimagesize(base_path(PageMeta::DEFAULT_IMAGE)))->toMatchArray([0 => 1200, 1 => 630]);
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('meta.image', url('build/assets/gooditems-social-Hx3k9q.png'))
+        ->where('meta.image', fn (string $url) => str_starts_with($url, 'https://') || str_starts_with($url, 'http://')));
+});
+
+it('keeps a page’s own picture instead of the sign', function () {
+    hashedVite();
+    $meta = PageMeta::make('A mug.', 'https://example.test/x', 'https://example.test/mug.jpg');
+
+    expect($meta['image'])->toBe('https://example.test/mug.jpg')
+        ->and($meta['extra'])->toBe([]);
 });

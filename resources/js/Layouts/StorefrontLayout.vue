@@ -281,8 +281,9 @@ watch(basketCount, async (now, before) => {
                 <div class="space-y-3">
                     <Link
                         :href="route('home')"
+                        class="inline-block"
                         :aria-label="`${$page.props.appName} home`"
-                        ><Wordmark
+                        ><Wordmark variant="sign"
                     /></Link>
                     <p class="max-w-sm leading-relaxed text-tarp-soft">
                         Independent stores from around the Philippines, each

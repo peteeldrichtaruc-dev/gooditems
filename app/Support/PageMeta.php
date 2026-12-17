@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 
 /**
@@ -25,6 +26,12 @@ class PageMeta
         array $extra = [],
         array $schema = [],
     ): array {
+        // Pages without a picture of their own share the Gooditems sign.
+        if ($image === null) {
+            $image = self::defaultImage();
+            $extra += ['og:image:width' => '1200', 'og:image:height' => '630'];
+        }
+
         return [
             'description' => Str::limit(trim((string) preg_replace('/\s+/u', ' ', $description)), 160),
             'canonical' => $canonical,
@@ -34,5 +41,14 @@ class PageMeta
             'extra' => $extra,
             'json_ld' => StructuredData::encode($schema),
         ];
+    }
+
+    /** The sharing image source, built by Vite (scripts/brand-assets.php makes it). */
+    public const DEFAULT_IMAGE = 'resources/images/brand/generated/gooditems-social.png';
+
+    /** Absolute, hashed URL of the 1200×630 sharing image. */
+    public static function defaultImage(): string
+    {
+        return url(Vite::asset(self::DEFAULT_IMAGE));
     }
 }
