@@ -113,8 +113,12 @@ describe('choosing to pay online', function () {
         Http::fake();
         [$user, $address] = onlineShopper();
 
-        payOnline($user, $address)->assertRedirect('/checkout');
-        $this->get('/checkout')->assertSessionHasErrors(['payment_method' => 'Online payment isn’t available right now. Choose Cash on Delivery.']);
+        // Checked on the POST's own response: a follow-up GET would use the flashed
+        // error up (it only seemed to survive locally, where an asset-version
+        // mismatch made Inertia keep the flash for one more request).
+        payOnline($user, $address)
+            ->assertRedirect('/checkout')
+            ->assertSessionHasErrors(['payment_method' => 'Online payment isn’t available right now. Choose Cash on Delivery.']);
         expect(Order::count())->toBe(0);
         Http::assertNothingSent();
     });
