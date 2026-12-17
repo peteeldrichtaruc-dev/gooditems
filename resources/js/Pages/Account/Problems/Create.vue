@@ -144,7 +144,7 @@ function submit() {
 
 const outcomeHint: Record<string, string> = {
     refund: props.parcel.paid_online
-        ? 'Back to the GCash, Maya or card you paid with.'
+        ? 'Back to the account or card you paid with, through PayMongo.'
         : 'You paid in cash, so the stall sends it to your GCash or bank account.',
     replacement:
         'The stall sends the same item again, if they still have it. Return shipping is free for you.',

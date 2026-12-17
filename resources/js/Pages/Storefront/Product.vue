@@ -378,7 +378,8 @@ function addToBasket() {
                                 >Cash on Delivery available, or pay online</span
                             >
                             <span v-else
-                                >Online payment only: GCash, Maya or card</span
+                                >Online payment only:
+                                {{ $page.props.onlinePayment.summary }}</span
                             >
                         </li>
                         <li class="flex items-start gap-2">

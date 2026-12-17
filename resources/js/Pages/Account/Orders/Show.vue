@@ -279,7 +279,8 @@ onMounted(() => {
                                     order.payment_expires_at
                                         ? manilaTime(order.payment_expires_at)
                                         : ''
-                                }}</span>. Pay with GCash, Maya or card to send
+                                }}</span>. Pay with
+                                {{ $page.props.onlinePayment.summary }} to send
                                 your order to
                                 {{
                                     parcels === 1 ? 'the stall' : 'the stalls'

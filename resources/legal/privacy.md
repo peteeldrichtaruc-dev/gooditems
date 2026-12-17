@@ -21,7 +21,7 @@ summary: What personal data {app} collects, why, who we share it with, how long 
 
 - delivery addresses you save: the recipient's name, mobile number, street, barangay, city or municipality, province, region and postal code;
 - your basket, your orders, and what you bought and paid;
-- for online payments, a payment reference and the method used (GCash, Maya or card) from PayMongo. Card numbers go straight to PayMongo; we never see or store them;
+- for online payments, a payment reference and the method used (like GCash or a card) from PayMongo. Card numbers go straight to PayMongo; we never see or store them;
 - the reviews you write, shown to others with your first name and last initial.
 
 **When you sell:**

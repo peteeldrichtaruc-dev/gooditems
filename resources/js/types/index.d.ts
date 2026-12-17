@@ -33,6 +33,8 @@ export type PageProps<
     appName: string;
     /** The demo site notice (DEMO_MODE), or null when it's off. */
     demoBanner: string | null;
+    /** Online methods offered at checkout (PAYMONGO_METHODS): labels, and "GCash, Maya or card". */
+    onlinePayment: { labels: string[]; summary: string };
     /** Who runs the market (config/gooditems.php). */
     contact: import('./legal').Contact;
     auth: {

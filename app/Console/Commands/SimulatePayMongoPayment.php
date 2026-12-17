@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
+use App\Support\OnlinePaymentMethods;
 use App\Support\PayMongoSignature;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
@@ -18,7 +19,7 @@ class SimulatePayMongoPayment extends Command
 {
     protected $signature = 'paymongo:simulate
         {order : The order number, like GI-261215-7K3Q}
-        {--method=gcash : gcash, paymaya or card}';
+        {--method=gcash : One of the enabled methods (PAYMONGO_METHODS), like gcash, paymaya or card}';
 
     protected $description = 'Send the app a signed PayMongo "paid" webhook for an online order (local only)';
 
@@ -40,6 +41,12 @@ class SimulatePayMongoPayment extends Command
         $order = Order::with('payment')->where('number', $this->argument('order'))->first();
         if (! $order?->payment?->checkout_session_id) {
             $this->error('No online order with a PayMongo checkout has that number.');
+
+            return self::FAILURE;
+        }
+
+        if (! in_array($this->option('method'), OnlinePaymentMethods::codes(), true)) {
+            $this->error('Use one of the enabled methods: '.implode(', ', OnlinePaymentMethods::codes()).'.');
 
             return self::FAILURE;
         }

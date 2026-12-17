@@ -36,7 +36,7 @@ Each product page and store page shows which stall sells the item and where it s
 
 - One checkout can include several stalls. Your order is split into one parcel per stall, and each stall packs and ships its own.
 - **Cash on Delivery:** you pay each parcel's courier in cash when it arrives. Nothing is charged when you place the order.
-- **Pay now (GCash, Maya or card):** you pay on PayMongo's secure page. We hold your items for {payment_window} minutes while you pay. If the payment doesn't go through in that time, the order is cancelled and the items go back on sale. An order only goes to the stalls once PayMongo confirms the payment. We never see or store your card details.
+- **Pay now (the online payment methods shown at checkout):** you pay on PayMongo's secure page. We hold your items for {payment_window} minutes while you pay. If the payment doesn't go through in that time, the order is cancelled and the items go back on sale. An order only goes to the stalls once PayMongo confirms the payment. We never see or store your card details.
 - An order is confirmed when you see its confirmation page and receive our email.
 
 ## Problems, returns and refunds

@@ -24,7 +24,7 @@ import { computed, nextTick, ref } from 'vue';
 
 /*
  * Checkout, one page: where to deliver, the order by stall, how to pay (Cash
- * on Delivery, or online with GCash, Maya or card through PayMongo), then
+ * on Delivery, or online through PayMongo with the methods in PAYMONGO_METHODS), then
  * Place order. Paying online sends the shopper to PayMongo's page; the order
  * counts as paid only when PayMongo confirms it to the server. Everything shown is priced on the server;
  * placing sends only the address, the fingerprint of what was reviewed and
@@ -507,7 +507,10 @@ async function placeOrder() {
                                 />
                                 <span class="min-w-0 flex-1 space-y-1">
                                     <span class="block font-semibold"
-                                        >Pay now: GCash, Maya or card</span
+                                        >Pay now:
+                                        {{
+                                            $page.props.onlinePayment.summary
+                                        }}</span
                                     >
                                     <span
                                         id="online-hint"

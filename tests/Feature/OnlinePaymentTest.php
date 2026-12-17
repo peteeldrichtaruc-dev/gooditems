@@ -12,8 +12,10 @@ use App\Models\Store;
 use App\Models\User;
 use App\Notifications\NewOrderReceived;
 use App\Notifications\OrderPlaced;
+use App\Support\OnlinePaymentMethods;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -342,5 +344,85 @@ describe('Pay now', function () {
         $order = unpaidOnlineOrder();
 
         $this->post(route('account.orders.pay', $order))->assertRedirect('/login');
+    });
+});
+
+describe('the online methods offered (PAYMONGO_METHODS)', function () {
+    it('offers GCash, Maya and card when the setting is missing or empty', function (mixed $setting) {
+        config(['services.paymongo.methods' => $setting]);
+
+        expect(OnlinePaymentMethods::codes())->toBe(['gcash', 'paymaya', 'card'])
+            ->and(OnlinePaymentMethods::summary())->toBe('GCash, Maya or card');
+    })->with([
+        'missing' => [null],
+        'empty' => [''],
+        'only commas and spaces' => [' , ,'],
+    ]);
+
+    it('tidies the list, keeps card last and names online banking once', function () {
+        config(['services.paymongo.methods' => ' Card, GCASH ,qrph,dob, dob_ubp,gcash,grab_pay']);
+
+        expect(OnlinePaymentMethods::codes())->toBe(['gcash', 'qrph', 'dob', 'dob_ubp', 'grab_pay', 'card'])
+            ->and(OnlinePaymentMethods::labels())->toBe(['GCash', 'QR Ph', 'Online banking', 'GrabPay', 'Card'])
+            ->and(OnlinePaymentMethods::summary())->toBe('GCash, QR Ph, Online banking, GrabPay or card');
+    });
+
+    it('reads naturally with one or two methods', function () {
+        config(['services.paymongo.methods' => 'gcash']);
+        expect(OnlinePaymentMethods::summary())->toBe('GCash');
+
+        config(['services.paymongo.methods' => 'card,billease']);
+        expect(OnlinePaymentMethods::summary())->toBe('BillEase or card');
+    });
+
+    it('drops unknown methods and logs them once', function () {
+        Log::spy();
+        config(['services.paymongo.methods' => 'gcash,bitcoin,card']);
+
+        expect(OnlinePaymentMethods::codes())->toBe(['gcash', 'card']);
+        OnlinePaymentMethods::codes();
+
+        Log::shouldHaveReceived('warning')->once()
+            ->withArgs(fn (string $message, array $context) => str_contains($message, 'PAYMONGO_METHODS') && $context['ignored'] === ['bitcoin']);
+    });
+
+    it('falls back to the default when nothing in the list is valid', function () {
+        Log::spy();
+        config(['services.paymongo.methods' => 'bitcoin, venmo']);
+
+        expect(OnlinePaymentMethods::codes())->toBe(['gcash', 'paymaya', 'card']);
+        Log::shouldHaveReceived('warning')->once();
+    });
+
+    it('sends the configured methods to PayMongo', function () {
+        config(['services.paymongo.methods' => 'gcash,grab_pay,qrph,card']);
+        fakePayMongo();
+        [$user, $address] = onlineShopper();
+
+        payOnline($user, $address);
+
+        Http::assertSent(fn (HttpRequest $request) => $request->url() === PAYMONGO_SESSIONS
+            && $request['data']['attributes']['payment_method_types'] === ['gcash', 'grab_pay', 'qrph', 'card']);
+    });
+
+    it('names only the enabled methods at checkout and on the product page', function () {
+        config(['services.paymongo.methods' => 'gcash,grab_pay,card']);
+        [$user] = onlineShopper();
+        $product = Product::query()->firstOrFail();
+
+        $this->actingAs($user)->get('/checkout')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('onlinePayment.labels', ['GCash', 'GrabPay', 'Card'])
+                ->where('onlinePayment.summary', 'GCash, GrabPay or card'));
+
+        $this->get(route('products.show', $product))
+            ->assertInertia(fn (Assert $page) => $page->where('onlinePayment.summary', 'GCash, GrabPay or card'));
+    });
+
+    it('names a payment by the method actually used', function () {
+        expect(OnlinePaymentMethods::label('grab_pay'))->toBe('GrabPay')
+            ->and(OnlinePaymentMethods::label('qrph'))->toBe('QR Ph')
+            ->and(OnlinePaymentMethods::label('dob_ubp'))->toBe('Online banking')
+            ->and(OnlinePaymentMethods::label('shopeepay'))->toBe('Shopeepay');
     });
 });

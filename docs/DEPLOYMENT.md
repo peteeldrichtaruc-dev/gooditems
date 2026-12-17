@@ -131,6 +131,8 @@ TURNSTILE_SECRET_KEY=<production secret>
 PAYMONGO_SECRET_KEY=<sk_live_… once live; sk_test_… on staging>
 PAYMONGO_WEBHOOK_SECRET=<shown by PayMongo when the webhook is registered>
 PAYMONGO_PAYMENT_WINDOW=30
+# Online methods (card, gcash, paymaya, grab_pay, qrph, dob, dob_ubp, billease), each activated on the PayMongo account:
+PAYMONGO_METHODS=gcash,paymaya,card
 
 SENTRY_LARAVEL_DSN=<from the Sentry project>
 SENTRY_TRACES_SAMPLE_RATE=0

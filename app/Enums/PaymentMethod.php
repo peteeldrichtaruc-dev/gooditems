@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Support\OnlinePaymentMethods;
+
 enum PaymentMethod: string
 {
     case CashOnDelivery = 'cod';
@@ -11,7 +13,7 @@ enum PaymentMethod: string
     {
         return match ($this) {
             self::CashOnDelivery => 'Cash on Delivery',
-            self::Online => 'GCash, Maya or card',
+            self::Online => OnlinePaymentMethods::summary(),
         };
     }
 }

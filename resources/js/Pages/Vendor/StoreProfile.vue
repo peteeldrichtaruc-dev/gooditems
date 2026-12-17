@@ -122,8 +122,9 @@ function save() {
                         Payment
                     </h2>
                     <p class="mt-1 text-board-muted">
-                        Shoppers can always pay for your items online (GCash,
-                        Maya or card).
+                        Shoppers can always pay for your items online ({{
+                            $page.props.onlinePayment.summary
+                        }}).
                     </p>
                 </div>
                 <Switch id="accepts-cod" v-model="form.accepts_cod">

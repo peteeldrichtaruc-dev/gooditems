@@ -7,6 +7,7 @@ use App\Exceptions\PayMongoUnavailable;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\SubOrder;
+use App\Support\OnlinePaymentMethods;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -53,7 +54,7 @@ class PayMongo
         $data = $this->send('post', 'checkout_sessions', [
             'data' => ['attributes' => [
                 'line_items' => $lines,
-                'payment_method_types' => config('services.paymongo.methods'),
+                'payment_method_types' => OnlinePaymentMethods::codes(),
                 'reference_number' => $order->number,
                 'description' => config('app.name')." order {$order->number}",
                 'success_url' => $successUrl,

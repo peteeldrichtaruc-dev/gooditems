@@ -261,6 +261,27 @@ PayMongo tells the app about payments through a webhook. Online orders only beco
 
 This is also the moment to confirm the webhook signature format with a real PayMongo webhook (see `DEPLOYMENT.md`, PayMongo go-live). If the order doesn't turn paid, check `logs app` for "signature".
 
+### Changing the online payment methods
+
+`PAYMONGO_METHODS` in `.env` lists the methods checkout offers, comma-separated. The shopper sees them in that order, with card always last ("Pay now: GCash, Maya, GrabPay or card").
+
+| Value | Shoppers see |
+|---|---|
+| `gcash` | GCash |
+| `paymaya` | Maya |
+| `grab_pay` | GrabPay |
+| `qrph` | QR Ph |
+| `dob`, `dob_ubp` | Online banking |
+| `billease` | BillEase |
+| `card` | Card |
+
+1. In the PayMongo dashboard, check that every method you want is **activated** on the account (in test mode too). If one isn't, PayMongo refuses the whole checkout and shoppers see "Online payment isn't available right now".
+2. Edit `.env`, for example `PAYMONGO_METHODS=gcash,paymaya,grab_pay,qrph,card`.
+3. Run `bash scripts/deploy.sh` (the settings are cached, so a deploy is needed).
+4. Open checkout and check the "Pay now" line lists the new methods.
+
+Unknown values are left out and logged once a day (`logs app`, "PAYMONGO_METHODS"). If none are valid, the default `gcash,paymaya,card` is used.
+
 ## 9. Backups
 
 ### The database, every night

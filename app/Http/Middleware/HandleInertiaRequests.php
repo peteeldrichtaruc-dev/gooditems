@@ -17,6 +17,7 @@ use App\Rules\Turnstile;
 use App\Support\Basket;
 use App\Support\DemoBanner;
 use App\Support\Legal;
+use App\Support\OnlinePaymentMethods;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -51,6 +52,11 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name'),
             // The demo site notice (DEMO_MODE), or null: a strip above every layout.
             'demoBanner' => DemoBanner::text(),
+            // The online methods shown to shoppers ("GCash, Maya or card").
+            'onlinePayment' => fn () => [
+                'labels' => OnlinePaymentMethods::labels(),
+                'summary' => OnlinePaymentMethods::summary(),
+            ],
             // Who runs the market (config/gooditems.php): footer contact links.
             'contact' => fn () => Legal::contact(),
             'auth' => fn () => $this->auth($request),

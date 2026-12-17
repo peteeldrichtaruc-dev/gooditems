@@ -36,7 +36,9 @@ return [
         // Seconds a signed webhook stays acceptable (refuses old replays).
         'webhook_tolerance' => (int) env('PAYMONGO_WEBHOOK_TOLERANCE', 300),
         'base_url' => env('PAYMONGO_BASE_URL', 'https://api.paymongo.com/v1'),
-        'methods' => ['gcash', 'paymaya', 'card'],
+        // PayMongo Checkout methods, comma-separated (App\Support\OnlinePaymentMethods
+        // checks them): card, gcash, paymaya, grab_pay, qrph, dob, dob_ubp, billease.
+        'methods' => env('PAYMONGO_METHODS', 'gcash,paymaya,card'),
         // Minutes an online order waits for payment before its stock goes back.
         'payment_window' => (int) env('PAYMONGO_PAYMENT_WINDOW', 30),
     ],

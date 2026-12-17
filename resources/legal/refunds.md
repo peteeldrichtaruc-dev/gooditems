@@ -39,7 +39,7 @@ Sometimes the stall needs the item back before they refund or replace it. **Retu
 
 ## How you get your money back
 
-**Paid online (GCash, Maya or card):** the refund goes back to the account you paid with, through PayMongo. We send it as soon as the refund is agreed. E-wallets usually show it within a few days; cards can take 5 to 10 banking days or until your next statement. Exact timing depends on your bank or e-wallet, not on us.
+**Paid online:** the refund goes back to the method you paid with, through PayMongo. We send it as soon as the refund is agreed. E-wallets usually show it within a few days; cards can take 5 to 10 banking days or until your next statement. Some methods, like QR Ph and online banking, can take longer to reach you. Exact timing depends on your bank or e-wallet, not on us.
 
 **Cash on Delivery:** the stall sends the refund to the GCash number or bank account you gave, and your report shows the reference. Tap **It arrived** when you get it. If you don't answer, we count it as received after {confirm_days} days. If it never comes, tap **It never arrived** and our team steps in. When our team decides a refund, {app} sends it to you.
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentStatus;
+use App\Support\OnlinePaymentMethods;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -55,15 +56,12 @@ class Payment extends Model
         };
     }
 
-    /** "GCash", "Maya", "Card" once paid. */
+    /** "GCash", "Maya", "QR Ph", "Card" once paid. */
     public function methodLabel(): ?string
     {
         return match ($this->method) {
             null => null,
-            'gcash' => 'GCash',
-            'paymaya' => 'Maya',
-            'card' => 'Card',
-            default => ucfirst(str_replace('_', ' ', $this->method)),
+            default => OnlinePaymentMethods::label($this->method),
         };
     }
 }
