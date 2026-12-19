@@ -1,5 +1,7 @@
 # Gooditems
 
+[![CI](https://github.com/peteeldrichtaruc-dev/gooditems/actions/workflows/ci.yml/badge.svg)](https://github.com/peteeldrichtaruc-dev/gooditems/actions/workflows/ci.yml)
+
 **A multi-vendor marketplace for independent Filipino stores.** Shoppers browse every store, fill one basket from several stalls and pay once. Each store ships its own items. Gooditems earns a commission on each sale.
 
 **Live demo:** https://gooditems.13-210-156-87.sslip.io
@@ -42,10 +44,10 @@ Marketplaces such as Shopee and Lazada compete on catalogue size and the lowest 
 | Frontend | Inertia.js v3, Vue 3 (`<script setup>`), TypeScript, server-side rendering |
 | Styling | Tailwind CSS v3 with design tokens, `lucide-vue-next` icons |
 | Payments | PayMongo Checkout (GCash, Maya, cards) through Laravel's HTTP client, plus Cash on Delivery |
-| Storage | Cloudflare R2 (S3-compatible) with queued WebP image variants |
-| Infrastructure | Docker, Nginx or Caddy, queue worker, scheduler, SSR process |
+| Storage | A configurable media disk: local in development, Cloudflare R2 (S3-compatible) in production, with queued WebP image variants |
+| Infrastructure | Docker Compose with Caddy (automatic HTTPS), nginx, PHP-FPM, a queue worker, a scheduler and an SSR process |
 | Testing | Pest 4 (SQLite in memory), `vue-tsc`, ESLint, Pint |
-| CI/CD | GitHub Actions, deployed to AWS EC2 |
+| CI/CD | GitHub Actions: tests, types, lint and build on every push, then automatic deploys of `main` to AWS EC2 |
 | Monitoring | Sentry (when a DSN is set) |
 
 ## Engineering highlights
@@ -57,7 +59,9 @@ Marketplaces such as Shopee and Lazada compete on catalogue size and the lowest 
 - **Authorization lives in Gates and Policies.** Roles and store ownership are never checked inline. Abilities are passed to Vue as `can` booleans.
 - **The server is the source of truth.** Prices, totals, stock and ownership are never trusted from the client.
 - **Fast pages.** Server-rendered HTML, resized WebP images with `srcset`, and deferred loading for heavy sections such as reviews.
-- **Hardened for production.** Named rate limits, security headers with a nonce-based CSP, queued emails, a health check that tests the database, and encrypted payout account numbers.
+- **Hardened for production.** Cloudflare Turnstile on sign-up, login, checkout and reviews, named rate limits, security headers with a nonce-based CSP (rolled out in report-only mode first), queued emails, and encrypted payout account numbers.
+- **Operable.** A `/up` health check that also tests the database, Sentry error reporting, retried background jobs, nightly database backups with a documented restore, and a maintenance page while a deploy starts.
+- **Secure automated deploys.** CI runs on every push, and only a green `main` is deployed, using short-lived AWS credentials. See [CI/CD](#cicd).
 - **SEO.** A generated sitemap, `robots.txt`, canonical URLs, Open Graph tags and JSON-LD for products, offers, ratings and breadcrumbs.
 - **Tested by role.** Feature tests cover the happy path, validation and authorization for each role and context: guest, user, vendor (own and other stores), moderator and admin.
 
@@ -126,7 +130,7 @@ This needs `PAYMONGO_WEBHOOK_SECRET` set in `.env`. Any value works locally.
 docker compose exec -u www-data app php artisan test       # Pest feature tests
 docker compose exec -u www-data app ./vendor/bin/pint      # PHP formatting
 npx vue-tsc --noEmit                                       # TypeScript
-npm run lint                                               # ESLint
+npm run lint                                               # ESLint (CI runs `npm run lint:check`, which only reports)
 npm run build                                              # client and SSR bundles
 ```
 
@@ -150,11 +154,44 @@ docs/                 Roadmap, deployment guides and CI/CD notes
 
 ## Deployment
 
-The app runs on a single AWS EC2 server with Docker, behind Caddy, with GitHub Actions for CI and automatic deploys. Uploads are stored on Cloudflare R2.
+Production runs on **one AWS EC2 server (Ubuntu, Singapore) with Docker Compose**, built on the server straight from the repository. Seven containers make up the stack:
 
-- [`docs/DEPLOYMENT-EC2.md`](docs/DEPLOYMENT-EC2.md): single-server Docker deployment
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): Laravel Forge alternative, production `.env`, backups and the launch checklist
-- [`docs/CI-CD.md`](docs/CI-CD.md): the CI and deploy workflows
+| Container | Role |
+|---|---|
+| `caddy` | The only container open to the internet. Gets and renews the HTTPS certificate and passes requests to nginx. |
+| `nginx` | Serves built files and uploads, and sends everything else to PHP. |
+| `app` | PHP-FPM running the Laravel app. |
+| `queue` | Emails, image copies and refunds. |
+| `scheduler` | Scheduled jobs, such as expiring unpaid orders and escalating overdue problem reports. |
+| `ssr` | Server-side rendering for search engines and the first page load. |
+| `mysql` | The database, not reachable from outside the server. |
+
+Data that must survive a restart lives in Docker volumes. Uploads can be moved to Cloudflare R2 so they don't depend on the server. A Laravel Forge setup with managed MySQL is documented as an alternative.
+
+- **Deploys** show a maintenance page while the new version starts, run migrations, rebuild caches and restart the queue worker.
+- **Backups** are nightly compressed MySQL dumps (7 days kept), with an optional off-server copy through rclone and documented restore steps.
+- **Health and errors:** `/up` checks the app and the database, and Sentry reports exceptions when a DSN is set.
+
+Guides:
+- [`docs/DEPLOYMENT-EC2.md`](docs/DEPLOYMENT-EC2.md): the single-server Docker setup, everyday tasks, backups and troubleshooting
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): the Forge alternative, outside services, the production `.env`, security headers, PayMongo go-live and the launch checklist
+- [`docs/CI-CD.md`](docs/CI-CD.md): the GitHub Actions workflows, one-time setup, rollbacks and troubleshooting
+
+## CI/CD
+
+Every push and pull request runs **CI** with two jobs:
+
+- **Tests and code style:** PHP 8.4 with the production extensions, `php artisan test` (Pest on in-memory SQLite) and `pint --test`.
+- **Types, lint and build:** Node 22, `vue-tsc --noEmit`, ESLint, and the client and SSR builds.
+
+A green push to `main` triggers an automatic **deploy of exactly the commit CI tested**. The pipeline is built so that GitHub never holds standing access to the server:
+
+- **No stored AWS keys.** GitHub signs in through OIDC and assumes a role that can do one thing: add and remove SSH rules on this server's security group. The trust policy only accepts jobs from this repository's `production` environment.
+- **SSH opens only for the deploy.** The runner's IP is allowed for the job and removed afterwards, even when the deploy fails.
+- **The deploy key can only deploy.** On the server it is restricted to a single script that accepts only a commit hash from `main`, and the server's host key is pinned.
+- **One deploy at a time,** never cancelled halfway, followed by a smoke test against `/up`.
+- **Rollbacks** are a manual run of the Deploy workflow with an earlier commit hash. Database migrations are not rolled back automatically, and the docs explain how to handle that.
+- **No secrets in the repository.** Keys and settings are GitHub environment secrets and variables.
 
 ## Documentation
 
@@ -179,7 +216,7 @@ Roadmap chunks 0 to 12 are complete: foundation and design system, vendor onboar
 
 ## Notes
 
-- Demo data is fictional and only appears in local and demo environments. Production shows real content or an empty state.
+- Demo data is fictional and only appears in local and demo environments. Production shows real content or an empty state. The live demo runs with `DEMO_MODE`, which shows a notice on every page that payments run in the PayMongo sandbox.
 - Legal documents (Terms of Use, Seller Agreement, Privacy Policy, Returns & Refunds Policy) are drafts and need lawyer review before a real launch.
 
 ---
