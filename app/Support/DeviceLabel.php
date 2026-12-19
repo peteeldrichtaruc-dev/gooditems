@@ -43,7 +43,7 @@ final class DeviceLabel
 
         return [
             'label' => $label,
-            'mobile' => (bool)preg_match('/Mobi|iPhone|iPad|Android/', $ua),
+            'mobile' => (bool) preg_match('/Mobi|iPhone|iPad|Android/', $ua),
         ];
     }
 }

@@ -52,7 +52,7 @@ class DeviceController extends Controller
             'status',
             $signedOut === 0
                 ? 'You’re only signed in on this device.'
-                : "Signed out of {$signedOut} other " . Str::plural('device', $signedOut) . '.',
+                : "Signed out of {$signedOut} other ".Str::plural('device', $signedOut).'.',
         );
     }
 

@@ -15,7 +15,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 const WINDOWS_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const IPHONE_SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
-beforeEach(fn() => config(['session.driver' => 'database']));
+beforeEach(fn () => config(['session.driver' => 'database']));
 
 function signedInElsewhere(User $user, string $sessionId, string $userAgent = WINDOWS_CHROME): void
 {
@@ -41,7 +41,7 @@ it('lists the browsers signed in to the account, named by device', function () {
 
     $this->actingAs($user)
         ->get(route('account.devices.index'))
-        ->assertInertia(fn(Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page
             ->component('Account/Devices/Index')
             ->where('supported', true)
             ->has('devices', 1)
@@ -58,7 +58,7 @@ it('does not list another account’s browsers', function () {
 
     $this->actingAs($user)
         ->get(route('account.devices.index'))
-        ->assertInertia(fn(Assert $page) => $page->has('devices', 0));
+        ->assertInertia(fn (Assert $page) => $page->has('devices', 0));
 });
 
 it('signs out the other devices once the password is confirmed', function () {
