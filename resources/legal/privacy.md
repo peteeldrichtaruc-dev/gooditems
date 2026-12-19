@@ -1,6 +1,6 @@
 ---
-version: 2026-12-16
-effective: 2026-12-16
+version: 2026-12-20
+effective: 2027-01-05
 summary: What personal data {app} collects, why, who we share it with, how long we keep it, and your rights under the Data Privacy Act of 2012.
 ---
 {legal_name} ("{app}", "we", "us") runs the marketplace at {url}. This policy explains how we handle personal data, as required by the Data Privacy Act of 2012 (RA 10173), its implementing rules, and the issuances of the National Privacy Commission (NPC). It applies to shoppers, sellers and visitors. Read it together with our {link:terms}.
