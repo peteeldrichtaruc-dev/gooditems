@@ -47,7 +47,14 @@ class RegisteredUserController extends Controller
         ]);
 
         // Signing up means agreeing to the Terms and Privacy Policy (the line under the button).
-        $user->forceFill(['terms_version' => Legal::version('terms'), 'terms_accepted_at' => now()])->save();
+        // Demo sites (AUTO_VERIFY_EMAIL) mark the address verified up front. The
+        // Registered event then sends no verification mail, because the listener
+        // skips users who are already verified.
+        $user->forceFill([
+            'terms_version' => Legal::version('terms'),
+            'terms_accepted_at' => now(),
+            'email_verified_at' => config('gooditems.demo.auto_verify_email') ? now() : null,
+        ])->save();
 
         event(new Registered($user));
 

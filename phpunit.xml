@@ -23,6 +23,7 @@
         <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="DEMO_MODE" value="false" force="true"/>
+        <env name="AUTO_VERIFY_EMAIL" value="false" force="true"/>
         <env name="PAYMONGO_METHODS" value="gcash,paymaya,card" force="true"/>
         <env name="CREDIT_NAME" value="Pete Eldrich Taruc" force="true"/>
         <env name="CREDIT_URL" value="https://www.peteeldrichtaruc.dev/" force="true"/>

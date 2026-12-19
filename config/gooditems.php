@@ -36,6 +36,12 @@ return [
     'demo' => [
         'enabled' => (bool) env('DEMO_MODE', false),
         'banner' => env('DEMO_BANNER_TEXT') ?: 'Demo site: payments run in the PayMongo sandbox, so no real money is taken. Please do not enter real card or GCash details. Orders, stalls and deliveries are not real.',
+        /*
+        | New accounts count as verified at sign-up, so visitors can check out and
+        | open a store without a mail link (no mail is sent). Only for a demo: real
+        | shoppers need the verification mail, so keep this false in launch mode.
+        */
+        'auto_verify_email' => (bool) env('AUTO_VERIFY_EMAIL', false),
     ],
 
 ];

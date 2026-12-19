@@ -31,12 +31,12 @@ Data that must survive a restart lives in Docker volumes: `mysql` (the database)
 In the AWS console, pick the region closest to your shoppers (**Asia Pacific (Singapore)**), then:
 
 1. **EC2 › Instances › Launch instance**
-   - **Name:** `gooditems`.
-   - **Image:** Ubuntu Server 24.04 LTS (64-bit x86).
-   - **Instance type:** `t3.small` (2 GB memory) or larger. A `t3.micro` (1 GB) runs out of memory building the front end.
-   - **Key pair:** *Create new key pair*, type RSA, format `.pem`. Save the file, for example to `C:\Users\<you>\.ssh\gooditems.pem`. You can't download it again.
-   - **Network settings › Security group:** allow **SSH** from *My IP*, and **HTTPS** and **HTTP** from *Anywhere*.
-   - **Storage:** 30 GB gp3.
+    - **Name:** `gooditems`.
+    - **Image:** Ubuntu Server 24.04 LTS (64-bit x86).
+    - **Instance type:** `t3.small` (2 GB memory) or larger. A `t3.micro` (1 GB) runs out of memory building the front end.
+    - **Key pair:** *Create new key pair*, type RSA, format `.pem`. Save the file, for example to `C:\Users\<you>\.ssh\gooditems.pem`. You can't download it again.
+    - **Network settings › Security group:** allow **SSH** from *My IP*, and **HTTPS** and **HTTP** from *Anywhere*.
+    - **Storage:** 30 GB gp3.
 2. **EC2 › Elastic IPs › Allocate Elastic IP address**, then **Actions › Associate** it with the instance. This address stays the same when the server restarts.
 
 ### Your domain
@@ -146,6 +146,7 @@ Fill in at least:
 - **`TURNSTILE_SITE_KEY`** and **`TURNSTILE_SECRET_KEY`**: a Turnstile widget for this domain in the Cloudflare dashboard.
 - **`PAYMONGO_SECRET_KEY`**: your `sk_test_…` key for the demo. The webhook secret comes in section 8.
 - **`DEMO_MODE=true`** for a demo: every page then opens with a notice that payments run in the PayMongo sandbox and that visitors shouldn't enter real card or GCash details. Change the wording with `DEMO_BANNER_TEXT` (one line, in quotes). Set it back to `false` before real shoppers use the site, then run `bash scripts/reload-env.sh`.
+- **`AUTO_VERIFY_EMAIL=true`** for a demo: new accounts count as verified at sign-up, so visitors can check out and open a store without a confirmation mail (none is sent). Real shoppers need the mail, so set it back to `false` before launch, then run `bash scripts/reload-env.sh`. Accounts created while it is on stay verified.
 - **`CREDIT_NAME` and `CREDIT_URL`**: the "Designed and built by …" line at the foot of every storefront page, linked to the URL. Leave `CREDIT_NAME` empty to hide it.
 
 Save with **Ctrl+O, Enter**, quit with **Ctrl+X**.
