@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\AddressController;
+use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Account\ProblemController;
 use App\Http\Controllers\Account\ReviewController;
@@ -117,6 +118,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/account/problems/{problem}/refunds/{refund}/confirm', [ProblemController::class, 'confirmRefund'])->name('account.problems.refunds.confirm');
         Route::post('/account/problems/{problem}/refunds/{refund}/dispute', [ProblemController::class, 'disputeRefund'])->name('account.problems.refunds.dispute');
     });
+
+    Route::get('/account/devices', [DeviceController::class, 'index'])->name('account.devices.index');
+    Route::delete('/account/devices', [DeviceController::class, 'destroyOthers'])
+        ->middleware('throttle:5,1')->name('account.devices.destroy-others');
 
     Route::get('/account/reviews', [ReviewController::class, 'index'])->name('account.reviews.index');
     Route::get('/account/reviews/new/{item}', [ReviewController::class, 'create'])->name('account.reviews.create');

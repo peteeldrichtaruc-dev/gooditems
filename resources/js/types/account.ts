@@ -153,3 +153,15 @@ export interface OwnReview {
     /** Set when staff hid it */
     hidden_reason: string | null;
 }
+
+/** A browser signed in to the account, on "Signed-in devices". */
+export interface SignedInDevice {
+    /** For example "Chrome on Windows" or "Safari on iOS" */
+    device: string;
+    mobile: boolean;
+    ip: string | null;
+    /** Relative, for example "5 minutes ago" */
+    last_active: string;
+    /** This browser: signing out others leaves it signed in */
+    current: boolean;
+}
