@@ -30,6 +30,8 @@ summary: What personal data {app} collects, why, who we share it with, how long 
 - your products and their photos;
 - your payout account: the bank or GCash name and account number. We store the account number encrypted and show it only to our admins, to send your payouts.
 
+**When you're signed in:** a record for each browser signed in to your account: its IP address, the browser and system it reports (like Chrome on Windows), and when it was last active. You can see these records on your Signed-in devices page and sign out of the others there.
+
 **When you use the site:** your IP address and browser details in our server logs, kept for security and to fix problems. The human check on sign-up, login, checkout and some other forms is Cloudflare Turnstile, which looks at technical signals from your browser to tell people from bots.
 
 We don't collect sensitive personal information as the law defines it (such as government ID numbers, health or religious details), and we don't ask for it.
@@ -68,6 +70,7 @@ We use only the cookies the site needs to work: your session (keeps you signed i
 - **Your account:** until you delete it.
 - **Orders:** for 10 years after the order, because stalls and {app} must keep transaction and tax records. If you delete your account, your orders stay with the stalls without your account attached, together with the delivery details printed on the parcel.
 - **Saved addresses:** until you delete them or your account.
+- **Signed-in device records:** until that browser signs out, or until its session ends after two hours without activity. We clear expired records regularly.
 - **Reviews:** while the product is on the market. If you delete your account, your reviews stay, shown as "A former shopper".
 - **Seller payout accounts:** while your store is open, and payout records for 10 years.
 - **Server logs:** 14 days. **Error reports:** up to 90 days.
@@ -76,7 +79,7 @@ After that, we delete the data or make it anonymous.
 
 ## How we protect it
 
-All traffic to the site is encrypted (HTTPS). Passwords are hashed, and payout account numbers are encrypted. Only staff who need data for their work can see it, and staff actions on stores, products, reviews and accounts are logged. If a breach puts your data at risk, we'll tell you and the National Privacy Commission as the law requires.
+All traffic to the site is encrypted (HTTPS). Passwords are hashed, and payout account numbers are encrypted. You can see where your account is signed in and sign out of other browsers on your Signed-in devices page. Only staff who need data for their work can see it, and staff actions on stores, products, reviews and accounts are logged. If a breach puts your data at risk, we'll tell you and the National Privacy Commission as the law requires.
 
 ## Your rights
 
