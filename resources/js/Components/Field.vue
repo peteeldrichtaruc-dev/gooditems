@@ -3,7 +3,8 @@ import { CircleAlert } from 'lucide-vue-next';
 import { computed, useId } from 'vue';
 
 /*
- * A labelled form control with optional hint and error. The control goes in
+ * A labelled form control with an optional hint and error. The hint sits under
+ * the control, so grid rows keep their inputs aligned. The control goes in
  * the default slot and binds `control` for its id and ARIA wiring:
  *
  *   <Field label="Email" :error="form.errors.email" v-slot="{ control }">
@@ -45,10 +46,11 @@ const control = computed(() => ({
                 >(optional)</span
             >
         </label>
+        <slot :control="control" />
+        <!-- Below the control, so fields in one row keep their inputs level even when a hint is longer. -->
         <p v-if="hint" :id="hintId" class="text-sm text-board-muted">
             {{ hint }}
         </p>
-        <slot :control="control" />
         <p
             v-if="error"
             :id="errorId"
