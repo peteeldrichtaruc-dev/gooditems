@@ -529,6 +529,18 @@ async function placeOrder() {
                                     </span>
                                 </span>
                             </label>
+                            <p class="text-sm leading-relaxed text-board-muted">
+                                Refunds work per parcel. If something is wrong
+                                with one stall’s order, that stall handles it
+                                and refunds only that parcel. Cash on Delivery
+                                refunds go to your GCash or bank account; online
+                                payments are refunded through PayMongo. See
+                                <Link
+                                    :href="route('legal.refunds')"
+                                    class="text-link font-semibold"
+                                    >Returns &amp; refunds</Link
+                                >.
+                            </p>
                             <p
                                 v-if="form.errors.payment_method"
                                 class="flex items-start gap-1.5 text-sm font-semibold text-price"
@@ -625,7 +637,7 @@ async function placeOrder() {
                             v-else
                             class="text-sm leading-relaxed text-board-muted"
                         >
-                            Nothing is charged now. You pay in cash when
+                            You pay in cash when
                             {{
                                 stallCount > 1
                                     ? 'each parcel arrives'

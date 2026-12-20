@@ -291,7 +291,11 @@ const summaryLine = computed(() => {
                             v-if="group.subtotal_cents > 0"
                             class="space-y-1 px-4 py-4"
                         >
-                            <div class="flex justify-between gap-4">
+                            <!-- One item: the line total already shows its price, so skip the repeat. -->
+                            <div
+                                v-if="group.items.length > 1"
+                                class="flex justify-between gap-4"
+                            >
                                 <dt>Items</dt>
                                 <dd><Price :cents="group.subtotal_cents" /></dd>
                             </div>
@@ -309,6 +313,19 @@ const summaryLine = computed(() => {
                                     <Price
                                         v-else
                                         :cents="group.shipping_cents"
+                                    />
+                                </dd>
+                            </div>
+                            <div
+                                class="flex justify-between gap-4 border-t border-dashed border-board-line pt-2 font-semibold"
+                            >
+                                <dt>Stall subtotal (incl. shipping)</dt>
+                                <dd>
+                                    <Price
+                                        :cents="
+                                            group.subtotal_cents +
+                                            group.shipping_cents
+                                        "
                                     />
                                 </dd>
                             </div>
@@ -385,8 +402,9 @@ const summaryLine = computed(() => {
                         </p>
                         <p class="text-sm leading-relaxed text-board-muted">
                             One checkout for every stall. With Cash on Delivery,
-                            you pay each stall’s parcel when it arrives. Nothing
-                            is added to this total.
+                            you pay each stall’s parcel when it arrives. All
+                            shipping fees are already included—no surprises at
+                            checkout.
                         </p>
                         <Link
                             :href="route('products.index')"
