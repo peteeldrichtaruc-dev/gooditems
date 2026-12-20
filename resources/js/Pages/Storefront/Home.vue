@@ -295,13 +295,19 @@ const basketTotalCents = computed(() =>
                     </p>
                 </div>
                 <div class="lg:justify-self-end">
-                    <Link
-                        :href="route('sell')"
-                        class="sign inline-flex h-14 items-center gap-3 border-2 border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
-                    >
-                        Apply to sell
-                        <ArrowRight class="h-6 w-6" aria-hidden="true" />
-                    </Link>
+                    <div class="board flex flex-col gap-4 p-5 md:p-6 lg:w-96">
+                        <p class="text-base leading-snug">
+                            Our team reviews every application before your stall
+                            opens.
+                        </p>
+                        <Link
+                            :href="route('sell')"
+                            class="sign inline-flex h-14 items-center justify-center gap-3 border-2 border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
+                        >
+                            Apply to sell
+                            <ArrowRight class="h-6 w-6" aria-hidden="true" />
+                        </Link>
+                    </div>
                 </div>
             </div>
         </section>
