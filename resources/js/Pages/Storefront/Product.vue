@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { announce } from '@/announcer';
+import Badge from '@/Components/Badge.vue';
 import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import PageMeta from '@/Components/PageMeta.vue';
@@ -43,11 +44,6 @@ const photo = computed(() => props.product.images[shown.value] ?? null);
 const icon = computed(() => categoryIcon(props.product.category_icon));
 
 const soldOut = computed(() => props.product.stock <= 0);
-const stockLabel = computed(() => {
-    if (soldOut.value) return 'Sold out';
-    if (props.product.stock <= 3) return `Only ${props.product.stock} left`;
-    return 'In stock';
-});
 
 // What's left to add: stock minus what's already in the basket.
 const addable = computed(() =>
@@ -227,19 +223,12 @@ function addToBasket() {
                                     class="line-through"
                                 />
                             </span>
-                            <span
-                                v-if="soldOut"
-                                class="bg-ink px-2 py-0.5 text-sm font-semibold text-board"
-                                >Sold out</span
+                            <Badge v-if="soldOut" tone="ink">Sold out</Badge>
+                            <Badge v-else-if="product.stock <= 3" tone="sun"
+                                >Only {{ product.stock }} left</Badge
                             >
-                            <span
-                                v-else
-                                :class="
-                                    product.stock <= 3
-                                        ? 'font-semibold text-price'
-                                        : 'text-board-muted'
-                                "
-                                >{{ stockLabel }}</span
+                            <span v-else class="text-board-muted"
+                                >In stock</span
                             >
                         </div>
                         <template v-if="!(can.edit && editUrl)">

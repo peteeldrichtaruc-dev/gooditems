@@ -60,6 +60,10 @@ const mainLinks = computed<MainLink[]>(() => [
 
 // Header basket count. It bumps once when it goes up (DESIGN.md › Motion: .bump).
 const basketCount = computed(() => page.props.basket.count);
+// The aisle the page is in (a subcategory counts as its aisle), for the strip.
+const currentAisle = computed(
+    () => (page.props as { aisle?: { slug: string } | null }).aisle?.slug,
+);
 const bumping = ref(false);
 watch(basketCount, async (now, before) => {
     if (now <= before) return;
@@ -258,7 +262,7 @@ watch(basketCount, async (now, before) => {
             class="border-b-2 border-kraft-deep"
         >
             <ul
-                class="scroll-cue mx-auto flex max-w-market gap-1 overflow-x-auto px-2 py-2 md:px-4"
+                class="scroll-cue mx-auto flex max-w-market divide-x divide-kraft-deep overflow-x-auto px-2 py-2 md:px-4"
             >
                 <li
                     v-for="category in categories"
@@ -267,7 +271,15 @@ watch(basketCount, async (now, before) => {
                 >
                     <Link
                         :href="route('categories.show', category.slug)"
-                        class="sign block px-2 py-2 text-lg text-ink underline-offset-4 hover:underline"
+                        :aria-current="
+                            currentAisle === category.slug ? 'page' : undefined
+                        "
+                        class="sign block px-3 py-2 text-lg text-ink underline-offset-4 hover:underline"
+                        :class="
+                            currentAisle === category.slug
+                                ? 'underline decoration-sun decoration-2'
+                                : ''
+                        "
                     >
                         {{ category.name }}
                     </Link>
@@ -316,10 +328,7 @@ watch(basketCount, async (now, before) => {
                                 >Stalls</Link
                             >
                         </li>
-                        <li
-                            v-for="category in categories.slice(0, 4)"
-                            :key="category.slug"
-                        >
+                        <li v-for="category in categories" :key="category.slug">
                             <Link
                                 :href="route('categories.show', category.slug)"
                                 class="underline-offset-4 hover:underline"

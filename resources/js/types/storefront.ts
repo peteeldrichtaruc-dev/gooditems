@@ -127,6 +127,8 @@ export interface BrowseFilters {
     max: string | null;
     in_stock: boolean;
     sort: 'newest' | 'popular' | 'price_asc' | 'price_desc';
+    /** Stall slugs. */
+    stalls: string[];
 }
 
 export interface BrowsePageProps {
@@ -144,6 +146,8 @@ export interface BrowsePageProps {
         children: { name: string; slug: string }[];
     } | null;
     filters: BrowseFilters;
+    /** Stalls with a match in this view, before the stall filter. */
+    stalls: { name: string; slug: string; count: number }[];
     products: import('@/types').Paginated<StorefrontProduct>;
 }
 

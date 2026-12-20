@@ -1,17 +1,18 @@
 <script setup lang="ts">
+import Badge from '@/Components/Badge.vue';
 import Price from '@/Components/Price.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StarRating from '@/Components/StarRating.vue';
 import type { RatingSummary } from '@/types/storefront';
 import { Link } from '@inertiajs/vue3';
-import { computed, type Component } from 'vue';
+import { type Component } from 'vue';
 
 /*
  * A product on its price-tag board: picture, stall, name, stars (once rated),
  * exact price, stock.
  * The whole board is one link (stretched from the name) so it stays a single tab stop.
  */
-const props = defineProps<{
+defineProps<{
     href: string;
     name: string;
     priceCents: number;
@@ -25,12 +26,6 @@ const props = defineProps<{
     /** Shown only once the product has ratings. */
     rating?: RatingSummary | null;
 }>();
-
-const stockLabel = computed(() => {
-    if (props.stock <= 0) return 'Sold out';
-    if (props.stock <= 3) return `Only ${props.stock} left`;
-    return 'In stock';
-});
 </script>
 
 <template>
@@ -77,30 +72,28 @@ const stockLabel = computed(() => {
                 >
             </p>
             <div
-                class="mt-auto flex flex-col gap-1 pt-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
+                class="mt-auto flex flex-col gap-1 pb-2 pt-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
             >
                 <Price
                     :cents="priceCents"
                     class="font-sign text-2xl font-extrabold"
                     :class="stock <= 0 ? 'text-board-muted' : 'text-price'"
                 />
-                <span
+                <!-- Badges are for exceptions only: "In stock" has no label. -->
+                <Badge
                     v-if="stock <= 0"
-                    class="self-start bg-ink px-2 py-0.5 text-sm font-semibold text-board sm:self-auto"
+                    tone="ink"
+                    class="self-start sm:self-auto"
                 >
                     Sold out
-                </span>
-                <span
-                    v-else
-                    class="text-sm"
-                    :class="
-                        stock <= 3
-                            ? 'font-semibold text-price'
-                            : 'text-board-muted'
-                    "
+                </Badge>
+                <Badge
+                    v-else-if="stock <= 3"
+                    tone="sun"
+                    class="self-start sm:self-auto"
                 >
-                    {{ stockLabel }}
-                </span>
+                    Only {{ stock }} left
+                </Badge>
             </div>
         </div>
     </article>

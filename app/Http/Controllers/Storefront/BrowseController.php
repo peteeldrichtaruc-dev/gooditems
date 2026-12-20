@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Store;
 use App\Support\Money;
 use App\Support\PageMeta;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,7 +48,7 @@ class BrowseController extends Controller
     {
         $filters = $this->filters($request);
 
-        $query = Product::query()->visible()->forBoards()
+        $scope = Product::query()->visible()
             ->when($category, function (Builder $query) use ($category) {
                 // An aisle includes its subcategories' products.
                 $ids = $category->children->pluck('id')->push($category->id);
@@ -57,6 +58,27 @@ class BrowseController extends Controller
             ->when($filters['min'] !== null, fn (Builder $query) => $query->where('price_cents', '>=', Money::pesosToCentavos($filters['min'])))
             ->when($filters['max'] !== null, fn (Builder $query) => $query->where('price_cents', '<=', Money::pesosToCentavos($filters['max'])))
             ->when($filters['in_stock'], fn (Builder $query) => $query->where('stock', '>', 0));
+
+        // The stall list counts matches before the stall filter itself, so ticking
+        // one stall doesn't hide the others.
+        $counts = (clone $scope)->toBase()
+            ->selectRaw('store_id, count(*) as total')
+            ->groupBy('store_id')
+            ->pluck('total', 'store_id');
+        $stalls = Store::query()->approved()->whereIn('id', $counts->keys())->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (Store $store) => [
+                'name' => $store->name,
+                'slug' => $store->slug,
+                'count' => (int) $counts[$store->id],
+            ])
+            ->values()->all();
+
+        $query = (clone $scope)->forBoards()
+            ->when($filters['stalls'] !== [], fn (Builder $query) => $query->whereIn(
+                'store_id',
+                Store::query()->whereIn('slug', $filters['stalls'])->select('id'),
+            ));
 
         match ($filters['sort']) {
             'popular' => $query->orderByDesc(
@@ -110,6 +132,7 @@ class BrowseController extends Controller
                     ->map(fn (Category $child) => ['name' => $child->name, 'slug' => $child->slug])->all(),
             ] : null,
             'filters' => $filters,
+            'stalls' => $stalls,
             'products' => [
                 ...$products->toArray(),
                 'data' => StorefrontProductResource::collection($products->getCollection())->resolve(),
@@ -117,7 +140,7 @@ class BrowseController extends Controller
         ]);
     }
 
-    /** @return array{q: string, min: string|null, max: string|null, in_stock: bool, sort: string} */
+    /** @return array{q: string, min: string|null, max: string|null, in_stock: bool, sort: string, stalls: string[]} */
     private function filters(Request $request): array
     {
         $peso = function (mixed $value): ?string {
@@ -141,6 +164,24 @@ class BrowseController extends Controller
             'max' => $max,
             'in_stock' => $request->boolean('in_stock'),
             'sort' => in_array($sort, self::SORTS, true) ? $sort : 'newest',
+            'stalls' => $this->stallSlugs($request),
         ];
+    }
+
+    /** Stall slugs to narrow by: well-formed, unique, at most 20. Unknown slugs match nothing. @return string[] */
+    private function stallSlugs(Request $request): array
+    {
+        $slugs = $request->query('stall');
+
+        if (! is_array($slugs)) {
+            return [];
+        }
+
+        return collect($slugs)
+            ->filter(fn (mixed $slug) => is_string($slug) && preg_match('/^[a-z0-9-]{1,80}$/', $slug) === 1)
+            ->unique()
+            ->take(20)
+            ->values()
+            ->all();
     }
 }

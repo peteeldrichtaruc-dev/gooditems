@@ -40,7 +40,7 @@ describe('all products', function () {
             ->where('category', null)
             ->where('aisle', null)
             ->where('products.total', 2)
-            ->where('filters', ['q' => '', 'min' => null, 'max' => null, 'in_stock' => false, 'sort' => 'newest']));
+            ->where('filters', ['q' => '', 'min' => null, 'max' => null, 'in_stock' => false, 'sort' => 'newest', 'stalls' => []]));
     });
 
     it('pages 24 at a time and keeps filters in the page links', function () {

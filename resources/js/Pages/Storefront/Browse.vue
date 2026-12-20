@@ -27,6 +27,7 @@ const form = reactive({
     max: props.filters.max ?? '',
     in_stock: props.filters.in_stock,
     sort: props.filters.sort,
+    stalls: [...props.filters.stalls],
 });
 watch(
     () => props.filters,
@@ -36,6 +37,7 @@ watch(
             max: f.max ?? '',
             in_stock: f.in_stock,
             sort: f.sort,
+            stalls: [...f.stalls],
         }),
 );
 
@@ -54,23 +56,51 @@ function query(overrides: Partial<BrowseFilters> = {}) {
         max: f.max || undefined,
         in_stock: f.in_stock ? 1 : undefined,
         sort: f.sort !== 'newest' ? f.sort : undefined,
+        stall: f.stalls.length ? f.stalls : undefined,
     };
 }
 
 const { busy: applying, track } = useBusy();
 
-function apply() {
-    if (applying.value) return;
-    router.get(here.value, query(), {
+/** Puts the filters in the URL. The sort, stock and stall controls call it as they change; the price form calls submit(). */
+function apply(overrides: Partial<BrowseFilters> = {}) {
+    router.get(here.value, query(overrides), {
         preserveScroll: true,
         preserveState: true,
         ...track,
     });
+}
+
+function submit() {
+    apply();
     showFilters.value = false;
 }
 
+function onSort(sort: BrowseFilters['sort']) {
+    form.sort = sort;
+    apply({ sort });
+}
+
+function onInStock(in_stock: boolean) {
+    form.in_stock = in_stock;
+    apply({ in_stock });
+}
+
+function onStall(slug: string, on: boolean) {
+    form.stalls = on
+        ? [...form.stalls.filter((s) => s !== slug), slug]
+        : form.stalls.filter((s) => s !== slug);
+    apply({ stalls: form.stalls });
+}
+
 const filtered = computed(
-    () => !!(props.filters.min || props.filters.max || props.filters.in_stock),
+    () =>
+        !!(
+            props.filters.min ||
+            props.filters.max ||
+            props.filters.in_stock ||
+            props.filters.stalls.length
+        ),
 );
 const clearUrl = computed(() =>
     props.category
@@ -246,8 +276,8 @@ const sorts = [
             <div
                 class="mt-6 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8"
             >
-                <!-- Filters: a board in the sidebar from 1024px; folded behind a button on phones. -->
-                <div>
+                <!-- Filters: a board in the sidebar from 1024px; folded behind a button on phones. Sticky from 1024px so sort and filter stay in reach. -->
+                <div class="lg:sticky lg:top-4 lg:self-start">
                     <button
                         type="button"
                         class="mb-4 inline-flex h-11 items-center gap-2 border-2 border-ink bg-board px-4 font-semibold lg:hidden"
@@ -270,7 +300,7 @@ const sorts = [
                         aria-label="Filter and sort products"
                         class="board mb-6 space-y-5 p-4 lg:mb-0 lg:block"
                         :class="showFilters ? 'block' : 'hidden'"
-                        @submit.prevent="apply"
+                        @submit.prevent="submit"
                     >
                         <div>
                             <label
@@ -280,7 +310,13 @@ const sorts = [
                             >
                             <select
                                 id="browse-sort"
-                                v-model="form.sort"
+                                :value="form.sort"
+                                @change="
+                                    onSort(
+                                        ($event.target as HTMLSelectElement)
+                                            .value as BrowseFilters['sort'],
+                                    )
+                                "
                                 class="h-11 w-full border-2 border-ink bg-board px-3 focus:border-ink focus:ring-0"
                             >
                                 <option
@@ -322,7 +358,49 @@ const sorts = [
                             </div>
                         </fieldset>
 
-                        <Checkbox v-model:checked="form.in_stock"
+                        <fieldset>
+                            <legend class="mb-1.5 font-semibold">Stall</legend>
+                            <ul
+                                v-if="stalls.length"
+                                class="max-h-56 space-y-1 overflow-y-auto"
+                            >
+                                <li v-for="stall in stalls" :key="stall.slug">
+                                    <label
+                                        class="flex min-h-11 cursor-pointer items-center gap-3"
+                                    >
+                                        <input
+                                            :checked="
+                                                form.stalls.includes(stall.slug)
+                                            "
+                                            @change="
+                                                onStall(
+                                                    stall.slug,
+                                                    (
+                                                        $event.target as HTMLInputElement
+                                                    ).checked,
+                                                )
+                                            "
+                                            type="checkbox"
+                                            :value="stall.slug"
+                                            class="checkbox"
+                                        />
+                                        <span class="min-w-0 flex-1">{{
+                                            stall.name
+                                        }}</span>
+                                        <span class="tnum text-kraft-ink">{{
+                                            stall.count
+                                        }}</span>
+                                    </label>
+                                </li>
+                            </ul>
+                            <p v-else class="text-kraft-ink">
+                                No stalls have products here yet.
+                            </p>
+                        </fieldset>
+
+                        <Checkbox
+                            :checked="form.in_stock"
+                            @update:checked="onInStock"
                             >In stock only</Checkbox
                         >
 

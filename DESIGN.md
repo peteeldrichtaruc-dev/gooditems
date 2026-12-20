@@ -200,7 +200,7 @@ These pairs **fail** and are banned for text: price on kraft (2.8), board-muted 
 - **UI** (Barlow 600, 1rem): header links, account and basket, and the proof list.
 - **Label** (Barlow Condensed 600, uppercase, 0.875rem, 0.08em tracking, board-muted): the stall line that heads each store group inside a basket ("STALL 14 · KAPE NI LOLA"). It never appears above a heading.
 
-**The Painted Sign Rule.** Condensed uppercase is reserved for signs: headlines, names, prices, buttons and stall labels. Paragraphs, inputs and form labels are always Barlow in sentence case.
+**The Painted Sign Rule.** Condensed uppercase is reserved for signs: headlines, names, prices, buttons and stall labels. Paragraphs, inputs and form labels are always Barlow in sentence case. Product titles follow the same rule: Barlow in sentence case, with only proper nouns capitalised ("Kapeng barako whole beans, 250 g", "Inabel throw blanket").
 
 **The No Eyebrow Rule.** Nothing sits above a heading as a small tracked label (no eyebrows or kickers). If a heading needs context, put it in the heading itself or in a strip that is part of the board (like the product board's stall strip).
 
