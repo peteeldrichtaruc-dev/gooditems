@@ -46,14 +46,14 @@ withDefaults(
                     v-if="logoUrl"
                     :src="logoUrl"
                     alt=""
-                    width="56"
-                    height="56"
+                    width="64"
+                    height="64"
                     loading="lazy"
                     decoding="async"
-                    class="mt-1 h-14 w-14 shrink-0 border border-ink bg-board object-cover"
+                    class="mt-1 h-16 w-16 shrink-0 border border-board-line bg-board object-contain"
                 />
                 <h3
-                    class="font-sign min-w-0 text-2xl font-semibold uppercase leading-sign tracking-sign"
+                    class="min-w-0 font-sign text-2xl font-semibold uppercase leading-sign tracking-sign"
                 >
                     <Link
                         :href="href"

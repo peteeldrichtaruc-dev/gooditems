@@ -11,7 +11,7 @@ import { useBusy } from '@/composables/useBusy';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { StallsPageProps } from '@/types/storefront';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { SearchX, Store } from 'lucide-vue-next';
+import { ArrowRight, SearchX, Store } from 'lucide-vue-next';
 import { computed, reactive, watch } from 'vue';
 
 /*
@@ -89,7 +89,7 @@ const countLabel = computed(() => {
                         v-bind="control"
                         type="search"
                         maxlength="100"
-                        placeholder="Like Luwad"
+                        placeholder="Search stall name or craft..."
                         autocomplete="off"
                     />
                 </Field>
@@ -145,6 +145,38 @@ const countLabel = computed(() => {
                         :rating="store.rating"
                         :cod="store.cod"
                     />
+                </li>
+                <!-- Fills the last row on the final page so no stall sits alone. -->
+                <li
+                    v-if="
+                        stores.next_page_url === null &&
+                        stores.data.length % 3 !== 0
+                    "
+                    class="flex"
+                    :class="
+                        stores.data.length % 3 === 1
+                            ? 'sm:col-span-2 lg:col-span-2'
+                            : ''
+                    "
+                >
+                    <div
+                        class="board flex w-full flex-col justify-between gap-4 p-5 md:p-6"
+                    >
+                        <div class="flex flex-col gap-2">
+                            <h3 class="sign text-2xl">Want a stall here?</h3>
+                            <p class="text-base leading-snug">
+                                Our team reviews every application before your
+                                stall opens.
+                            </p>
+                        </div>
+                        <Link
+                            :href="route('sell')"
+                            class="sign inline-flex h-14 items-center justify-center gap-3 border-2 border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
+                        >
+                            Apply to sell
+                            <ArrowRight class="h-6 w-6" aria-hidden="true" />
+                        </Link>
+                    </div>
                 </li>
             </ul>
             <EmptyState
