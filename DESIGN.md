@@ -483,7 +483,7 @@ Native `<dialog>` (focus trap, Escape, focus returns to the opener). Board panel
 
 ### Demo site notice (`DemoBanner`)
 - Only while `DEMO_MODE` is on (`config('gooditems.demo')`, shared as `demoBanner`). A slim full-width strip above everything else on every layout: storefront (and so the auth pages), the seller and staff dashboards, and the error pages.
-- Board fill, ink text, a 1px ink bottom border, text-sm centred under a 48rem measure, no icon. Informative, not an alarm: no sun or price red. It wraps to about four lines at 375px.
+- Board fill, ink text, a 1px ink bottom border, py-1.5, text-sm centred under the site's market width (`max-w-market`), no icon. Informative, not an alarm: no sun or price red. It fits on one line from md up and wraps to two lines at 375px, so the header stays near the top of the viewport.
 - `role="note"` with the label "Demo site notice". Not dismissible (it's a safety notice) and rendered in the server HTML, so nothing shifts on load. Never animate it.
 - In the dashboards it pushes the sticky sidebar down at the top of the page, so the sidebar's account block (name, Back to the shop, Log out) sticks to the bottom of the screen to stay in view.
 
