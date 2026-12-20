@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -68,7 +69,7 @@ it('ignores malformed stall values and matches nothing for an unknown stall', fu
 });
 
 it('limits the stall filter to the aisle being browsed', function () {
-    $aisle = App\Models\Category::factory()->create(['name' => 'Kitchen & table', 'slug' => 'kitchen-table']);
+    $aisle = Category::factory()->create(['name' => 'Kitchen & table', 'slug' => 'kitchen-table']);
     Product::factory()->published()->for($this->luwad)->create(['name' => 'Table mug', 'category_id' => $aisle->id]);
 
     $this->get('/categories/kitchen-table?stall[]=luwad')->assertInertia(fn (Assert $page) => $page
