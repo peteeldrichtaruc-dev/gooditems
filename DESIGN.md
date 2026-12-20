@@ -193,7 +193,7 @@ These pairs **fail** and are banned for text: price on kraft (2.8), board-muted 
 ### Hierarchy
 - **Display** (Barlow Condensed 800, uppercase, 3rem mobile → 4.5rem md, line-height 0.95): one hero headline per page only.
 - **Headline** (800, uppercase, 2.25rem → 3rem; 3rem → 3.75rem for the seller band): section signs ("Walk the aisles", "Fresh on the boards").
-- **Title** (800, uppercase, 1.5rem; 1.875rem for stall names; 1.125rem to 1.25rem for aisle signs and footer headings): names on boards, basket headings and button labels.
+- **Title** (800, uppercase, 1.5rem; 1.125rem to 1.25rem for aisle signs and footer headings): names on boards, basket headings and button labels. **Stall names** are the exception: 600 weight at 1.5rem, uppercase, so the name reads as a label beside the price rather than a headline. Stall labels ("Stall 14") are sign text-lg.
 - **Price** (Barlow Condensed 800, 1.5rem on product boards, 1.875rem for totals, tabular figures, price red): every featured amount. Line-item amounts inside a basket use body size and ink.
 - **Lead** (Barlow 400, 1.125rem, line-height 1.625, max about 65ch): section explainer copy, in kraft-ink on kraft. The hero line steps from 1rem on mobile to 1.25rem at md so the search and aisles stay in the first viewport.
 - **Body** (Barlow 400, 1rem, 1.5): product names (600, snug), descriptions and line items.

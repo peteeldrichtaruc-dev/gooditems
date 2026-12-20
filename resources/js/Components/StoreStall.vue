@@ -31,7 +31,7 @@ withDefaults(
         <div
             class="flex items-center justify-between bg-tarp px-3 py-2 text-sun"
         >
-            <span class="sign text-xl">Stall {{ stall }}</span>
+            <span class="sign text-lg">Stall {{ stall }}</span>
             <span
                 class="flex items-center gap-1 text-sm font-semibold text-board"
             >
@@ -52,7 +52,9 @@ withDefaults(
                     decoding="async"
                     class="mt-1 h-14 w-14 shrink-0 border border-ink bg-board object-cover"
                 />
-                <h3 class="sign min-w-0 text-3xl">
+                <h3
+                    class="font-sign min-w-0 text-2xl font-semibold uppercase leading-sign tracking-sign"
+                >
                     <Link
                         :href="href"
                         class="after:absolute after:inset-0 focus-visible:outline-none group-focus-within:underline group-hover:underline"
