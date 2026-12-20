@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Badge from '@/Components/Badge.vue';
 import Button from '@/Components/Button.vue';
+import StoreStall from '@/Components/StoreStall.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import { statusTone, type SellPageProps } from '@/types/sell';
 import { Head, Link } from '@inertiajs/vue3';
@@ -27,6 +28,8 @@ const lookFor = [
     'You make, grow or source what you sell, in the Philippines.',
     'You pack and ship your own orders.',
     'Your prices and photos are honest about what arrives.',
+    'Your stock counts are accurate, so sold-out items show as sold out.',
+    'Your shipping fee is clear before a shopper checks out.',
 ];
 
 const needs = [
@@ -66,7 +69,9 @@ const needs = [
                     </Button>
                     <p class="text-kraft-ink">
                         Already shop here?
-                        <Link :href="route('sell.apply')" class="text-link"
+                        <Link
+                            :href="route('sell.apply')"
+                            class="font-semibold text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                             >Log in to apply</Link
                         >
                     </p>
@@ -109,6 +114,39 @@ const needs = [
                         }}</Badge>
                     </p>
                 </template>
+            </div>
+        </section>
+
+        <!-- A sample stall card, so sellers see what their listing looks like. Labelled as a sample. -->
+        <section
+            aria-labelledby="preview-title"
+            class="border-t-2 border-kraft-deep"
+        >
+            <div
+                class="mx-auto grid max-w-market gap-8 px-4 py-12 md:grid-cols-2 md:items-center md:px-6 md:py-16"
+            >
+                <div class="space-y-3">
+                    <h2 id="preview-title" class="sign text-3xl md:text-4xl">
+                        Your stall, in the stalls list
+                    </h2>
+                    <p class="text-lg leading-relaxed">
+                        Shoppers browse stalls as cards like this one. Your
+                        name, your tagline and where you ship from show up here.
+                    </p>
+                </div>
+                <div class="w-full max-w-sm md:justify-self-end">
+                    <p class="mb-2 text-sm text-board-muted">
+                        Sample, for illustration only.
+                    </p>
+                    <StoreStall
+                        :href="route('sell')"
+                        name="Your stall name"
+                        :stall="1"
+                        town="Your town"
+                        sells="Your one-line tagline, in your own words."
+                        :cod="true"
+                    />
+                </div>
             </div>
         </section>
 
@@ -179,7 +217,7 @@ const needs = [
                     </li>
                 </ul>
             </div>
-            <p class="leading-relaxed text-kraft-ink md:col-span-2">
+            <p class="board p-5 leading-relaxed md:col-span-2 md:p-6">
                 {{ $page.props.appName }} takes a commission on each sale. We
                 show you the rate before your stall opens. There are no paid
                 placements: nobody can buy a higher spot.
