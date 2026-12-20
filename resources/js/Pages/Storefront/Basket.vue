@@ -253,6 +253,7 @@ const summaryLine = computed(() => {
                                         <BusyLabel
                                             :busy="busySlug === item.slug"
                                             status="Updating your basket…"
+                                            loading-label="Removing…"
                                         >
                                             <span
                                                 class="inline-flex items-center gap-2"

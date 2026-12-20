@@ -64,7 +64,12 @@ const submit = async () => {
                 appearance="always"
             />
 
-            <Button type="submit" block :loading="checking || form.processing">
+            <Button
+                type="submit"
+                block
+                :loading="checking || form.processing"
+                loading-label="Sending…"
+            >
                 Email me a reset link
             </Button>
         </form>

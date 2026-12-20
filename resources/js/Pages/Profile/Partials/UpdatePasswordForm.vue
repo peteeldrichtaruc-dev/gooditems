@@ -97,7 +97,11 @@ const updatePassword = () => {
                 />
             </Field>
 
-            <Button type="submit" :loading="form.processing">
+            <Button
+                type="submit"
+                :loading="form.processing"
+                loading-label="Changing password…"
+            >
                 Change password
             </Button>
         </form>

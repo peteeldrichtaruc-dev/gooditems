@@ -286,7 +286,7 @@ SSR pages arrive with their data, so the first paint is the real page. Loading s
 | Situation | Feedback |
 |---|---|
 | Page navigation (links, filters, pagination) | Inertia's progress bar: 3px sun strip on the top edge, 200ms delay, no glow or spinner (`#nprogress` in `app.css`). No custom navigation loader. |
-| Sending (form submit, `router` post/put/delete, search) | The control that sent it: `Button` `loading`, or `BusyLabel` inside a custom control (icon buttons use `replace`: the spinner takes the icon's place). |
+| Sending (form submit, `router` post/put/delete, search) | The control that sent it: `Button` `loading` with a `loadingLabel` that names the action in progress ("Save" → "Saving…", "Delete account" → "Deleting account…"). Without one it says "Processing…". A busy control never keeps its own label beside the spinner. Icon buttons use `replace`: the spinner takes the icon's place. |
 | Content that loads after the page | A skeleton shaped like the real content (see Skeleton). |
 | An action that changes the whole session (logging out, placing an order) | `LoadingOverlay`. |
 

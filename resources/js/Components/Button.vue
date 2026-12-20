@@ -17,6 +17,10 @@ import { useRegister } from './register';
  * `loadingLabel` ("Saving…") appear only if the wait passes 200ms, and the
  * button keeps its width. A link with `method` tracks its own request.
  *
+ * A busy button never shows its own label beside the spinner. Give it a
+ * `loadingLabel` that names the action ("Save" → "Saving…"); without one it
+ * says "Processing…".
+ *
  * Storefront buttons are painted signs (condensed uppercase); in dashboards
  * (product register) they are Barlow 600, sentence case.
  */
@@ -102,7 +106,11 @@ const classes = computed(() => [
         :class="[classes, { 'pointer-events-none': busy }]"
         v-bind="method && method !== 'get' ? linkEvents : {}"
     >
-        <BusyLabel v-if="loadable" :busy="busy" :loading-label="loadingLabel">
+        <BusyLabel
+            v-if="loadable"
+            :busy="busy"
+            :loading-label="loadingLabel ?? 'Processing…'"
+        >
             <slot />
         </BusyLabel>
         <slot v-else />
@@ -114,7 +122,11 @@ const classes = computed(() => [
         :aria-busy="busy || undefined"
         :class="classes"
     >
-        <BusyLabel v-if="loadable" :busy="busy" :loading-label="loadingLabel">
+        <BusyLabel
+            v-if="loadable"
+            :busy="busy"
+            :loading-label="loadingLabel ?? 'Processing…'"
+        >
             <slot />
         </BusyLabel>
         <slot v-else />

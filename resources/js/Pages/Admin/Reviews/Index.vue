@@ -150,7 +150,12 @@ function hide() {
                         type="search"
                     />
                 </div>
-                <Button type="submit" variant="secondary" :loading="searching">
+                <Button
+                    type="submit"
+                    variant="secondary"
+                    :loading="searching"
+                    loading-label="Searching…"
+                >
                     <Search class="h-4 w-4" aria-hidden="true" />
                     Search
                 </Button>
@@ -304,6 +309,7 @@ function hide() {
                         type="submit"
                         variant="danger"
                         :loading="form.processing"
+                        loading-label="Hiding…"
                     >
                         Hide review
                     </Button>

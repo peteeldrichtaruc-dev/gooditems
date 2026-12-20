@@ -53,7 +53,12 @@ const submit = () => {
                 />
             </Field>
 
-            <Button type="submit" block :loading="form.processing">
+            <Button
+                type="submit"
+                block
+                :loading="form.processing"
+                loading-label="Confirming…"
+            >
                 Confirm
             </Button>
         </form>

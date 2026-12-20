@@ -88,7 +88,11 @@ const resendLink = () => {
                 </Notice>
             </template>
 
-            <Button type="submit" :loading="form.processing">
+            <Button
+                type="submit"
+                :loading="form.processing"
+                loading-label="Saving…"
+            >
                 Save details
             </Button>
         </form>

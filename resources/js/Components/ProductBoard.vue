@@ -55,7 +55,7 @@ const stockLabel = computed(() => {
             />
         </div>
         <div class="flex flex-1 flex-col gap-1 p-3">
-            <h3 class="text-base font-semibold leading-snug">
+            <h3 class="text-balance text-base font-semibold leading-snug">
                 <Link
                     :href="href"
                     class="after:absolute after:inset-0 focus-visible:outline-none group-focus-within:underline group-hover:underline"

@@ -95,7 +95,12 @@ const submit = async () => {
                 action="login"
             />
 
-            <Button type="submit" block :loading="checking || form.processing">
+            <Button
+                type="submit"
+                block
+                :loading="checking || form.processing"
+                loading-label="Logging in…"
+            >
                 Log in
             </Button>
         </form>

@@ -173,7 +173,11 @@ function save() {
                 >
                     Some details need fixing. They’re marked in red above.
                 </p>
-                <Button type="submit" :loading="form.processing">
+                <Button
+                    type="submit"
+                    :loading="form.processing"
+                    loading-label="Saving…"
+                >
                     Save store profile
                 </Button>
             </div>

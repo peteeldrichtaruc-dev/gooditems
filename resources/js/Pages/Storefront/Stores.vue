@@ -104,7 +104,12 @@ const countLabel = computed(() => {
                     />
                 </Field>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Button type="submit" :loading="busy">Show stalls</Button>
+                    <Button
+                        type="submit"
+                        :loading="busy"
+                        loading-label="Showing…"
+                        >Show stalls</Button
+                    >
                     <Link
                         v-if="filtered"
                         :href="route('stores.index')"

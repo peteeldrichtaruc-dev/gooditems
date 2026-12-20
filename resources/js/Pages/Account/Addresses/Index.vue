@@ -135,6 +135,7 @@ function destroy() {
                         >
                             <BusyLabel
                                 :busy="busyId === address.id"
+                                loading-label="Updating…"
                                 status="Changing your default address…"
                             >
                                 Make default

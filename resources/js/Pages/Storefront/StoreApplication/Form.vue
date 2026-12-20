@@ -212,6 +212,7 @@ const submit = async () => {
                         <Button
                             type="submit"
                             :loading="checking || form.processing"
+                            loading-label="Saving…"
                         >
                             {{ submitLabel }}
                         </Button>

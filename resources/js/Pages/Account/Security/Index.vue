@@ -174,7 +174,7 @@ function turnOff() {
                             required
                         />
                     </Field>
-                    <Button type="submit" :loading="confirmForm.processing">
+                    <Button type="submit" :loading="confirmForm.processing" loading-label="Turning on…">
                         Turn on two-factor sign-in
                     </Button>
                 </form>
@@ -235,7 +235,7 @@ function turnOff() {
                     <Button
                         type="submit"
                         variant="danger"
-                        :loading="disableForm.processing"
+                        :loading="disableForm.processing" loading-label="Turning off…"
                     >
                         Turn off two-factor sign-in
                     </Button>

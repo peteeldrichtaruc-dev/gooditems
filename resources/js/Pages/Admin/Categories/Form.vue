@@ -239,7 +239,11 @@ function destroy() {
                     >
                         Some details need fixing. They’re marked in red above.
                     </p>
-                    <Button type="submit" :loading="form.processing">
+                    <Button
+                        type="submit"
+                        :loading="form.processing"
+                        loading-label="Saving…"
+                    >
                         {{ category ? 'Save category' : 'Add category' }}
                     </Button>
                 </div>
@@ -269,6 +273,7 @@ function destroy() {
                     <Button
                         variant="danger"
                         :loading="deleting"
+                        loading-label="Deleting…"
                         @click="destroy"
                     >
                         Delete

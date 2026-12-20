@@ -127,7 +127,12 @@ function unpublish() {
                         ]"
                     />
                 </div>
-                <Button type="submit" variant="secondary" :loading="filtering">
+                <Button
+                    type="submit"
+                    variant="secondary"
+                    :loading="filtering"
+                    loading-label="Searching…"
+                >
                     <Search class="h-4 w-4" aria-hidden="true" />
                     Search
                 </Button>
@@ -257,6 +262,7 @@ function unpublish() {
                         type="submit"
                         variant="danger"
                         :loading="form.processing"
+                        loading-label="Unpublishing…"
                     >
                         Unpublish
                     </Button>

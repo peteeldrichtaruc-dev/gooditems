@@ -122,7 +122,12 @@ function search() {
                         autocomplete="off"
                     />
                 </div>
-                <Button type="submit" variant="secondary" :loading="searching">
+                <Button
+                    type="submit"
+                    variant="secondary"
+                    :loading="searching"
+                    loading-label="Searching…"
+                >
                     <Search class="h-4 w-4" aria-hidden="true" />
                     Search
                 </Button>

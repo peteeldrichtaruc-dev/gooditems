@@ -43,12 +43,17 @@ const verificationLinkSent = computed(
                 Nothing in your inbox after a few minutes?
             </p>
             <div class="flex flex-wrap items-center gap-3">
-                <Button type="submit" :loading="form.processing">
+                <Button
+                    type="submit"
+                    :loading="form.processing"
+                    loading-label="Sending…"
+                >
                     Send the link again
                 </Button>
                 <Button
                     variant="secondary"
                     :loading="signingOut"
+                    loading-label="Logging out…"
                     @click="logOut"
                 >
                     Log out

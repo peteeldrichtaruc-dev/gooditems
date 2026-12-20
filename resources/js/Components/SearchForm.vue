@@ -78,7 +78,12 @@ const submit = () => {
             class="sign shrink-0 border-2 border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep disabled:cursor-wait"
             :class="size === 'lg' ? 'h-14 text-2xl' : 'h-11 text-xl'"
         >
-            <BusyLabel :busy="busy" status="Searching…" replace>
+            <BusyLabel
+                :busy="busy"
+                loading-label="Finding…"
+                status="Searching…"
+                replace
+            >
                 Find
             </BusyLabel>
         </button>

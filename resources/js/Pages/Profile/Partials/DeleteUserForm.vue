@@ -92,6 +92,7 @@ const closeModal = () => {
                         type="submit"
                         variant="danger"
                         :loading="form.processing"
+                        loading-label="Deleting account…"
                     >
                         Delete account
                     </Button>

@@ -77,7 +77,12 @@ const submit = () => {
                 />
             </Field>
 
-            <Button type="submit" block :loading="form.processing">
+            <Button
+                type="submit"
+                block
+                :loading="form.processing"
+                loading-label="Saving…"
+            >
                 Save new password
             </Button>
         </form>

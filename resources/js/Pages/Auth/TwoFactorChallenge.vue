@@ -41,7 +41,7 @@ function submit() {
                 />
             </Field>
 
-            <Button type="submit" block :loading="form.processing">
+            <Button type="submit" block :loading="form.processing" loading-label="Logging in…">
                 Confirm and log in
             </Button>
         </form>

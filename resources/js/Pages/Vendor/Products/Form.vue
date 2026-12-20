@@ -610,9 +610,12 @@ const iconButton =
                     >
                         Some details need fixing. They’re marked in red above.
                     </p>
-                    <Button type="submit" :loading="form.processing">{{
-                        submitLabel
-                    }}</Button>
+                    <Button
+                        type="submit"
+                        :loading="form.processing"
+                        loading-label="Saving…"
+                        >{{ submitLabel }}</Button
+                    >
                 </div>
                 <Button
                     v-if="product"

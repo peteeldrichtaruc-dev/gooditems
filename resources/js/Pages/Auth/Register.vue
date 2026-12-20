@@ -100,7 +100,12 @@ const submit = async () => {
                 action="register"
             />
 
-            <Button type="submit" block :loading="checking || form.processing">
+            <Button
+                type="submit"
+                block
+                :loading="checking || form.processing"
+                loading-label="Creating account…"
+            >
                 Create account
             </Button>
             <p class="text-sm leading-relaxed text-kraft-ink">

@@ -422,7 +422,11 @@ const address = computed(() => {
                     {{ store.owner.name }}. You can’t undo this from here.
                 </p>
                 <div class="flex flex-wrap gap-3">
-                    <Button :loading="approveForm.processing" @click="approve">
+                    <Button
+                        :loading="approveForm.processing"
+                        loading-label="Approving…"
+                        @click="approve"
+                    >
                         Approve
                     </Button>
                     <Button
@@ -469,6 +473,7 @@ const address = computed(() => {
                         type="submit"
                         variant="danger"
                         :loading="rejectForm.processing"
+                        loading-label="Sending back…"
                     >
                         Send back
                     </Button>
@@ -513,6 +518,7 @@ const address = computed(() => {
                         type="submit"
                         variant="danger"
                         :loading="suspendForm.processing"
+                        loading-label="Suspending…"
                     >
                         Suspend
                     </Button>
@@ -552,7 +558,11 @@ const address = computed(() => {
                     />
                 </Field>
                 <div class="flex flex-wrap gap-3">
-                    <Button type="submit" :loading="reinstateForm.processing">
+                    <Button
+                        type="submit"
+                        :loading="reinstateForm.processing"
+                        loading-label="Reinstating…"
+                    >
                         Reinstate
                     </Button>
                     <Button variant="secondary" @click="closeReinstate">
