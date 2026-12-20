@@ -9,10 +9,11 @@ import { useRegister } from './register';
  * - neutral: board fill, 1px ink border (default; facts and drafts)
  * - ink: ink fill (blocking states: sold out, suspended, rejected)
  * - tarp: tarp-soft fill (approved, published, live)
- * - sun: sun fill (needs attention: pending review)
+ * - sun: sun fill (needs attention: pending review, low stock)
+ * - soft: cream fill with a muted border (waiting on someone else; a status, not a button)
  */
 const props = withDefaults(
-    defineProps<{ tone?: 'neutral' | 'ink' | 'tarp' | 'sun' }>(),
+    defineProps<{ tone?: 'neutral' | 'ink' | 'tarp' | 'sun' | 'soft' }>(),
     { tone: 'neutral' },
 );
 
@@ -28,6 +29,7 @@ const classes = computed(() => [
         ink: 'border-ink bg-ink text-board',
         tarp: 'border-tarp-soft bg-tarp-soft text-tarp-deep',
         sun: 'border-sun bg-sun text-ink',
+        soft: 'border-board-muted bg-board-line text-ink',
     }[props.tone],
 ]);
 </script>

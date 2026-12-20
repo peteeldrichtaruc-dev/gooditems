@@ -29,6 +29,21 @@ import {
 } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 
+const numberCopied = ref(false);
+let numberTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Copies the order number for support requests. Runs on click only, so it is SSR-safe. */
+async function copyNumber() {
+    try {
+        await navigator.clipboard.writeText(props.order.number);
+        numberCopied.value = true;
+        clearTimeout(numberTimer);
+        numberTimer = setTimeout(() => (numberCopied.value = false), 2000);
+    } catch {
+        // Clipboard access can be blocked; the number is still on the page.
+    }
+}
+
 /*
  * One order: the confirmation right after placing (justPlaced), and the
  * order's page any time later. Each stall's parcel is its own board with
@@ -160,9 +175,21 @@ onMounted(() => {
                     </h1>
                     <p class="text-lg">
                         Order
-                        <span class="tnum font-semibold">{{
-                            order.number
-                        }}</span>
+                        <span
+                            class="inline-flex flex-wrap items-center gap-2 bg-board-line px-2 py-0.5"
+                        >
+                            <span class="tnum font-semibold">{{
+                                order.number
+                            }}</span>
+                            <button
+                                type="button"
+                                :aria-label="`Copy order number ${order.number}`"
+                                class="text-link text-sm font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                @click="copyNumber"
+                            >
+                                {{ numberCopied ? 'Copied' : 'Copy' }}
+                            </button>
+                        </span>
                         is with
                         {{ parcels === 1 ? 'the stall' : `${parcels} stalls` }}.
                         We emailed the details to
@@ -195,10 +222,11 @@ onMounted(() => {
                             >
                         </li>
                     </ul>
-                    <Link
+                    <Button
                         :href="route('products.index')"
-                        class="text-link inline-block font-semibold"
-                        >Keep shopping</Link
+                        variant="secondary"
+                        class="mt-4 w-full sm:w-auto"
+                        >Keep shopping</Button
                     >
                 </div>
             </section>
@@ -662,7 +690,7 @@ onMounted(() => {
                                         class="block"
                                         >{{ line }}</span
                                     >
-                                    <span class="block text-board-muted">{{
+                                    <span class="mt-1 block text-board-muted">{{
                                         order.delivery.region
                                     }}</span>
                                 </span>
