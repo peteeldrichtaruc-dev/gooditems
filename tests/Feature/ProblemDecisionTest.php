@@ -41,7 +41,9 @@ function reportIn(SubOrder $parcel, array $attributes = []): ProblemReport
 
 function problemStaff(UserRole $role = UserRole::Moderator): User
 {
-    return User::factory()->create(['role' => $role]);
+    return $role === UserRole::Admin
+        ? User::factory()->admin()->create()
+        : User::factory()->moderator()->create();
 }
 
 /** A stall's GCash refund of ₱250 on the report, waiting for the shopper. */

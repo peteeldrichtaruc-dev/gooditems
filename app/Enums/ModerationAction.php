@@ -23,6 +23,8 @@ enum ModerationAction: string
     case SettlementVoided = 'settlement.voided';
     case SettlementDetailsChanged = 'settlement.details_changed';
     case CodLimitChanged = 'cod.limit_changed';
+    case TwoFactorEnabled = 'user.two_factor_enabled';
+    case TwoFactorDisabled = 'user.two_factor_disabled';
 
     /** Money, settings and accounts: admins only (moderators never see these entries). */
     public function isAdminOnly(): bool
@@ -40,7 +42,7 @@ enum ModerationAction: string
             self::ProblemDecided => 'problems',
             self::CommissionChanged, self::StoreCommissionChanged, self::PayoutPaid, self::PayoutDeclined, self::ShippingDefaultsChanged,
             self::SettlementRecorded, self::SettlementVoided, self::SettlementDetailsChanged, self::CodLimitChanged => 'money',
-            self::UserSuspended, self::UserReinstated, self::RoleChanged => 'users',
+            self::UserSuspended, self::UserReinstated, self::RoleChanged, self::TwoFactorEnabled, self::TwoFactorDisabled => 'users',
         };
     }
 
@@ -78,6 +80,8 @@ enum ModerationAction: string
             self::SettlementVoided => 'Voided a settlement',
             self::SettlementDetailsChanged => 'Changed where stores pay what they owe',
             self::CodLimitChanged => 'Changed the most a store may owe',
+            self::TwoFactorEnabled => 'Turned on two-factor sign-in',
+            self::TwoFactorDisabled => 'Turned off two-factor sign-in',
         };
     }
 }

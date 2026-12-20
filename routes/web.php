@@ -5,6 +5,7 @@ use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Account\ProblemController;
 use App\Http\Controllers\Account\ReviewController;
+use App\Http\Controllers\Account\TwoFactorController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\Dev\ComponentsController;
 use App\Http\Controllers\ProfileController;
@@ -118,6 +119,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/account/problems/{problem}/refunds/{refund}/confirm', [ProblemController::class, 'confirmRefund'])->name('account.problems.refunds.confirm');
         Route::post('/account/problems/{problem}/refunds/{refund}/dispute', [ProblemController::class, 'disputeRefund'])->name('account.problems.refunds.dispute');
     });
+
+    Route::get('/account/security', [TwoFactorController::class, 'show'])->name('account.security.show');
+    Route::post('/account/security/two-factor', [TwoFactorController::class, 'confirm'])
+        ->middleware('throttle:5,1')->name('account.security.two-factor.confirm');
+    Route::delete('/account/security/two-factor', [TwoFactorController::class, 'disable'])
+        ->middleware('throttle:5,1')->name('account.security.two-factor.disable');
 
     Route::get('/account/devices', [DeviceController::class, 'index'])->name('account.devices.index');
     Route::delete('/account/devices', [DeviceController::class, 'destroyOthers'])

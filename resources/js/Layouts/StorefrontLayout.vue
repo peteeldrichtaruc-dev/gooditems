@@ -189,6 +189,10 @@ watch(basketCount, async (now, before) => {
                                     >Signed-in devices</DropdownLink
                                 >
                                 <DropdownLink
+                                    :href="route('account.security.show')"
+                                    >Security</DropdownLink
+                                >
+                                <DropdownLink
                                     :href="route('account.reviews.index')"
                                     >Your reviews</DropdownLink
                                 >
@@ -362,6 +366,13 @@ watch(basketCount, async (now, before) => {
                                     :href="route('account.devices.index')"
                                     class="underline-offset-4 hover:underline"
                                     >Signed-in devices</Link
+                                >
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('account.security.show')"
+                                    class="underline-offset-4 hover:underline"
+                                    >Security</Link
                                 >
                             </li>
                             <li>

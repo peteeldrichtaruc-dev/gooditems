@@ -31,6 +31,16 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        if ($request->user()->hasTwoFactorEnabled()) {
+            // The password was right, but the second step comes before sign-in.
+            $pending = ['id' => $request->user()->id, 'remember' => $request->boolean('remember')];
+            Auth::logout();
+            $request->session()->regenerate();
+            $request->session()->put(TwoFactorChallengeController::PENDING, $pending);
+
+            return to_route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('home', absolute: false));

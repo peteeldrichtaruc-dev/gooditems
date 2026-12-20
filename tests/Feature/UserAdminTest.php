@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\AccountSuspended;
 use App\Policies\UserPolicy;
 use App\Support\ShippingDefaults;
+use App\Support\Totp;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
@@ -72,9 +73,17 @@ describe('changing roles', function () {
             ->reason->toBe('From Customer to '.UserRole::from($to)->label().'.');
     })->with(['moderator', 'admin']);
 
-    it('gives the new role its abilities at once', function () {
+    it('gives the new role its abilities once two-factor is on', function () {
         $target = User::factory()->create();
         $this->actingAs(User::factory()->admin()->create())->put("/admin/users/{$target->id}/role", ['role' => 'moderator']);
+
+        // Staff turn on two-factor sign-in before the staff area opens.
+        $this->actingAs($target->refresh())->get('/admin')->assertRedirect(route('account.security.show'));
+
+        $target->forceFill([
+            'two_factor_secret' => Totp::generateSecret(),
+            'two_factor_confirmed_at' => now(),
+        ])->save();
 
         $this->actingAs($target->refresh())->get('/admin')->assertOk();
     });

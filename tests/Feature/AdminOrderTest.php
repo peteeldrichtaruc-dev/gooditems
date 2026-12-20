@@ -66,7 +66,9 @@ function staffViewOrder(User $shopper, array $parcels, string $recipient = 'Ana 
 
 function staffMember(UserRole $role = UserRole::Moderator): User
 {
-    return User::factory()->create(['role' => $role]);
+    return $role === UserRole::Admin
+        ? User::factory()->admin()->create()
+        : User::factory()->moderator()->create();
 }
 
 describe('who can see every order', function () {

@@ -3,7 +3,6 @@
 use App\Enums\ProblemResolution;
 use App\Enums\ProblemStatus;
 use App\Enums\StoreStatus;
-use App\Enums\UserRole;
 use App\Jobs\SendRefund;
 use App\Models\ProblemReport;
 use App\Models\Product;
@@ -65,8 +64,8 @@ describe('who can see and answer reports', function () {
         $user = match ($who) {
             'shopper' => $parcel->order->user,
             'other seller' => Store::factory()->approved()->create()->user,
-            'moderator' => User::factory()->create(['role' => UserRole::Moderator]),
-            'admin' => User::factory()->create(['role' => UserRole::Admin]),
+            'moderator' => User::factory()->moderator()->create(),
+            'admin' => User::factory()->admin()->create(),
         };
 
         $this->actingAs($user)->get(route('vendor.problems.show', $report))->assertForbidden();

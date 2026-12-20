@@ -68,8 +68,8 @@ describe('who can report', function () {
         $parcel = parcelToReport();
         $user = match ($who) {
             'stall' => $parcel->store->user,
-            'moderator' => User::factory()->create(['role' => UserRole::Moderator]),
-            'admin' => User::factory()->create(['role' => UserRole::Admin]),
+            'moderator' => User::factory()->moderator()->create(),
+            'admin' => User::factory()->admin()->create(),
             default => User::factory()->create(),
         };
 

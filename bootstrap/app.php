@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureStaffHasTwoFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LocalOnly;
 use App\Http\Middleware\SecurityHeaders;
@@ -23,13 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware(['web', 'auth', 'can:access-admin'])
+            Route::middleware(['web', 'auth', 'can:access-admin', 'staff.two-factor'])
                 ->prefix('admin')
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
 
             // Each group in routes/vendor.php adds its own gate (access-vendor or fulfil-orders).
-            Route::middleware(['web', 'auth'])
+            Route::middleware(['web', 'auth', 'staff.two-factor'])
                 ->prefix('vendor')
                 ->name('vendor.')
                 ->group(base_path('routes/vendor.php'));
@@ -41,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'local-only' => LocalOnly::class,
+            'staff.two-factor' => EnsureStaffHasTwoFactor::class,
         ]);
 
         // Behind a proxy (production: Caddy → nginx), trust its X-Forwarded-* headers
