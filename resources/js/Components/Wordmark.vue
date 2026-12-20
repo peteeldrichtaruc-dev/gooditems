@@ -1,14 +1,16 @@
 <script setup lang="ts">
 /*
- * The Gooditems sign, from the brand artwork (resources/images/brand, made by
- * scripts/brand-assets.php). WebP with a PNG fallback, 1x and 2x, imported through
+ * The Gooditems logo, from the brand artwork (resources/images/brand/gooditems-logo.png),
+ * generated into resources/images/brand/generated. WebP with a PNG fallback, 1x and 2x, imported through
  * Vite so the files are hashed. Width and height are set, so nothing shifts while
  * it loads, on the server or in the browser.
  *
- * - header: the board with the word only (the tagline and rivets would be specks
- *   at this size), 44px tall. Loads first: it's the top of every page.
- * - compact: the same board, 32px tall, for the dashboards.
- * - sign: the full sign with the tagline, for the footer.
+ * The logo is the flat mark (bag, tag and word) on a flat board: square, 2px ink
+ * border, no rivets. The tagline is left out at these sizes (it would be specks)
+ * and the footer blurb says it instead.
+ * - header: 44px tall. Loads first: it's the top of every page.
+ * - compact: 32px tall, for the dashboards.
+ * - sign: 64px tall, for the footer.
  *
  * The surrounding link keeps its own accessible name ("Gooditems home").
  */
@@ -21,10 +23,10 @@ import logo44 from '../../images/brand/generated/logo-44.png';
 import logo44Webp from '../../images/brand/generated/logo-44.webp';
 import logo44x2 from '../../images/brand/generated/logo-44@2x.png';
 import logo44x2Webp from '../../images/brand/generated/logo-44@2x.webp';
-import sign98 from '../../images/brand/generated/sign-98.png';
-import sign98Webp from '../../images/brand/generated/sign-98.webp';
-import sign98x2 from '../../images/brand/generated/sign-98@2x.png';
-import sign98x2Webp from '../../images/brand/generated/sign-98@2x.webp';
+import logo64 from '../../images/brand/generated/logo-64.png';
+import logo64Webp from '../../images/brand/generated/logo-64.webp';
+import logo64x2 from '../../images/brand/generated/logo-64@2x.png';
+import logo64x2Webp from '../../images/brand/generated/logo-64@2x.webp';
 
 const props = withDefaults(
     defineProps<{ variant?: 'header' | 'compact' | 'sign' }>(),
@@ -33,22 +35,22 @@ const props = withDefaults(
 
 const variants = {
     header: {
-        width: 166,
+        width: 140,
         height: 44,
         png: [logo44, logo44x2],
         webp: [logo44Webp, logo44x2Webp],
     },
     compact: {
-        width: 120,
+        width: 102,
         height: 32,
         png: [logo32, logo32x2],
         webp: [logo32Webp, logo32x2Webp],
     },
     sign: {
-        width: 224,
-        height: 98,
-        png: [sign98, sign98x2],
-        webp: [sign98Webp, sign98x2Webp],
+        width: 199,
+        height: 64,
+        png: [logo64, logo64x2],
+        webp: [logo64Webp, logo64x2Webp],
     },
 };
 
