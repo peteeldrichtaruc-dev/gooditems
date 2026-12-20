@@ -160,6 +160,14 @@ function addToBasket() {
                             </button>
                         </li>
                     </ul>
+                    <p
+                        v-if="product.images.length > 1"
+                        class="text-sm text-board-muted"
+                        aria-live="polite"
+                    >
+                        Photo {{ shown + 1 }} of {{ product.images.length }}.
+                        Select a thumbnail to switch photos.
+                    </p>
                 </section>
 
                 <!-- The price tag -->

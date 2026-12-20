@@ -142,14 +142,14 @@ function showMore() {
                                 class="flex flex-wrap items-center gap-x-3 gap-y-1"
                             >
                                 <StarRating :value="review.rating" size="md" />
-                                <span class="text-sm text-board-muted">{{
-                                    review.created_at
-                                }}</span>
                             </p>
-                            <p class="font-semibold">
-                                {{ review.author }}
-                                <span class="font-normal text-board-muted">
-                                    · Bought {{ review.bought_at }}</span
+                            <p class="text-sm">
+                                <span class="font-semibold">{{
+                                    review.author
+                                }}</span>
+                                <span class="text-board-muted">
+                                    · Verified purchase ·
+                                    {{ review.created_at }}</span
                                 >
                             </p>
                             <p
