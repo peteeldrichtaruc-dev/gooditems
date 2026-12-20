@@ -174,8 +174,8 @@ const basketTotalCents = computed(() =>
                 >
                     Fill one basket from as many stalls as you like, then pay
                     once. Each stall packs and ships its own items, so you see
-                    each stall’s shipping fee before you pay. Nothing is added
-                    at checkout.
+                    each stall’s shipping fee before you pay. Shipping is
+                    calculated upfront—no surprise fees at checkout.
                 </p>
             </div>
             <figure v-if="exampleBasket" v-reveal class="board lg:col-span-3">
