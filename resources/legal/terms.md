@@ -1,5 +1,5 @@
 ---
-version: 2026-12-16.2
+version: 2026-12-16.3
 effective: 2026-12-16
 summary: The rules for shopping on {app}: who you're buying from, how orders, payments and problems work, and what we expect from everyone on the market.
 ---
@@ -13,7 +13,7 @@ What we do:
 
 - We check every store before it opens, and we can suspend a store or take down a product that breaks these terms or the law.
 - We run the market: the basket, checkout, online payments, emails and your order pages.
-- We help when a shopper and a stall can't agree (see "When something is wrong with your order").
+- We help when a shopper and a stall can't agree (see [Problems, returns and refunds](#problems-returns-and-refunds)).
 
 Each product page and store page shows which stall sells the item and where it ships from.
 

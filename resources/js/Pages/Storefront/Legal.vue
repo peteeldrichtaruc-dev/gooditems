@@ -4,7 +4,7 @@ import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { LegalPageProps } from '@/types/legal';
 import { Link } from '@inertiajs/vue3';
 import { Mail } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 /*
  * Terms of Use, Seller Agreement and Privacy Policy. The text is Markdown in
@@ -13,6 +13,28 @@ import { computed } from 'vue';
  * Read register: a contents list, a readable measure, no motion.
  */
 const props = defineProps<LegalPageProps>();
+
+/** The section currently under the top of the window, for the contents list. */
+const activeId = ref<string | null>(null);
+let observer: IntersectionObserver | undefined;
+
+// Runs only after mount, so the server render never touches the window.
+onMounted(() => {
+    observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) activeId.value = entry.target.id;
+            }
+        },
+        { rootMargin: '0px 0px -70% 0px' },
+    );
+    for (const item of props.document.toc) {
+        const el = window.document.getElementById(item.id);
+        if (el) observer.observe(el);
+    }
+});
+
+onBeforeUnmount(() => observer?.disconnect());
 
 // Privacy questions go to the Data Protection Officer; the rest to legal.
 const askEmail = computed(() =>
@@ -57,8 +79,8 @@ const askEmail = computed(() =>
                     {{ document.summary }}
                 </p>
                 <p
-                    class="mt-3 text-sm text-kraft-ink"
-                    :class="document.upcoming && 'font-semibold text-ink'"
+                    class="mt-3 text-sm text-ink"
+                    :class="document.upcoming && 'font-semibold'"
                 >
                     {{ document.upcoming ? 'Takes effect on' : 'Effective' }}
                     <time :datetime="document.effective_iso">{{
@@ -77,7 +99,17 @@ const askEmail = computed(() =>
                             <li v-for="item in document.toc" :key="item.id">
                                 <a
                                     :href="`#${item.id}`"
-                                    class="text-kraft-ink underline-offset-4 hover:text-ink hover:underline"
+                                    :aria-current="
+                                        activeId === item.id
+                                            ? 'location'
+                                            : undefined
+                                    "
+                                    class="underline-offset-4 hover:text-ink hover:underline"
+                                    :class="
+                                        activeId === item.id
+                                            ? 'font-semibold text-ink underline decoration-2'
+                                            : 'text-kraft-ink'
+                                    "
                                     >{{ item.title }}</a
                                 >
                             </li>
