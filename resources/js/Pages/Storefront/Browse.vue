@@ -5,7 +5,7 @@ import Checkbox from '@/Components/Checkbox.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import PageMeta from '@/Components/PageMeta.vue';
 import Pagination from '@/Components/Pagination.vue';
-import ProductBoard from '@/Components/ProductBoard.vue';
+import ProductCard from '@/Components/ProductCard.vue';
 import { useBusy } from '@/composables/useBusy';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { BrowseFilters, BrowsePageProps } from '@/types/storefront';
@@ -228,10 +228,10 @@ const sorts = [
                                     ...query(),
                                 })
                             "
-                            class="inline-flex h-11 items-center border-2 border-ink px-3 font-semibold"
+                            class="inline-flex h-11 items-center border border-line px-3 font-semibold"
                             :class="
                                 category?.slug === aisle.slug
-                                    ? 'bg-ink text-white'
+                                    ? 'bg-brand text-white'
                                     : 'bg-surface hover:bg-brand-soft'
                             "
                             :aria-current="
@@ -254,10 +254,10 @@ const sorts = [
                                     ...query(),
                                 })
                             "
-                            class="inline-flex h-11 items-center border-2 border-ink px-3 font-semibold"
+                            class="inline-flex h-11 items-center border border-line px-3 font-semibold"
                             :class="
                                 category?.slug === child.slug
-                                    ? 'bg-ink text-white'
+                                    ? 'bg-brand text-white'
                                     : 'bg-surface hover:bg-brand-soft'
                             "
                             :aria-current="
@@ -278,7 +278,7 @@ const sorts = [
                 <div class="lg:sticky lg:top-4 lg:self-start">
                     <button
                         type="button"
-                        class="mb-4 inline-flex h-11 items-center gap-2 border-2 border-ink bg-surface px-4 font-semibold lg:hidden"
+                        class="mb-4 inline-flex h-11 items-center gap-2 border border-line bg-surface px-4 font-semibold lg:hidden"
                         :aria-expanded="showFilters"
                         aria-controls="browse-filters"
                         @click="showFilters = !showFilters"
@@ -287,7 +287,7 @@ const sorts = [
                         Filter and sort
                         <span
                             v-if="filtered"
-                            class="bg-ink px-1.5 text-sm text-white"
+                            class="bg-brand px-1.5 text-sm text-white"
                             >On</span
                         >
                     </button>
@@ -315,7 +315,7 @@ const sorts = [
                                             .value as BrowseFilters['sort'],
                                     )
                                 "
-                                class="h-11 w-full border-2 border-ink bg-surface px-3 focus:border-ink focus:ring-0"
+                                class="control h-11 w-full"
                             >
                                 <option
                                     v-for="s in sorts"
@@ -340,7 +340,7 @@ const sorts = [
                                     v-model="form.min"
                                     inputmode="decimal"
                                     placeholder="Min"
-                                    class="tnum h-11 w-full min-w-0 border-2 border-ink bg-surface px-3 focus:border-ink focus:ring-0"
+                                    class="tnum control h-11 w-full min-w-0"
                                 />
                                 <span aria-hidden="true">–</span>
                                 <label for="browse-max" class="sr-only"
@@ -351,7 +351,7 @@ const sorts = [
                                     v-model="form.max"
                                     inputmode="decimal"
                                     placeholder="Max"
-                                    class="tnum h-11 w-full min-w-0 border-2 border-ink bg-surface px-3 focus:border-ink focus:ring-0"
+                                    class="tnum control h-11 w-full min-w-0"
                                 />
                             </div>
                         </fieldset>
@@ -429,7 +429,7 @@ const sorts = [
                             :key="product.slug"
                             class="lift flex"
                         >
-                            <ProductBoard
+                            <ProductCard
                                 class="w-full"
                                 :href="route('products.show', product.slug)"
                                 :name="product.name"
@@ -441,6 +441,9 @@ const sorts = [
                                 :image-srcset="product.image_srcset"
                                 :rating="product.rating"
                                 :icon="categoryIcon(product.category_icon)"
+                                :add-to-basket-href="
+                                    route('basket.items.store', product.slug)
+                                "
                             />
                         </li>
                     </ul>

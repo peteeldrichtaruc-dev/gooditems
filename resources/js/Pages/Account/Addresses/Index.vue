@@ -50,7 +50,9 @@ function destroy() {
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
             <div class="flex flex-wrap items-end justify-between gap-4">
-                <h1 class="heading text-4xl md:text-5xl">Your addresses</h1>
+                <h1 class="heading text-3xl text-ink md:text-4xl">
+                    Your addresses
+                </h1>
                 <Button
                     v-if="addresses.length"
                     :href="route('account.addresses.create')"
@@ -79,7 +81,7 @@ function destroy() {
                     class="card flex flex-col"
                 >
                     <div
-                        class="flex items-center justify-between gap-3 border-b-2 border-ink px-4 py-3"
+                        class="flex items-center justify-between gap-3 border-b border-line px-4 py-3"
                     >
                         <h2 class="heading truncate text-2xl">
                             {{ address.label || address.recipient_name }}

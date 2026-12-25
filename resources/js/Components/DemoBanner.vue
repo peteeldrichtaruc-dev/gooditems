@@ -12,7 +12,7 @@ defineProps<{ text: string | null }>();
         v-if="text"
         role="note"
         aria-label="Demo site notice"
-        class="border-b border-ink bg-surface px-4 py-1.5 text-ink"
+        class="border-b border-line bg-tile px-4 py-1.5 text-ink"
     >
         <p
             class="mx-auto max-w-page text-pretty text-center text-sm leading-snug"

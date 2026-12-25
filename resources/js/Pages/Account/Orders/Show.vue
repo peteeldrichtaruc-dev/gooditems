@@ -397,7 +397,7 @@ onMounted(() => {
                         :aria-labelledby="`parcel-${sub.number}`"
                     >
                         <div
-                            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b-2 border-ink px-4 py-3"
+                            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3"
                         >
                             <div class="min-w-0">
                                 <h3
@@ -560,7 +560,7 @@ onMounted(() => {
                                 :key="item.id"
                                 class="flex items-center gap-3 px-4 py-3"
                             >
-                                <div class="w-12 shrink-0 border-2 border-ink">
+                                <div class="w-12 shrink-0 border border-line">
                                     <ProductImage
                                         :src="item.image_url"
                                         :alt="item.name"
@@ -619,7 +619,7 @@ onMounted(() => {
                                 />
                             </li>
                         </ul>
-                        <dl class="space-y-1 border-t-2 border-ink px-4 py-3">
+                        <dl class="space-y-1 border-t border-line px-4 py-3">
                             <div class="flex justify-between gap-4">
                                 <dt>Shipping</dt>
                                 <dd>
@@ -654,7 +654,7 @@ onMounted(() => {
                     <section class="card" aria-labelledby="deliver-title">
                         <h2
                             id="deliver-title"
-                            class="heading border-b-2 border-ink px-4 py-3 text-2xl"
+                            class="heading border-b border-line px-4 py-3 text-2xl"
                         >
                             Delivering to
                         </h2>
@@ -697,7 +697,7 @@ onMounted(() => {
                     <section class="card" aria-labelledby="total-title">
                         <h2
                             id="total-title"
-                            class="heading border-b-2 border-ink px-4 py-3 text-2xl"
+                            class="heading border-b border-line px-4 py-3 text-2xl"
                         >
                             Total
                         </h2>
@@ -728,7 +728,7 @@ onMounted(() => {
                             </div>
                         </dl>
                         <p
-                            class="border-t-2 border-ink px-4 py-3 text-sm leading-relaxed text-muted"
+                            class="border-t border-line px-4 py-3 text-sm leading-relaxed text-muted"
                         >
                             <template v-if="online"
                                 >{{ order.payment

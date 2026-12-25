@@ -120,7 +120,7 @@ const summaryLine = computed(() => {
             <h1
                 ref="heading"
                 tabindex="-1"
-                class="heading text-5xl focus:outline-none md:text-6xl"
+                class="heading text-3xl text-ink focus:outline-none md:text-5xl"
             >
                 Your basket
             </h1>
@@ -165,7 +165,7 @@ const summaryLine = computed(() => {
                     >
                         <h2
                             :id="`stall-${group.store.slug}`"
-                            class="flex items-baseline gap-2 bg-ink px-4 py-2 text-white"
+                            class="flex items-baseline gap-2 bg-brand px-4 py-2 text-white"
                         >
                             <span class="heading shrink-0 text-lg text-white"
                                 >Stall {{ group.store.stall }}</span
@@ -190,7 +190,7 @@ const summaryLine = computed(() => {
                             >
                                 <Link
                                     :href="route('products.show', item.slug)"
-                                    class="block w-16 shrink-0 self-start border-2 border-ink sm:w-20"
+                                    class="block w-16 shrink-0 self-start border border-line sm:w-20"
                                     :class="{ 'opacity-60': item.problem }"
                                     tabindex="-1"
                                     aria-hidden="true"
@@ -216,7 +216,7 @@ const summaryLine = computed(() => {
                                     </p>
                                     <p
                                         v-if="item.problem"
-                                        class="inline-block bg-ink px-2 py-0.5 text-sm font-semibold text-white"
+                                        class="inline-block rounded bg-tile px-2 py-0.5 text-sm font-semibold text-ink"
                                     >
                                         {{ item.problem }}
                                     </p>
@@ -349,7 +349,7 @@ const summaryLine = computed(() => {
                 >
                     <h2
                         id="total-title"
-                        class="heading border-b-2 border-ink px-4 py-3 text-2xl"
+                        class="heading border-b border-line px-4 py-3 text-2xl"
                     >
                         Total
                     </h2>
@@ -377,7 +377,7 @@ const summaryLine = computed(() => {
                             </dd>
                         </div>
                     </dl>
-                    <div class="space-y-3 border-t-2 border-ink px-4 py-4">
+                    <div class="space-y-3 border-t border-line px-4 py-4">
                         <Button
                             v-if="problems === 0"
                             :href="route('checkout.show')"

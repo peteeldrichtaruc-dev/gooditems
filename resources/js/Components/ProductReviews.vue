@@ -47,7 +47,7 @@ function showMore() {
         aria-labelledby="reviews-title"
         class="mt-14 scroll-mt-6"
     >
-        <h2 id="reviews-title" class="heading text-4xl md:text-5xl">
+        <h2 id="reviews-title" class="heading text-3xl text-ink md:text-4xl">
             What shoppers say
         </h2>
 
@@ -90,7 +90,7 @@ function showMore() {
                             {{ row.stars === 1 ? 'star' : 'stars' }}</span
                         >
                         <span
-                            class="h-3 flex-1 border-2 border-ink bg-surface"
+                            class="block h-3 flex-1 overflow-hidden rounded-full bg-tile"
                             aria-hidden="true"
                         >
                             <span
@@ -159,7 +159,7 @@ function showMore() {
                             </p>
                             <div
                                 v-if="review.reply"
-                                class="border-l-4 border-brand pl-3"
+                                class="rounded-lg bg-brand-soft px-4 py-3"
                             >
                                 <p class="text-sm font-semibold">
                                     Reply from {{ storeName }}
@@ -168,7 +168,7 @@ function showMore() {
                                     >
                                 </p>
                                 <p
-                                    class="max-w-prose whitespace-pre-line leading-relaxed"
+                                    class="mt-1 max-w-prose whitespace-pre-line leading-relaxed"
                                 >
                                     {{ review.reply }}
                                 </p>

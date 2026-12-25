@@ -136,7 +136,7 @@ const signedIn = computed(() => Boolean(usePage().props.auth?.user));
                         <button
                             v-if="message.action === 'reload'"
                             type="button"
-                            class="heading inline-flex h-12 items-center gap-2 border-2 border-ink bg-brand px-5 text-xl text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep"
+                            class="heading inline-flex h-12 items-center gap-2 border border-line bg-brand px-5 text-xl text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep"
                             @click="reload"
                         >
                             <RotateCw class="h-5 w-5" aria-hidden="true" />
@@ -145,13 +145,13 @@ const signedIn = computed(() => Boolean(usePage().props.auth?.user));
                         <a
                             v-if="status === 403 && !signedIn"
                             href="/login"
-                            class="heading inline-flex h-12 items-center gap-2 border-2 border-ink bg-brand px-5 text-xl text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep"
+                            class="heading inline-flex h-12 items-center gap-2 border border-line bg-brand px-5 text-xl text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep"
                         >
                             Log in
                         </a>
                         <a
                             href="/"
-                            class="heading inline-flex h-12 items-center gap-2 border-2 border-ink bg-surface px-5 text-xl text-ink transition-colors duration-feedback ease-ui hover:bg-brand-soft"
+                            class="heading inline-flex h-12 items-center gap-2 border border-line bg-surface px-5 text-xl text-ink transition-colors duration-feedback ease-ui hover:bg-brand-soft"
                         >
                             Back to the market
                             <ArrowRight class="h-5 w-5" aria-hidden="true" />

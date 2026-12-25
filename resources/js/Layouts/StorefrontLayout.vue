@@ -13,9 +13,8 @@ import { ChevronDown, ShoppingBasket, UserRound } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 
 /*
- * Storefront shell: tarp header with the main links (Shop all, Stalls, Sell;
- * a Menu below 1024px), search, basket and account; scalloped
- * awning; aisle (category) signs; page; tarp footer.
+ * Storefront shell: slim green top bar, white header with search, cart and account;
+ * aisle (category) links; page; green footer.
  * Pages that carry their own large search (the home hero) pass :header-search="false"
  * to drop the mobile header search row.
  */
@@ -84,9 +83,41 @@ watch(basketCount, async (now, before) => {
 
         <DemoBanner :text="$page.props.demoBanner" />
 
-        <header class="on-brand bg-brand text-white">
+        <div class="on-brand bg-brand py-2 text-white">
             <div
-                class="mx-auto flex max-w-page items-center gap-4 px-4 pb-3 pt-4 md:gap-6 md:px-6"
+                class="mx-auto flex max-w-page items-center justify-between px-4 md:px-6"
+            >
+                <div class="flex items-center gap-6 text-sm font-medium">
+                    <span class="hidden sm:inline"
+                        >Ships within the Philippines</span
+                    >
+                </div>
+                <nav
+                    aria-label="Utility"
+                    class="flex items-center gap-6 text-sm font-medium"
+                >
+                    <Link :href="route('sell')" class="hover:opacity-80"
+                        >Sell on {{ $page.props.appName }}</Link
+                    >
+                    <Link
+                        v-if="!user"
+                        :href="route('login')"
+                        class="hover:opacity-80"
+                        >Log in</Link
+                    >
+                    <Link
+                        v-if="!user"
+                        :href="route('register')"
+                        class="hover:opacity-80"
+                        >Sign up</Link
+                    >
+                </nav>
+            </div>
+        </div>
+
+        <header class="border-b border-line bg-surface text-ink">
+            <div
+                class="mx-auto flex h-20 max-w-page items-center gap-4 px-4 md:gap-8 md:px-6"
             >
                 <Link
                     :href="route('home')"
@@ -97,16 +128,15 @@ watch(basketCount, async (now, before) => {
                 </Link>
 
                 <nav aria-label="Main" class="hidden lg:block">
-                    <ul class="flex items-center gap-1">
+                    <ul class="flex items-center gap-4">
                         <li v-for="link in mainLinks" :key="link.route">
                             <Link
                                 :href="route(link.route)"
-                                class="heading flex h-11 items-center whitespace-nowrap px-2 text-xl underline-offset-4 hover:opacity-80"
+                                class="flex h-11 items-center whitespace-nowrap px-2 font-semibold text-ink transition-colors hover:text-brand"
                                 :class="{
-                                    'underline decoration-current decoration-2':
-                                        link.current.some((n) =>
-                                            route().current(n),
-                                        ),
+                                    'text-brand': link.current.some((n) =>
+                                        route().current(n),
+                                    ),
                                 }"
                                 :aria-current="
                                     link.current.some((n) => route().current(n))
@@ -120,21 +150,22 @@ watch(basketCount, async (now, before) => {
                 </nav>
 
                 <div v-if="headerSearch" class="hidden min-w-0 flex-1 md:block">
-                    <SearchForm on-brand />
+                    <SearchForm />
                 </div>
 
                 <nav
                     aria-label="Account and basket"
-                    class="ml-auto flex shrink-0 items-center gap-1"
+                    class="ml-auto flex shrink-0 items-center gap-2"
                     :class="{ 'md:ml-0': headerSearch }"
                 >
                     <StorefrontMenu :links="mainLinks" :aisles="categories" />
+
                     <template v-if="user">
                         <Dropdown align="right">
                             <template #trigger>
                                 <button
                                     type="button"
-                                    class="flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
+                                    class="flex h-11 items-center gap-2 px-2 font-semibold transition-colors hover:text-brand"
                                 >
                                     <UserRound
                                         class="h-6 w-6"
@@ -214,32 +245,17 @@ watch(basketCount, async (now, before) => {
                             </template>
                         </Dropdown>
                     </template>
-                    <template v-else>
-                        <Link
-                            :href="route('login')"
-                            class="flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
-                        >
-                            <UserRound class="h-6 w-6" aria-hidden="true" />
-                            <span class="whitespace-nowrap">Log in</span>
-                        </Link>
-                        <Link
-                            :href="route('register')"
-                            class="hidden h-11 items-center whitespace-nowrap px-2 font-semibold underline-offset-4 hover:underline hover:opacity-80 xl:flex"
-                        >
-                            Sign up
-                        </Link>
-                    </template>
 
                     <Link
                         :href="route('basket')"
-                        class="relative flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
+                        class="relative flex h-11 items-center gap-2 px-2 font-semibold transition-colors hover:text-brand"
                     >
                         <ShoppingBasket class="h-6 w-6" aria-hidden="true" />
-                        <span class="hidden xl:inline">Basket</span>
-                        <span class="sr-only xl:hidden">Basket</span>
+                        <span class="hidden xl:inline">Cart</span>
+                        <span class="sr-only xl:hidden">Cart</span>
                         <span
                             v-if="basketCount > 0"
-                            class="tnum absolute right-0 top-0 min-w-5 bg-brand px-1 text-center text-xs font-semibold text-white"
+                            class="tnum absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-center text-[10px] font-bold text-white shadow-sm"
                             :class="{ bump: bumping }"
                             @animationend="bumping = false"
                         >
@@ -250,17 +266,17 @@ watch(basketCount, async (now, before) => {
             </div>
 
             <div v-if="headerSearch" class="px-4 pb-4 md:hidden">
-                <SearchForm on-brand />
+                <SearchForm />
             </div>
         </header>
 
         <nav
             v-if="aisleNav && categories.length"
             aria-label="Aisles"
-            class="border-b-2 border-line"
+            class="border-b border-line bg-surface"
         >
             <ul
-                class="scroll-cue mx-auto flex max-w-page divide-x divide-line overflow-x-auto px-2 py-2 md:px-4"
+                class="scroll-cue mx-auto flex max-w-page overflow-x-auto px-2 md:px-4"
             >
                 <li
                     v-for="category in categories"
@@ -272,10 +288,10 @@ watch(basketCount, async (now, before) => {
                         :aria-current="
                             currentAisle === category.slug ? 'page' : undefined
                         "
-                        class="heading block px-3 py-2 text-lg text-ink underline-offset-4 hover:underline"
+                        class="block px-4 py-3 text-sm font-semibold text-ink transition-colors hover:text-brand"
                         :class="
                             currentAisle === category.slug
-                                ? 'underline decoration-current decoration-2'
+                                ? 'border-b-2 border-brand text-brand'
                                 : ''
                         "
                     >

@@ -30,8 +30,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 /*
  * Dashboard shell for /admin and /vendor (product register):
- * ink sidebar on desktop, ink top bar with a menu disclosure on mobile, and a
- * plain board work area. No awning, scallops or entrance motion.
+ * dark sidebar on desktop, dark top bar with a menu disclosure on mobile, and a
+ * plain white work area with hairline borders. No decorative motion.
  *
  * Navigation items are filtered by the shared `auth.can` abilities, so each
  * role only sees what it can open. Add an item with `ability` when its chunk
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
                 <main id="content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
                     <div
                         v-if="suspended"
-                        class="mb-6 max-w-3xl border-l-4 border-ink bg-tile px-4 py-3"
+                        class="mb-6 max-w-3xl border-l-4 border-brand bg-tile px-4 py-3"
                         role="note"
                     >
                         <p class="font-semibold">Your store is suspended</p>

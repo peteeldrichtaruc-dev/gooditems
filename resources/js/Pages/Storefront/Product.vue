@@ -5,8 +5,8 @@ import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
-import ProductBoard from '@/Components/ProductBoard.vue';
-import ProductBoardSkeleton from '@/Components/ProductBoardSkeleton.vue';
+import ProductCard from '@/Components/ProductCard.vue';
+import ProductCardSkeleton from '@/Components/ProductCardSkeleton.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import ProductReviews from '@/Components/ProductReviews.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
@@ -110,7 +110,9 @@ function addToBasket() {
             >
                 <!-- Photos -->
                 <section aria-label="Photos" class="space-y-3">
-                    <div class="card overflow-hidden">
+                    <div
+                        class="overflow-hidden rounded-xl border border-line bg-surface"
+                    >
                         <ProductImage
                             :src="photo?.url"
                             :srcset="photo?.srcset"
@@ -133,11 +135,11 @@ function addToBasket() {
                         >
                             <button
                                 type="button"
-                                class="block h-16 w-16 border-2 bg-surface sm:h-20 sm:w-20"
+                                class="block h-16 w-16 overflow-hidden rounded-lg sm:h-20 sm:w-20"
                                 :class="
                                     shown === i
-                                        ? 'border-ink'
-                                        : 'border-transparent opacity-80 hover:border-ink/40 hover:opacity-100'
+                                        ? 'ring-2 ring-brand'
+                                        : 'opacity-80 hover:opacity-100'
                                 "
                                 :aria-pressed="shown === i"
                                 @click="shown = i"
@@ -172,15 +174,15 @@ function addToBasket() {
                     <div>
                         <Link
                             :href="route('stores.show', product.store.slug)"
-                            class="inline-flex items-baseline gap-2 bg-ink px-2 py-1 text-sm text-white hover:underline"
+                            class="inline-flex items-baseline gap-2 text-sm font-semibold text-brand hover:underline"
                         >
-                            <span class="heading text-base text-white"
-                                >Stall {{ product.store.stall }}</span
-                            >
+                            <span class="heading text-base">
+                                Stall {{ product.store.stall }}
+                            </span>
                             {{ product.store.name }}
                         </Link>
                         <h1
-                            class="heading mt-3 text-balance text-4xl leading-none md:text-5xl"
+                            class="heading mt-3 text-balance text-3xl leading-none text-ink md:text-5xl"
                         >
                             {{ product.name }}
                         </h1>
@@ -428,11 +430,11 @@ function addToBasket() {
                             width="64"
                             height="64"
                             loading="lazy"
-                            class="h-16 w-16 shrink-0 border-2 border-ink object-cover"
+                            class="h-16 w-16 shrink-0 border border-line object-cover"
                         />
                         <span
                             v-else
-                            class="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-ink bg-warning-soft"
+                            class="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-warning-soft"
                             aria-hidden="true"
                         >
                             <Store class="h-7 w-7" />
@@ -463,7 +465,7 @@ function addToBasket() {
 
             <!--
                 Related products are deferred: they load right after the page.
-                Until then the section holds four skeleton boards in the same
+                Until then the section holds four skeleton cards in the same
                 grid, so nothing below moves when they arrive. If the aisle has
                 nothing else, the section goes away.
             -->
@@ -472,7 +474,10 @@ function addToBasket() {
                 aria-labelledby="related-title"
                 class="mt-14"
             >
-                <h2 id="related-title" class="heading text-4xl md:text-5xl">
+                <h2
+                    id="related-title"
+                    class="heading text-3xl text-ink md:text-4xl"
+                >
                     More from this aisle
                 </h2>
                 <Deferred data="related">
@@ -482,7 +487,7 @@ function addToBasket() {
                             aria-busy="true"
                         >
                             <li v-for="n in 4" :key="n" class="flex">
-                                <ProductBoardSkeleton class="w-full" />
+                                <ProductCardSkeleton class="w-full" />
                             </li>
                         </ul>
                         <p class="sr-only" role="status">
@@ -497,9 +502,9 @@ function addToBasket() {
                         <li
                             v-for="item in related"
                             :key="item.slug"
-                            class="lift flex"
+                            class="flex"
                         >
-                            <ProductBoard
+                            <ProductCard
                                 class="w-full"
                                 :href="route('products.show', item.slug)"
                                 :name="item.name"

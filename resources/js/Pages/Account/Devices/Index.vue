@@ -40,7 +40,9 @@ function signOutOthers() {
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
-            <h1 class="heading text-4xl md:text-5xl">Signed-in devices</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">
+                Signed-in devices
+            </h1>
             <p class="mt-3 max-w-prose leading-relaxed">
                 These are the browsers signed in to your account. If one isn’t
                 yours, sign it out below and change your password.

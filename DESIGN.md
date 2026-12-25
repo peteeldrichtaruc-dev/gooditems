@@ -598,4 +598,4 @@ The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 
 
 ## Status
 
-Redesign chunk 1 (tokens, font, base styles, core components) is done. Page layouts follow in chunks 2 to 9 of `docs/REDESIGN.md`; each chunk updates the page notes above.
+All redesign chunks (1–9) are complete. The site is now fully restyled in the clean storefront design.

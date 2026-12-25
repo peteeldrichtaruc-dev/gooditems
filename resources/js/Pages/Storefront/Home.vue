@@ -3,20 +3,13 @@ import { categoryIcon } from '@/Components/categoryIcons';
 import EmptyState from '@/Components/EmptyState.vue';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
-import ProductBoard from '@/Components/ProductBoard.vue';
+import ProductCard from '@/Components/ProductCard.vue';
 import SearchForm from '@/Components/SearchForm.vue';
 import StoreStall from '@/Components/StoreStall.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { HomePageProps } from '@/types/storefront';
 import { Link } from '@inertiajs/vue3';
-import {
-    ArrowRight,
-    BadgeCheck,
-    Banknote,
-    PackageOpen,
-    ShoppingBasket,
-    Store,
-} from 'lucide-vue-next';
+import { PackageOpen } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const props = defineProps<HomePageProps>();
@@ -44,51 +37,31 @@ const basketTotalCents = computed(() =>
         <!-- Hero: the market sign, the promise, the search. -->
         <section
             aria-labelledby="hero-title"
-            class="mx-auto max-w-page px-4 pb-6 pt-6 md:px-6 md:pb-10 md:pt-12"
+            class="mx-auto max-w-page px-4 pb-6 pt-6 text-center md:px-6 md:pb-10 md:pt-12"
         >
-            <h1 id="hero-title" class="heading max-w-4xl text-5xl md:text-7xl">
-                The weekend market, open every day.
+            <h1 id="hero-title" class="heading text-4xl text-ink md:text-6xl">
+                Gooditems — market-fresh, curated for you.
             </h1>
             <p
-                class="mt-3 max-w-2xl text-base leading-relaxed text-muted md:mt-4 md:text-xl"
+                class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted md:text-xl"
             >
-                Independent Filipino stores, each one checked by our team before
-                it opens. Fill one basket from many stalls and pay once, cash on
-                delivery included.
+                Independent Filipino stores, each one checked by our team. Fill
+                one cart from many stalls and pay once.
             </p>
-            <div class="mt-5 max-w-3xl md:mt-6">
+            <div class="mx-auto mt-8 max-w-lg">
                 <SearchForm size="lg" />
             </div>
-            <ul
-                class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold md:mt-6 md:gap-x-8 md:text-base"
-            >
-                <li class="flex items-center gap-2">
-                    <BadgeCheck class="h-5 w-5 shrink-0" aria-hidden="true" />
-                    Every stall checked before it opens
-                </li>
-                <li class="flex items-center gap-2">
-                    <ShoppingBasket
-                        class="h-5 w-5 shrink-0"
-                        aria-hidden="true"
-                    />
-                    One basket, many stalls
-                </li>
-                <li class="flex items-center gap-2">
-                    <Banknote class="h-5 w-5 shrink-0" aria-hidden="true" />
-                    Cash on delivery
-                </li>
-            </ul>
         </section>
 
-        <!-- Aisles: one row of aisle signs (replaces the layout's aisle strip on home). Hidden until categories exist. -->
+        <!-- Aisles: one row of aisle signs. -->
         <nav
             v-if="categories.length"
             aria-labelledby="aisles-title"
-            class="mx-auto max-w-page md:px-6"
+            class="mx-auto max-w-page py-6 md:px-6"
         >
             <h2 id="aisles-title" class="sr-only">Aisles</h2>
             <ul
-                class="scroll-cue flex gap-2 overflow-x-auto px-4 pb-1 md:flex-wrap md:px-0"
+                class="scroll-cue flex justify-center gap-3 overflow-x-auto px-4 pb-2 md:flex-wrap md:px-0"
             >
                 <li
                     v-for="category in categories"
@@ -97,11 +70,11 @@ const basketTotalCents = computed(() =>
                 >
                     <Link
                         :href="route('categories.show', category.slug)"
-                        class="card heading flex h-11 items-center gap-2 whitespace-nowrap px-3 text-lg transition-colors duration-feedback ease-ui hover:bg-brand"
+                        class="flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-tile"
                     >
                         <component
                             :is="categoryIcon(category.icon)"
-                            class="h-5 w-5"
+                            class="h-4 w-4"
                             :stroke-width="1.75"
                             aria-hidden="true"
                         />
@@ -111,13 +84,13 @@ const basketTotalCents = computed(() =>
             </ul>
         </nav>
 
-        <!-- New arrivals: product boards. -->
+        <!-- New arrivals: product cards. -->
         <section
             aria-labelledby="fresh-title"
             class="mx-auto max-w-page px-4 pt-6 md:px-6 md:pt-12"
         >
-            <h2 id="fresh-title" class="heading text-4xl md:text-5xl">
-                Fresh on the boards
+            <h2 id="fresh-title" class="heading text-3xl md:text-4xl">
+                Fresh arrivals
             </h2>
             <ul
                 v-if="featuredProducts.length"
@@ -127,9 +100,9 @@ const basketTotalCents = computed(() =>
                 <li
                     v-for="product in featuredProducts"
                     :key="product.slug"
-                    class="lift flex"
+                    class="flex"
                 >
-                    <ProductBoard
+                    <ProductCard
                         class="w-full"
                         :href="route('products.show', product.slug)"
                         :name="product.name"
@@ -158,63 +131,55 @@ const basketTotalCents = computed(() =>
         <!-- One basket, many stalls: explained, with a worked basket when there are products to build one from. -->
         <section
             aria-labelledby="basket-title"
-            class="mx-auto grid max-w-page gap-8 px-4 pt-12 md:px-6 md:pt-16"
-            :class="{ 'lg:grid-cols-5 lg:items-start': exampleBasket }"
+            class="mx-auto grid max-w-page gap-8 px-4 pt-12 md:px-6 md:pt-16 lg:grid-cols-2 lg:items-start"
         >
-            <div :class="{ 'lg:col-span-2': exampleBasket }">
-                <h2 id="basket-title" class="heading text-4xl md:text-5xl">
-                    One basket, many stalls
+            <div>
+                <h2 id="basket-title" class="heading text-3xl md:text-4xl">
+                    One cart, many stalls
                 </h2>
                 <p class="mt-4 max-w-prose text-lg leading-relaxed text-muted">
-                    Fill one basket from as many stalls as you like, then pay
+                    Fill one cart from as many stalls as you like, then pay
                     once. Each stall packs and ships its own items, so you see
                     each stall’s shipping fee before you pay. Shipping is
                     calculated upfront—no surprise fees at checkout.
                 </p>
             </div>
-            <figure v-if="exampleBasket" v-reveal class="card lg:col-span-3">
+            <figure v-if="exampleBasket" v-reveal class="card p-6">
                 <figcaption
-                    class="flex items-center justify-between border-b-2 border-ink px-4 py-3"
+                    class="mb-4 flex items-center justify-between border-b border-line pb-4"
                 >
-                    <span class="heading text-2xl">For example</span>
-                    <span class="text-sm text-muted"
-                        >One item from each of two stalls</span
-                    >
+                    <span class="heading text-lg">For example</span>
                 </figcaption>
                 <div
                     v-for="group in basketGroups"
                     :key="group.store.slug"
-                    class="border-b border-dashed border-line px-4 py-4"
+                    class="mb-4 border-b border-line pb-4 last:mb-0 last:border-0"
                 >
                     <p
-                        class="text-sm font-semibold uppercase tracking-wide text-muted"
+                        class="text-xs font-semibold uppercase tracking-wide text-muted"
                     >
-                        Stall {{ group.store.stall }} · {{ group.store.name }}
+                        {{ group.store.name }}
                     </p>
                     <dl class="mt-2 space-y-1">
                         <div
                             v-for="item in group.items"
                             :key="item.name"
-                            class="flex justify-between gap-4"
+                            class="flex justify-between gap-4 text-sm"
                         >
                             <dt>{{ item.name }} × {{ item.qty }}</dt>
                             <dd>
                                 <Price :cents="item.price_cents * item.qty" />
                             </dd>
                         </div>
-                        <div class="flex justify-between gap-4 text-muted">
-                            <dt>Shipping from this stall</dt>
-                            <dd><Price :cents="group.shipping_cents" /></dd>
-                        </div>
                     </dl>
                 </div>
                 <div
-                    class="flex items-baseline justify-between gap-4 px-4 py-4"
+                    class="flex items-baseline justify-between gap-4 border-t border-line pt-4"
                 >
-                    <span class="heading text-2xl">Total, paid once</span>
+                    <span class="heading text-lg">Total</span>
                     <Price
                         :cents="basketTotalCents"
-                        class="text-3xl font-extrabold text-ink"
+                        class="text-2xl font-bold text-ink"
                     />
                 </div>
             </figure>
@@ -223,10 +188,10 @@ const basketTotalCents = computed(() =>
         <!-- Featured stores. -->
         <section
             aria-labelledby="stalls-title"
-            class="mx-auto max-w-page px-4 pt-12 md:px-6 md:pt-16"
+            class="mx-auto max-w-page px-4 py-12 md:px-6 md:py-16"
         >
-            <h2 id="stalls-title" class="heading text-4xl md:text-5xl">
-                Meet the stallholders
+            <h2 id="stalls-title" class="heading text-3xl md:text-4xl">
+                Featured stalls
             </h2>
             <ul
                 v-if="featuredStores.length"
@@ -236,7 +201,7 @@ const basketTotalCents = computed(() =>
                 <li
                     v-for="store in featuredStores"
                     :key="store.slug"
-                    class="lift flex"
+                    class="flex"
                 >
                     <StoreStall
                         class="w-full"
@@ -248,57 +213,32 @@ const basketTotalCents = computed(() =>
                     />
                 </li>
             </ul>
-            <EmptyState
-                v-else
-                class="mt-6"
-                :icon="Store"
-                title="No stalls open yet"
-                body="Every store is checked by our team before it opens, so the first stalls take a little time. Make or source good things in the Philippines? Take one of the first stalls."
-                :action-href="route('sell')"
-                :action-label="`Sell on ${$page.props.appName}`"
-            />
         </section>
 
         <!-- Seller invitation. -->
         <section
             aria-labelledby="sell-title"
-            class="on-brand bg-brand text-white"
+            class="mt-12 bg-tile py-12 md:py-16"
         >
-            <div
-                v-reveal
-                class="mx-auto grid max-w-page gap-6 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-2 lg:items-end"
-            >
-                <div>
-                    <h2
-                        id="sell-title"
-                        class="heading text-5xl text-white md:text-6xl"
+            <div v-reveal class="mx-auto max-w-3xl px-4 text-center">
+                <h2
+                    id="sell-title"
+                    class="heading text-3xl text-ink md:text-5xl"
+                >
+                    Take a stall at {{ $page.props.appName }}
+                </h2>
+                <p class="mt-4 text-lg leading-relaxed text-muted">
+                    Make or source good things in the Philippines? Apply with
+                    your store name and what you sell. Our team reviews every
+                    application before your stall opens.
+                </p>
+                <div class="mt-8">
+                    <Link
+                        :href="route('sell')"
+                        class="inline-flex h-12 items-center justify-center rounded-full bg-brand px-8 font-semibold text-white transition-colors hover:bg-brand-deep"
                     >
-                        Take a stall at {{ $page.props.appName }}
-                    </h2>
-                    <p
-                        class="mt-4 max-w-prose text-lg leading-relaxed text-brand-mist"
-                    >
-                        Make or source good things in the Philippines? Apply
-                        with your store name and what you sell. Our team reviews
-                        every application before your stall opens. You set your
-                        prices, ship your own orders, and nobody pays to rank
-                        higher.
-                    </p>
-                </div>
-                <div class="lg:justify-self-end">
-                    <div class="card flex flex-col gap-4 p-5 md:p-6 lg:w-96">
-                        <p class="text-base leading-snug">
-                            Our team reviews every application before your stall
-                            opens.
-                        </p>
-                        <Link
-                            :href="route('sell')"
-                            class="heading inline-flex h-14 items-center justify-center gap-3 border-2 border-ink bg-brand px-6 text-2xl text-white transition-colors hover:bg-brand-deep"
-                        >
-                            Apply to sell
-                            <ArrowRight class="h-6 w-6" aria-hidden="true" />
-                        </Link>
-                    </div>
+                        Apply to sell
+                    </Link>
                 </div>
             </div>
         </section>

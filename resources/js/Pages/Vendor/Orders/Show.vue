@@ -143,7 +143,7 @@ const open = computed(() =>
                 :class="[
                     'flex flex-wrap items-start gap-x-4 gap-y-3 border p-5',
                     order.problem.needs_you
-                        ? 'border-2 border-ink bg-warning-soft'
+                        ? 'border border-line bg-warning-soft'
                         : 'border-line',
                 ]"
             >

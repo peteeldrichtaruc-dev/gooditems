@@ -71,7 +71,7 @@ function turnOff() {
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
-            <h1 class="heading text-4xl md:text-5xl">Security</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">Security</h1>
             <p class="mt-3 max-w-prose leading-relaxed">
                 Two-factor sign-in asks for a code from your phone, as well as
                 your password, each time you log in.
@@ -174,7 +174,11 @@ function turnOff() {
                             required
                         />
                     </Field>
-                    <Button type="submit" :loading="confirmForm.processing" loading-label="Turning on…">
+                    <Button
+                        type="submit"
+                        :loading="confirmForm.processing"
+                        loading-label="Turning on…"
+                    >
                         Turn on two-factor sign-in
                     </Button>
                 </form>
@@ -235,7 +239,8 @@ function turnOff() {
                     <Button
                         type="submit"
                         variant="danger"
-                        :loading="disableForm.processing" loading-label="Turning off…"
+                        :loading="disableForm.processing"
+                        loading-label="Turning off…"
                     >
                         Turn off two-factor sign-in
                     </Button>

@@ -73,9 +73,9 @@ async function submit() {
 
             <form class="card mt-6" novalidate @submit.prevent="submit">
                 <div
-                    class="flex items-center gap-4 border-b-2 border-ink px-5 py-4 md:px-8"
+                    class="flex items-center gap-4 border-b border-line px-5 py-4 md:px-8"
                 >
-                    <div class="w-16 shrink-0 border-2 border-ink">
+                    <div class="w-16 shrink-0 border border-line">
                         <ProductImage
                             :src="item.image_url"
                             :alt="item.name"

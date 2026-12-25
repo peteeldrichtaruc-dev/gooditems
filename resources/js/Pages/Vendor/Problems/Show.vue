@@ -241,7 +241,7 @@ const pageError = computed(
             <section
                 v-if="decisionNote"
                 aria-labelledby="decision-heading"
-                class="space-y-2 border-2 border-ink p-5"
+                class="space-y-2 border border-line p-5"
             >
                 <h2 id="decision-heading" class="text-lg font-semibold">
                     Our team’s decision: {{ report.resolution_label }}

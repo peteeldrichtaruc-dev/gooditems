@@ -93,7 +93,7 @@ async function placeOrder() {
             <Link :href="route('basket')" class="text-link text-muted"
                 >Back to your basket</Link
             >
-            <h1 class="heading mt-3 text-5xl md:text-6xl">Checkout</h1>
+            <h1 class="heading mt-3 text-3xl text-ink md:text-5xl">Checkout</h1>
             <p class="mt-2 text-lg">
                 {{ totals.count }}
                 {{ totals.count === 1 ? 'item' : 'items' }} from
@@ -109,7 +109,7 @@ async function placeOrder() {
                 <div
                     v-if="changed"
                     role="alert"
-                    class="flex items-start gap-3 border-l-4 border-danger bg-surface px-4 py-3"
+                    class="flex items-start gap-3 rounded-lg border border-line bg-surface px-4 py-3"
                 >
                     <CircleAlert
                         class="mt-0.5 h-5 w-5 shrink-0 text-danger"
@@ -124,7 +124,7 @@ async function placeOrder() {
                 </div>
                 <div
                     v-if="blocked"
-                    class="flex items-start gap-3 border-l-4 border-danger bg-surface px-4 py-3"
+                    class="flex items-start gap-3 rounded-lg border border-line bg-surface px-4 py-3"
                 >
                     <CircleAlert
                         class="mt-0.5 h-5 w-5 shrink-0 text-danger"
@@ -157,7 +157,7 @@ async function placeOrder() {
                     <!-- 1. Deliver to -->
                     <section class="card" aria-labelledby="deliver-title">
                         <div
-                            class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink px-4 py-3"
+                            class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3"
                         >
                             <h2 id="deliver-title" class="heading text-2xl">
                                 <span class="text-muted">1.</span>
@@ -297,7 +297,7 @@ async function placeOrder() {
                             :aria-labelledby="`stall-${group.store.slug}`"
                         >
                             <div
-                                class="flex flex-wrap items-baseline justify-between gap-x-3 border-b-2 border-ink px-4 py-3"
+                                class="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line px-4 py-3"
                             >
                                 <h3
                                     :id="`stall-${group.store.slug}`"
@@ -320,7 +320,7 @@ async function placeOrder() {
                                     class="flex items-center gap-3 px-4 py-3"
                                 >
                                     <div
-                                        class="w-12 shrink-0 border-2 border-ink"
+                                        class="w-12 shrink-0 border border-line"
                                         :class="{ 'opacity-60': item.problem }"
                                     >
                                         <ProductImage
@@ -355,7 +355,7 @@ async function placeOrder() {
                             </ul>
                             <dl
                                 v-if="group.subtotal_cents > 0"
-                                class="space-y-1 border-t-2 border-ink px-4 py-3"
+                                class="space-y-1 border-t border-line px-4 py-3"
                             >
                                 <div class="flex justify-between gap-4">
                                     <dt>Shipping</dt>
@@ -402,7 +402,7 @@ async function placeOrder() {
                     <section class="card" aria-labelledby="pay-title">
                         <h2
                             id="pay-title"
-                            class="heading border-b-2 border-ink px-4 py-3 text-2xl"
+                            class="heading border-b border-line px-4 py-3 text-2xl"
                         >
                             <span class="text-muted">3.</span>
                             Payment
@@ -554,7 +554,7 @@ async function placeOrder() {
                 >
                     <h2
                         id="total-title"
-                        class="heading border-b-2 border-ink px-4 py-3 text-2xl"
+                        class="heading border-b border-line px-4 py-3 text-2xl"
                     >
                         Total
                     </h2>
@@ -582,7 +582,7 @@ async function placeOrder() {
                             </dd>
                         </div>
                     </dl>
-                    <div class="space-y-4 border-t-2 border-ink px-4 py-4">
+                    <div class="space-y-4 border-t border-line px-4 py-4">
                         <Turnstile
                             ref="turnstile"
                             v-model="form.turnstile_token"

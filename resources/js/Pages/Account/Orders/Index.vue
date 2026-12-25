@@ -22,7 +22,7 @@ defineProps<{ orders: Paginated<OrderSummary> }>();
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
-            <h1 class="heading text-4xl md:text-5xl">Your orders</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">Your orders</h1>
 
             <EmptyState
                 v-if="!orders.data.length"

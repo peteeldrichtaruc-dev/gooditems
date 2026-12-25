@@ -79,7 +79,7 @@ function answer(refundId: number, arrived: boolean) {
                 Order {{ report.parcel.order_number }}
             </Link>
             <div class="mt-3 flex flex-wrap items-center gap-3">
-                <h1 class="heading text-balance text-4xl md:text-5xl">
+                <h1 class="heading text-balance text-3xl text-ink md:text-4xl">
                     {{ report.reason }}
                 </h1>
                 <Badge :tone="problemTone[report.status]">{{
@@ -104,7 +104,7 @@ function answer(refundId: number, arrived: boolean) {
             >
                 <h2
                     id="next-title"
-                    class="heading border-b-2 border-ink px-5 py-3 text-2xl md:px-8"
+                    class="heading border-b border-line px-5 py-3 text-2xl md:px-8"
                 >
                     What happens next
                 </h2>
@@ -289,7 +289,7 @@ function answer(refundId: number, arrived: boolean) {
                 <!-- Not put right: ask our team to look. -->
                 <div
                     v-if="can.escalate"
-                    class="space-y-3 border-t-2 border-ink px-5 py-5 md:px-8"
+                    class="space-y-3 border-t border-line px-5 py-5 md:px-8"
                 >
                     <p class="leading-relaxed">
                         Not put right? Ask our team to look at what you and
@@ -343,7 +343,7 @@ function answer(refundId: number, arrived: boolean) {
             <section class="card mt-6" aria-labelledby="reported-title">
                 <h2
                     id="reported-title"
-                    class="heading border-b-2 border-ink px-5 py-3 text-2xl md:px-8"
+                    class="heading border-b border-line px-5 py-3 text-2xl md:px-8"
                 >
                     What you reported
                 </h2>
@@ -355,7 +355,7 @@ function answer(refundId: number, arrived: boolean) {
                         :key="item.id"
                         class="flex items-center gap-3 px-5 py-3 md:px-8"
                     >
-                        <div class="w-12 shrink-0 border-2 border-ink">
+                        <div class="w-12 shrink-0 border border-line">
                             <ProductImage
                                 :src="item.image_url"
                                 alt=""
@@ -396,7 +396,7 @@ function answer(refundId: number, arrived: boolean) {
                                 :href="photo.url"
                                 target="_blank"
                                 rel="noopener"
-                                class="block h-24 w-24 border-2 border-ink"
+                                class="block h-24 w-24 border border-line"
                             >
                                 <img
                                     :src="photo.thumb_url"

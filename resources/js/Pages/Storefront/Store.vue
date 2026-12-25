@@ -3,7 +3,7 @@ import { categoryIcon } from '@/Components/categoryIcons';
 import EmptyState from '@/Components/EmptyState.vue';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
-import ProductBoard from '@/Components/ProductBoard.vue';
+import ProductCard from '@/Components/ProductCard.vue';
 import StarRating from '@/Components/StarRating.vue';
 import StorefrontLayout from '@/Layouts/StorefrontLayout.vue';
 import type { PageMeta as PageMetaProps } from '@/types/storefront';
@@ -91,7 +91,7 @@ const props = defineProps<{
                     alt=""
                     width="1600"
                     height="400"
-                    class="aspect-[4/1] w-full border-b-2 border-ink object-cover"
+                    class="aspect-[4/1] w-full border-b border-line object-cover"
                 />
                 <div v-else class="h-2 bg-brand" aria-hidden="true" />
 
@@ -104,15 +104,15 @@ const props = defineProps<{
                         :alt="`${store.name} logo`"
                         width="96"
                         height="96"
-                        class="h-24 w-24 shrink-0 border-2 border-ink object-cover"
+                        class="h-24 w-24 shrink-0 border border-line object-cover"
                     />
                     <div class="min-w-0 flex-1">
                         <p
-                            class="heading inline-block bg-ink px-2 py-1 text-lg text-white"
+                            class="inline-block rounded-full bg-tile px-3 py-1 text-sm font-semibold text-ink"
                         >
                             Stall {{ store.stall }}
                         </p>
-                        <h1 class="heading mt-3 text-4xl md:text-6xl">
+                        <h1 class="heading mt-3 text-3xl text-ink md:text-5xl">
                             {{ store.name }}
                         </h1>
                         <p class="mt-2 text-lg font-semibold">
@@ -205,7 +205,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Share on Facebook"
                                 title="Share on Facebook"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="shareTo('facebook')"
                             >
                                 <Facebook class="h-5 w-5" aria-hidden="true" />
@@ -214,7 +214,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Share on X"
                                 title="Share on X"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="shareTo('x')"
                             >
                                 <Twitter class="h-5 w-5" aria-hidden="true" />
@@ -223,7 +223,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Copy link for Instagram"
                                 title="Copy link for Instagram"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="copyLink"
                             >
                                 <Instagram class="h-5 w-5" aria-hidden="true" />
@@ -232,7 +232,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Copy link for TikTok"
                                 title="Copy link for TikTok"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="copyLink"
                             >
                                 <svg
@@ -264,7 +264,10 @@ const props = defineProps<{
             </div>
 
             <section aria-labelledby="products-title" class="mt-12">
-                <h2 id="products-title" class="heading text-4xl md:text-5xl">
+                <h2
+                    id="products-title"
+                    class="heading text-3xl text-ink md:text-4xl"
+                >
                     On the boards
                 </h2>
                 <ul
@@ -277,7 +280,7 @@ const props = defineProps<{
                         :key="product.slug"
                         class="lift flex"
                     >
-                        <ProductBoard
+                        <ProductCard
                             class="w-full"
                             :href="route('products.show', product.slug)"
                             :name="product.name"

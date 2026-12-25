@@ -48,12 +48,12 @@ const submit = () => {
             >Search {{ $page.props.appName }}</label
         >
         <div
-            class="flex min-w-0 flex-1 items-center gap-2 border-2 border-r-0 border-ink bg-surface px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
+            class="flex min-w-0 flex-1 items-center gap-2 rounded-l-full border border-control bg-surface px-4 text-ink focus-within:z-10 focus-within:border-brand focus-within:outline-none focus-within:ring-0"
             :class="[
                 size === 'lg' ? 'h-14' : 'h-11',
                 onTarp
-                    ? 'focus-within:outline-white'
-                    : 'focus-within:outline-ink',
+                    ? 'focus-within:ring-2 focus-within:ring-white'
+                    : 'focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2',
             ]"
         >
             <Search class="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
@@ -65,15 +65,15 @@ const submit = () => {
                 autocomplete="off"
                 enterkeyhint="search"
                 :placeholder="placeholder"
-                class="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-0 focus-visible:outline-none"
+                class="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-0"
             />
         </div>
         <button
             type="submit"
             :disabled="busy"
             :aria-busy="busy || undefined"
-            class="heading shrink-0 border-2 border-ink bg-brand px-5 text-white transition-colors hover:bg-brand-deep disabled:cursor-wait"
-            :class="size === 'lg' ? 'h-14 text-2xl' : 'h-11 text-xl'"
+            class="heading -ml-px shrink-0 rounded-r-full bg-brand px-6 text-white transition-colors hover:bg-brand-deep disabled:cursor-wait"
+            :class="size === 'lg' ? 'h-14 text-xl' : 'h-11 text-lg'"
         >
             <BusyLabel
                 :busy="busy"

@@ -136,7 +136,7 @@ const statusError = computed(
             <section
                 v-if="report.escalation && report.status === 'escalated'"
                 aria-labelledby="why-heading"
-                class="space-y-2 border-2 border-ink bg-warning-soft p-5"
+                class="space-y-2 border border-line bg-warning-soft p-5"
             >
                 <h2 id="why-heading" class="text-lg font-semibold">
                     {{ report.escalation.reason }}

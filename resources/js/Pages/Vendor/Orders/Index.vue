@@ -146,7 +146,7 @@ const tabLabel = (status: Tab) =>
                         type="submit"
                         :disabled="searching"
                         :aria-busy="searching || undefined"
-                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-white hover:bg-ink/90 disabled:cursor-wait"
+                        class="flex w-12 shrink-0 items-center justify-center border border-line bg-brand text-white hover:bg-brand-deep disabled:cursor-wait"
                     >
                         <BusyLabel
                             :busy="searching"

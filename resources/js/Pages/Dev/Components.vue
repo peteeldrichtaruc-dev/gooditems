@@ -6,7 +6,7 @@ import DataTable, { type Column } from '@/Components/DataTable.vue';
 import Field from '@/Components/Field.vue';
 import Modal from '@/Components/Modal.vue';
 import Pagination from '@/Components/Pagination.vue';
-import ProductBoardSkeleton from '@/Components/ProductBoardSkeleton.vue';
+import ProductCardSkeleton from '@/Components/ProductCardSkeleton.vue';
 import SelectInput from '@/Components/SelectInput.vue';
 import Skeleton from '@/Components/Skeleton.vue';
 import StoreStallSkeleton from '@/Components/StoreStallSkeleton.vue';
@@ -171,7 +171,7 @@ const product = props.register === 'product';
                     Form fields
                 </h2>
                 <form
-                    class="max-w-xl space-y-5 border-2 border-ink bg-surface p-5 md:p-6"
+                    class="max-w-xl space-y-5 border border-line bg-surface p-5 md:p-6"
                     novalidate
                     @submit.prevent
                 >
@@ -278,7 +278,7 @@ const product = props.register === 'product';
                 </div>
                 <ul class="grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3">
                     <li class="flex">
-                        <ProductBoardSkeleton class="w-full" />
+                        <ProductCardSkeleton class="w-full" />
                     </li>
                     <li class="col-span-2 flex items-start md:col-span-2">
                         <StoreStallSkeleton class="w-full" />
@@ -297,7 +297,7 @@ const product = props.register === 'product';
                 </h2>
                 <div
                     class="space-y-4 bg-surface p-4"
-                    :class="product ? '' : 'border-2 border-ink'"
+                    :class="product ? '' : 'border border-line'"
                 >
                     <DataTable
                         caption="Stores"

@@ -191,7 +191,7 @@ const states: Record<
             <section
                 v-if="owes"
                 aria-labelledby="owe-heading"
-                class="space-y-4 border-2 border-ink px-5 py-4"
+                class="space-y-4 border border-line px-5 py-4"
             >
                 <div class="space-y-1">
                     <h2 id="owe-heading" class="text-lg font-semibold">
@@ -304,7 +304,7 @@ const states: Record<
                 </div>
                 <Link
                     :href="route('vendor.earnings.account.edit')"
-                    class="inline-flex h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-tile"
+                    class="inline-flex h-11 items-center border border-line px-4 font-semibold hover:bg-tile"
                     >{{ account ? 'Change' : 'Add payout account' }}</Link
                 >
             </section>

@@ -23,7 +23,7 @@ defineProps<{
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
-            <h1 class="heading text-4xl md:text-5xl">Your reviews</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">Your reviews</h1>
 
             <EmptyState
                 v-if="!toRate.length && !reviews.data.length"
@@ -50,7 +50,7 @@ defineProps<{
                             :key="item.id"
                             class="flex flex-wrap items-center gap-3 px-4 py-3"
                         >
-                            <div class="w-12 shrink-0 border-2 border-ink">
+                            <div class="w-12 shrink-0 border border-line">
                                 <ProductImage
                                     :src="item.image_url"
                                     :alt="item.name"
@@ -93,9 +93,9 @@ defineProps<{
                             class="card"
                         >
                             <div
-                                class="flex items-center gap-3 border-b-2 border-ink px-4 py-3"
+                                class="flex items-center gap-3 border-b border-line px-4 py-3"
                             >
-                                <div class="w-12 shrink-0 border-2 border-ink">
+                                <div class="w-12 shrink-0 border border-line">
                                     <ProductImage
                                         :src="review.image_url"
                                         :alt="review.name"
@@ -144,7 +144,7 @@ defineProps<{
                                 </p>
                                 <p
                                     v-if="review.hidden_reason"
-                                    class="flex items-start gap-2 border-2 border-ink bg-warning-soft px-3 py-2"
+                                    class="flex items-start gap-2 border border-line bg-warning-soft px-3 py-2"
                                 >
                                     <EyeOff
                                         class="mt-0.5 h-5 w-5 shrink-0"

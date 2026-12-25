@@ -150,13 +150,16 @@ const needs = [
         <!-- How it works: three numbered signs. -->
         <section aria-labelledby="how-title" class="border-t-2 border-line">
             <div class="mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
-                <h2 id="how-title" class="heading text-4xl md:text-5xl">
+                <h2
+                    id="how-title"
+                    class="heading text-3xl text-ink md:text-4xl"
+                >
                     How it works
                 </h2>
                 <ol class="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
                     <li v-for="(step, index) in steps" :key="step.title">
                         <span
-                            class="heading flex h-12 w-12 items-center justify-center bg-ink text-3xl text-white"
+                            class="heading flex h-12 w-12 items-center justify-center rounded-full border bg-brand text-3xl text-white"
                             aria-hidden="true"
                             >{{ index + 1 }}</span
                         >

@@ -17,7 +17,9 @@ defineProps<{ reports: Paginated<ProblemRow> }>();
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
-            <h1 class="heading text-4xl md:text-5xl">Problem reports</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">
+                Problem reports
+            </h1>
 
             <EmptyState
                 v-if="!reports.data.length"

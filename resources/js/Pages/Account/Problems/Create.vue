@@ -248,7 +248,7 @@ const outcomeHint: Record<string, string> = {
                                         class="checkbox"
                                     />
                                     <span
-                                        class="w-12 shrink-0 border-2 border-ink"
+                                        class="w-12 shrink-0 border border-line"
                                     >
                                         <ProductImage
                                             :src="item.image_url"
@@ -326,7 +326,7 @@ const outcomeHint: Record<string, string> = {
                             <li
                                 v-for="(url, i) in previews"
                                 :key="url"
-                                class="relative h-24 w-24 border-2 border-ink"
+                                class="relative h-24 w-24 border border-line"
                             >
                                 <img
                                     :src="url"
@@ -340,7 +340,7 @@ const outcomeHint: Record<string, string> = {
                                     @click="removePhoto(i)"
                                 >
                                     <span
-                                        class="flex h-7 w-7 items-center justify-center border-2 border-ink bg-surface"
+                                        class="flex h-7 w-7 items-center justify-center border border-line bg-surface"
                                     >
                                         <X class="h-4 w-4" aria-hidden="true" />
                                     </span>

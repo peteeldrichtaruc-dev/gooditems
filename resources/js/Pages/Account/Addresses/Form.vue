@@ -63,7 +63,7 @@ function save() {
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
                 {{ fromCheckout ? 'Back to checkout' : 'Your addresses' }}
             </Link>
-            <h1 class="heading mt-3 text-4xl md:text-5xl">
+            <h1 class="heading mt-3 text-3xl text-ink md:text-4xl">
                 {{ address ? 'Edit address' : 'Add an address' }}
             </h1>
 

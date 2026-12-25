@@ -121,7 +121,7 @@ const submit = async () => {
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-2xl px-4 pt-8 md:pt-12">
-            <h1 class="heading text-4xl md:text-5xl">{{ title }}</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">{{ title }}</h1>
             <p
                 class="mt-3 max-w-prose text-pretty text-lg leading-relaxed text-muted"
             >
