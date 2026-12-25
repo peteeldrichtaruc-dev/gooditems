@@ -96,7 +96,7 @@ const emptyText = computed(
                             :class="
                                 status === tab.status
                                     ? 'border-ink text-ink'
-                                    : 'border-transparent text-board-muted hover:text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             "
                             :aria-current="
                                 status === tab.status ? 'page' : undefined
@@ -108,7 +108,7 @@ const emptyText = computed(
                                 :class="
                                     tab.status === 'requested' &&
                                     counts.requested > 0
-                                        ? 'bg-sun px-1.5 text-ink'
+                                        ? 'bg-brand px-1.5 text-white'
                                         : 'font-normal'
                                 "
                                 >{{
@@ -124,7 +124,7 @@ const emptyText = computed(
             </nav>
 
             <template v-if="status === 'owed'">
-                <p class="max-w-prose text-sm text-board-muted">
+                <p class="max-w-prose text-sm text-muted">
                     Stores whose Cash on Delivery commission is more than their
                     online earnings. Open a store to record money it sent.
                 </p>
@@ -165,7 +165,7 @@ const emptyText = computed(
                             class="font-semibold underline underline-offset-4 hover:no-underline"
                             >{{ row.store.name }}</Link
                         >
-                        <span class="block text-sm text-board-muted"
+                        <span class="block text-sm text-muted"
                             >{{ row.method }}
                             <span class="sm:hidden"
                                 >· {{ row.reference }} ·
@@ -207,7 +207,7 @@ const emptyText = computed(
                             class="font-semibold underline underline-offset-4 hover:no-underline"
                             >{{ row.store }}</Link
                         >
-                        <span class="block text-sm text-board-muted sm:hidden"
+                        <span class="block text-sm text-muted sm:hidden"
                             >{{ row.account }} ·
                             {{
                                 manilaDate(

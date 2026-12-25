@@ -17,7 +17,9 @@ defineProps<{ reports: Paginated<ProblemRow> }>();
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
-            <h1 class="sign text-4xl md:text-5xl">Problem reports</h1>
+            <h1 class="heading text-3xl text-ink md:text-4xl">
+                Problem reports
+            </h1>
 
             <EmptyState
                 v-if="!reports.data.length"
@@ -30,18 +32,18 @@ defineProps<{ reports: Paginated<ProblemRow> }>();
             />
 
             <template v-else>
-                <ul class="board mt-6 divide-y divide-dashed divide-board-line">
+                <ul class="card mt-6 divide-y divide-dashed divide-line">
                     <li v-for="report in reports.data" :key="report.id">
                         <Link
                             :href="route('account.problems.show', report.id)"
-                            class="flex items-center gap-3 px-4 py-4 hover:bg-board-line/40"
+                            class="flex items-center gap-3 px-4 py-4 hover:bg-tile"
                         >
                             <div class="min-w-0 flex-1 space-y-1">
                                 <p class="font-semibold leading-snug">
                                     {{ report.reason }} ·
                                     {{ report.store_name }}
                                 </p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     Parcel {{ report.parcel }} · reported
                                     {{ report.created_at }} ·
                                     {{ report.reference }}

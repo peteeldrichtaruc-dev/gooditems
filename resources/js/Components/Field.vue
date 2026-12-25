@@ -42,19 +42,19 @@ const control = computed(() => ({
     <div class="space-y-1.5">
         <label :for="id" class="block font-semibold text-ink">
             {{ label }}
-            <span v-if="optional" class="font-normal text-board-muted"
+            <span v-if="optional" class="font-normal text-muted"
                 >(optional)</span
             >
         </label>
         <slot :control="control" />
         <!-- Below the control, so fields in one row keep their inputs level even when a hint is longer. -->
-        <p v-if="hint" :id="hintId" class="text-sm text-board-muted">
+        <p v-if="hint" :id="hintId" class="text-sm text-muted">
             {{ hint }}
         </p>
         <p
             v-if="error"
             :id="errorId"
-            class="flex items-start gap-1.5 text-sm font-semibold text-price"
+            class="flex items-start gap-1.5 text-sm font-semibold text-danger"
         >
             <CircleAlert class="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{{ error }}</span>

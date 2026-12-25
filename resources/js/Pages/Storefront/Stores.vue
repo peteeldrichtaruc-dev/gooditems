@@ -66,10 +66,12 @@ const countLabel = computed(() => {
     />
 
     <StorefrontLayout>
-        <div class="mx-auto max-w-market px-4 pt-6 md:px-6 md:pt-10">
+        <div class="mx-auto max-w-page px-4 pt-6 md:px-6 md:pt-10">
             <header>
-                <h1 class="sign text-balance text-4xl md:text-6xl">Stalls</h1>
-                <p class="mt-2 max-w-prose text-pretty text-kraft-ink">
+                <h1 class="heading text-balance text-3xl text-ink md:text-5xl">
+                    Stalls
+                </h1>
+                <p class="mt-2 max-w-prose text-pretty text-muted">
                     Independent stores from around the Philippines. Our team
                     checks each one before it opens, and every stall packs and
                     ships its own orders.
@@ -80,7 +82,7 @@ const countLabel = computed(() => {
                 v-if="hasStalls"
                 role="search"
                 aria-label="Find a stall"
-                class="board mt-6 grid gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_16rem_auto] md:items-end"
+                class="card mt-6 grid gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_16rem_auto] md:items-end"
                 @submit.prevent="apply"
             >
                 <Field label="Stall name" v-slot="{ control }">
@@ -106,6 +108,7 @@ const countLabel = computed(() => {
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Button
                         type="submit"
+                        variant="primary"
                         :loading="busy"
                         loading-label="Showing…"
                         >Show stalls</Button
@@ -113,13 +116,17 @@ const countLabel = computed(() => {
                     <Link
                         v-if="filtered"
                         :href="route('stores.index')"
-                        class="font-semibold underline underline-offset-4"
+                        class="font-semibold text-brand underline underline-offset-4"
                         >Clear</Link
                     >
                 </div>
             </form>
 
-            <p v-if="hasStalls" class="mt-5 font-semibold" aria-live="polite">
+            <p
+                v-if="hasStalls"
+                class="mt-5 font-semibold text-ink"
+                aria-live="polite"
+            >
                 {{ countLabel }}
             </p>
 
@@ -160,21 +167,23 @@ const countLabel = computed(() => {
                     "
                 >
                     <div
-                        class="board flex w-full flex-col justify-between gap-4 p-5 md:p-6"
+                        class="card flex w-full flex-col justify-between gap-4 p-5 md:p-6"
                     >
                         <div class="flex flex-col gap-2">
-                            <h3 class="sign text-2xl">Want a stall here?</h3>
-                            <p class="text-base leading-snug">
+                            <h3 class="heading text-xl text-ink">
+                                Want a stall here?
+                            </h3>
+                            <p class="text-base leading-snug text-muted">
                                 Our team reviews every application before your
                                 stall opens.
                             </p>
                         </div>
                         <Link
                             :href="route('sell')"
-                            class="sign inline-flex h-14 items-center justify-center gap-3 border-2 border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
+                            class="inline-flex h-11 items-center justify-center rounded-full bg-brand px-5 font-semibold text-white transition-colors hover:bg-brand-deep"
                         >
                             Apply to sell
-                            <ArrowRight class="h-6 w-6" aria-hidden="true" />
+                            <ArrowRight class="h-5 w-5" aria-hidden="true" />
                         </Link>
                     </div>
                 </li>

@@ -130,7 +130,7 @@ const open = computed(() =>
                 <Badge :tone="statusTone[order.status]">{{
                     order.status_label
                 }}</Badge>
-                <span class="text-board-muted">
+                <span class="text-muted">
                     Placed {{ manilaDate(order.placed_at, true) }} ·
                     {{ order.payment_label }}
                 </span>
@@ -143,8 +143,8 @@ const open = computed(() =>
                 :class="[
                     'flex flex-wrap items-start gap-x-4 gap-y-3 border p-5',
                     order.problem.needs_you
-                        ? 'border-2 border-ink bg-sun/25'
-                        : 'border-board-line',
+                        ? 'border border-line bg-warning-soft'
+                        : 'border-line',
                 ]"
             >
                 <MessageSquareWarning
@@ -160,7 +160,7 @@ const open = computed(() =>
                         }}:
                         {{ order.problem.reason.toLowerCase() }}
                     </h2>
-                    <p class="text-board-muted">
+                    <p class="text-muted">
                         {{ order.problem.reference }} ·
                         {{ order.problem.status_label
                         }}<template v-if="order.problem.reply_due_at">
@@ -182,7 +182,7 @@ const open = computed(() =>
             <p
                 v-if="statusError"
                 role="alert"
-                class="flex items-start gap-2 font-semibold text-price"
+                class="flex items-start gap-2 font-semibold text-danger"
             >
                 <CircleAlert
                     class="mt-0.5 h-5 w-5 shrink-0"
@@ -195,13 +195,13 @@ const open = computed(() =>
             <section
                 v-if="can.update && open"
                 aria-labelledby="next-heading"
-                class="space-y-4 border border-board-line p-5"
+                class="space-y-4 border border-line p-5"
             >
                 <template v-if="order.status === 'pending'">
                     <h2 id="next-heading" class="text-lg font-semibold">
                         Next: start packing
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         The shopper sees “Being packed” once you start. Check
                         you have every item first; if you can’t send it, cancel
                         instead and say why.
@@ -235,7 +235,7 @@ const open = computed(() =>
                     </h2>
                     <p
                         v-if="order.status === 'processing'"
-                        class="max-w-prose text-board-muted"
+                        class="max-w-prose text-muted"
                     >
                         Enter the courier and the tracking number from the
                         receipt. The shopper gets both so they can follow the
@@ -317,7 +317,7 @@ const open = computed(() =>
                     <h2 id="next-heading" class="text-lg font-semibold">
                         Next: mark it delivered
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Do this once the courier confirms the shopper received
                         the parcel and paid
                         <Price
@@ -342,7 +342,7 @@ const open = computed(() =>
             <section
                 v-if="order.status === 'cancelled' && order.cancel_reason"
                 aria-labelledby="cancel-heading"
-                class="space-y-2 border border-board-line p-5"
+                class="space-y-2 border border-line p-5"
             >
                 <h2 id="cancel-heading" class="text-lg font-semibold">
                     Reason sent to the shopper
@@ -365,9 +365,7 @@ const open = computed(() =>
                             {{ itemCount === 1 ? 'item' : 'items' }}</span
                         >
                     </h2>
-                    <ul
-                        class="divide-y divide-board-line border border-board-line"
-                    >
+                    <ul class="divide-y divide-line border border-line">
                         <li
                             v-for="item in order.items"
                             :key="item.id"
@@ -380,11 +378,11 @@ const open = computed(() =>
                                 width="48"
                                 height="48"
                                 loading="lazy"
-                                class="h-12 w-12 shrink-0 border border-board-line object-cover"
+                                class="h-12 w-12 shrink-0 border border-line object-cover"
                             />
                             <span
                                 v-else
-                                class="flex h-12 w-12 shrink-0 items-center justify-center border border-dashed border-board-muted text-board-muted"
+                                class="flex h-12 w-12 shrink-0 items-center justify-center border border-dashed border-control text-muted"
                             >
                                 <ImageOff class="h-5 w-5" aria-hidden="true" />
                             </span>
@@ -403,7 +401,7 @@ const open = computed(() =>
                                 <p v-else class="font-semibold leading-snug">
                                     {{ item.name }}
                                 </p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     <template v-if="item.sku"
                                         >SKU {{ item.sku }} ·
                                     </template>
@@ -431,7 +429,7 @@ const open = computed(() =>
                             </dd>
                         </div>
                         <div
-                            class="flex items-center justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                            class="flex items-center justify-between gap-4 border-t border-line pt-1 font-semibold"
                         >
                             <dt class="flex items-center gap-2">
                                 <Banknote class="h-4 w-4" aria-hidden="true" />
@@ -450,9 +448,7 @@ const open = computed(() =>
                             <dd><Price :cents="order.total_cents" /></dd>
                         </div>
                         <template v-if="order.status !== 'cancelled'">
-                            <div
-                                class="flex justify-between gap-4 text-board-muted"
-                            >
+                            <div class="flex justify-between gap-4 text-muted">
                                 <dt>
                                     Commission ({{ order.commission_label }})
                                 </dt>
@@ -461,14 +457,14 @@ const open = computed(() =>
                                 </dd>
                             </div>
                             <div
-                                class="flex justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                                class="flex justify-between gap-4 border-t border-line pt-1 font-semibold"
                             >
                                 <dt>You earn</dt>
                                 <dd><Price :cents="order.net_cents" /></dd>
                             </div>
                             <p
                                 v-if="!order.paid_online"
-                                class="pt-1 text-sm text-board-muted"
+                                class="pt-1 text-sm text-muted"
                             >
                                 You keep the cash; the commission comes off your
                                 online earnings once it’s delivered.
@@ -534,13 +530,13 @@ const open = computed(() =>
                         <h2 id="history-heading" class="text-lg font-semibold">
                             History
                         </h2>
-                        <ol class="space-y-3 border-l-2 border-board-line pl-4">
+                        <ol class="space-y-3 border-l-2 border-line pl-4">
                             <li
                                 v-for="entry in order.timeline"
                                 :key="entry.step"
                             >
                                 <p class="font-semibold">{{ entry.label }}</p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     {{ manilaDate(entry.at, true) }}
                                 </p>
                             </li>

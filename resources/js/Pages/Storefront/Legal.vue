@@ -48,7 +48,7 @@ const askEmail = computed(() =>
     <PageMeta :title="document.title" :meta="meta" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 pt-8 md:px-6 md:pt-12">
+        <div class="mx-auto max-w-page px-4 pt-8 md:px-6 md:pt-12">
             <nav
                 aria-label="Policies"
                 class="flex flex-wrap gap-x-5 gap-y-2 text-sm print:hidden"
@@ -63,18 +63,18 @@ const askEmail = computed(() =>
                     <Link
                         v-else
                         :href="doc.url"
-                        class="text-kraft-ink underline-offset-4 hover:text-ink hover:underline"
+                        class="text-muted underline-offset-4 hover:text-ink hover:underline"
                         >{{ doc.title }}</Link
                     >
                 </template>
             </nav>
 
             <header class="mt-6 max-w-3xl">
-                <h1 class="sign text-balance text-5xl md:text-6xl">
+                <h1 class="heading text-balance text-5xl md:text-6xl">
                     {{ document.title }}
                 </h1>
                 <p
-                    class="mt-4 max-w-prose text-pretty text-lg leading-relaxed text-kraft-ink"
+                    class="mt-4 max-w-prose text-pretty text-lg leading-relaxed text-muted"
                 >
                     {{ document.summary }}
                 </p>
@@ -92,7 +92,7 @@ const askEmail = computed(() =>
             <div class="mt-10 grid gap-10 lg:grid-cols-4 lg:gap-16">
                 <aside class="lg:col-span-1 print:hidden">
                     <nav aria-labelledby="toc-title" class="lg:sticky lg:top-6">
-                        <h2 id="toc-title" class="sign text-xl">
+                        <h2 id="toc-title" class="heading text-xl">
                             On this page
                         </h2>
                         <ol class="mt-3 space-y-2 text-sm">
@@ -108,7 +108,7 @@ const askEmail = computed(() =>
                                     :class="
                                         activeId === item.id
                                             ? 'font-semibold text-ink underline decoration-2'
-                                            : 'text-kraft-ink'
+                                            : 'text-muted'
                                     "
                                     >{{ item.title }}</a
                                 >
@@ -116,10 +116,10 @@ const askEmail = computed(() =>
                         </ol>
 
                         <div
-                            class="mt-8 hidden border-t-2 border-dashed border-kraft-deep pt-6 text-sm lg:block"
+                            class="mt-8 hidden border-t-2 border-dashed border-line pt-6 text-sm lg:block"
                         >
-                            <h2 class="sign text-xl">Questions?</h2>
-                            <p class="mt-2 leading-relaxed text-kraft-ink">
+                            <h2 class="heading text-xl">Questions?</h2>
+                            <p class="mt-2 leading-relaxed text-muted">
                                 Write to us and a person will answer.
                             </p>
                             <a

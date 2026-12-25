@@ -36,10 +36,12 @@ function set(value: number) {
             :class="hideLabel ? 'sr-only' : 'mb-1.5 block font-semibold'"
             >{{ label }}</label
         >
-        <div class="inline-flex items-stretch border-2 border-ink bg-board">
+        <div
+            class="inline-flex items-stretch overflow-hidden rounded-full border border-control bg-surface"
+        >
             <button
                 type="button"
-                class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-muted disabled:hover:bg-transparent"
+                class="flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
                 :disabled="disabled || quantity <= 1"
                 @click="set(quantity - 1)"
             >
@@ -54,12 +56,12 @@ function set(value: number) {
                 :max="max"
                 :value="quantity"
                 :disabled="disabled"
-                class="tnum w-14 border-x-2 border-y-0 border-ink bg-board text-center font-semibold [appearance:textfield] focus:ring-0 disabled:text-board-muted [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                class="tnum w-14 border-x border-y-0 border-line-strong bg-surface text-center font-semibold [appearance:textfield] focus:ring-0 disabled:text-muted [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 @change="set(Number(($event.target as HTMLInputElement).value))"
             />
             <button
                 type="button"
-                class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-muted disabled:hover:bg-transparent"
+                class="flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-transparent"
                 :disabled="disabled || quantity >= max"
                 @click="set(quantity + 1)"
             >

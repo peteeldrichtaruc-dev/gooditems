@@ -8,7 +8,7 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 - Inertia.js **v3** + Vue 3 (`<script setup lang="ts">`) + TypeScript. Write v3 APIs, not v2: no bundled axios (use Inertia's router/`useForm`/`useHttp`), v3 event names.
 - Inertia SSR: entry `resources/js/ssr.ts`, served by the `ssr` container (no `@inertiajs/vite` plugin; SSR is not automatic in Vite dev).
 - Breeze auth scaffolding (Vue + TS + SSR), reshaped to the Gooditems design.
-- Tailwind CSS **v3** via PostCSS and `tailwind.config.js` (Sunday market tokens live there). Use v3 syntax only; don't write v4 `@theme`/`@import "tailwindcss"` CSS.
+- Tailwind CSS **v3** via PostCSS and `tailwind.config.js` (design tokens live there). Use v3 syntax only; don't write v4 `@theme`/`@import "tailwindcss"` CSS.
 - Icons: `lucide-vue-next`.
 
 ## Running locally (Docker, https://gooditems.test)
@@ -40,9 +40,9 @@ Product context: `PRODUCT.md` · Design system: `DESIGN.md` (read both before an
 
 ## Design is part of every feature
 Design is built with the feature, never added later. A feature is not done until its UI is finished.
-- Use the **impeccable** skill for all UI work. `PRODUCT.md` (who/why) and `DESIGN.md` (Sunday market: tokens, type, components, motion, don'ts) are the source of truth. Follow them; update `DESIGN.md` when a new pattern is introduced.
+- Use the **impeccable** skill for all UI work. `PRODUCT.md` (who/why) and `DESIGN.md` (clean storefront: tokens, type, components, motion, don'ts; redesign chunks in `docs/REDESIGN.md`) are the source of truth. Follow them; update `DESIGN.md` when a new pattern is introduced.
 - New screen or flow: plan it with `/impeccable shape`, then build. Before calling it done, run `/impeccable audit` and `/impeccable polish` on what changed.
-- Storefront pages follow the **brand** register (Sunday market character). Vendor and admin dashboards follow the **product** register: same type and colours, but calmer surfaces, denser layouts and feedback-only motion.
+- Storefront pages follow the **brand** register. Vendor and admin dashboards follow the **product** register: same type and colours, but calmer surfaces, denser layouts and feedback-only motion.
 - Reuse components in `resources/js/Components` before creating new ones. If a pattern repeats, extract it and record it in `DESIGN.md`.
 - Use design tokens from `tailwind.config.js` only. No arbitrary colours, spacing or font sizes in templates.
 - Every screen handles its loading, empty, error and success states, plus validation messages on forms.

@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <meta name="theme-color" content="#1D4E89">
+        <meta name="theme-color" content="#0B3D2E">
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -18,7 +18,7 @@
             <title data-inertia>{{ config('app.name') }}</title>
         </x-inertia::head>
     </head>
-    <body class="bg-kraft font-sans text-ink antialiased">
+    <body class="bg-surface font-sans text-ink antialiased">
         @inertia
     </body>
 </html>

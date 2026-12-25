@@ -57,7 +57,7 @@ function cell(row: T, key: string): unknown {
         role="region"
         :aria-labelledby="captionId"
         tabindex="0"
-        class="relative overflow-x-auto border border-board-line"
+        class="relative overflow-x-auto rounded-xl border border-line"
     >
         <table class="w-full border-collapse text-left">
             <caption
@@ -72,7 +72,7 @@ function cell(row: T, key: string): unknown {
                     caption
                 }}
             </caption>
-            <thead class="bg-board-line/60">
+            <thead class="bg-tile">
                 <tr>
                     <th
                         v-for="column in columns"
@@ -94,7 +94,7 @@ function cell(row: T, key: string): unknown {
                 <tr
                     v-for="i in skeletonRows"
                     :key="i"
-                    class="border-t border-board-line"
+                    class="border-t border-line"
                 >
                     <td
                         v-for="column in columns"
@@ -103,7 +103,7 @@ function cell(row: T, key: string): unknown {
                         :class="{ 'hidden sm:table-cell': column.phoneHidden }"
                     >
                         <span
-                            class="block h-4 w-3/4 bg-board-line motion-safe:animate-pulse"
+                            class="block h-4 w-3/4 bg-tile motion-safe:animate-pulse"
                         />
                     </td>
                 </tr>
@@ -112,7 +112,7 @@ function cell(row: T, key: string): unknown {
                 <tr
                     v-for="row in rows"
                     :key="props.rowKey(row)"
-                    class="border-t border-board-line hover:bg-board-line/30"
+                    class="border-t border-line hover:bg-tile"
                 >
                     <td
                         v-for="column in columns"
@@ -134,10 +134,10 @@ function cell(row: T, key: string): unknown {
                 </tr>
             </tbody>
             <tbody v-else>
-                <tr class="border-t border-board-line">
+                <tr class="border-t border-line">
                     <td
                         :colspan="columns.length"
-                        class="px-4 py-10 text-center text-board-muted"
+                        class="px-4 py-10 text-center text-muted"
                     >
                         <slot name="empty">{{ emptyText }}</slot>
                     </td>

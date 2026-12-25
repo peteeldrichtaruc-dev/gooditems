@@ -126,7 +126,7 @@ defineExpose({ whenReady, reset });
             v-if="loadFailed || error"
             :id="errorId"
             role="alert"
-            class="mt-1.5 flex items-start gap-1.5 text-sm font-semibold text-price"
+            class="mt-1.5 flex items-start gap-1.5 text-sm font-semibold text-danger"
         >
             <CircleAlert class="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
             <span v-if="loadFailed"

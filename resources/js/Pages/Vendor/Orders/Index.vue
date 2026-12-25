@@ -98,7 +98,7 @@ const tabLabel = (status: Tab) =>
                                 :class="
                                     filters.status === tab.status
                                         ? 'border-ink text-ink'
-                                        : 'border-transparent text-board-muted hover:text-ink'
+                                        : 'border-transparent text-muted hover:text-ink'
                                 "
                                 :aria-current="
                                     filters.status === tab.status
@@ -112,7 +112,7 @@ const tabLabel = (status: Tab) =>
                                     :class="
                                         tab.status === 'pending' &&
                                         counts.pending > 0
-                                            ? 'bg-sun px-1.5 text-ink'
+                                            ? 'bg-brand px-1.5 text-white'
                                             : 'font-normal'
                                     "
                                     >{{
@@ -146,7 +146,7 @@ const tabLabel = (status: Tab) =>
                         type="submit"
                         :disabled="searching"
                         :aria-busy="searching || undefined"
-                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-board hover:bg-ink/90 disabled:cursor-wait"
+                        class="flex w-12 shrink-0 items-center justify-center border border-line bg-brand text-white hover:bg-brand-deep disabled:cursor-wait"
                     >
                         <BusyLabel
                             :busy="searching"
@@ -173,7 +173,7 @@ const tabLabel = (status: Tab) =>
                             class="tnum font-semibold underline underline-offset-4 hover:no-underline"
                             >{{ row.number }}</Link
                         >
-                        <span class="block text-sm text-board-muted">
+                        <span class="block text-sm text-muted">
                             {{ row.recipient_name }} · {{ row.city }}
                         </span>
                         <!-- Phones: Placed, Status and Items are hidden, so this line carries them. -->
@@ -211,11 +211,11 @@ const tabLabel = (status: Tab) =>
                 <template #cell-total="{ row }">
                     <template v-if="row.status !== 'cancelled'">
                         <Price :cents="row.total_cents" class="font-semibold" />
-                        <span class="block text-sm text-board-muted">{{
+                        <span class="block text-sm text-muted">{{
                             row.paid_online ? 'Paid online' : 'Cash on delivery'
                         }}</span>
                     </template>
-                    <span v-else class="text-board-muted">—</span>
+                    <span v-else class="text-muted">—</span>
                 </template>
                 <template #empty>
                     <p class="py-4 text-center">
@@ -238,16 +238,16 @@ const tabLabel = (status: Tab) =>
 
         <div
             v-else
-            class="flex max-w-3xl flex-wrap items-start gap-4 border border-board-line px-5 py-6"
+            class="flex max-w-3xl flex-wrap items-start gap-4 border border-line px-5 py-6"
         >
             <ReceiptText
-                class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                 stroke-width="1.75"
                 aria-hidden="true"
             />
             <div class="min-w-0 flex-1 space-y-1">
                 <p class="font-semibold">No orders yet</p>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     When a shopper buys from your stall, the order shows up here
                     and we email you. You pack it, ship it with the courier of
                     your choice. For Cash on Delivery orders, the courier

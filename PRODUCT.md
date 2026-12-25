@@ -48,7 +48,7 @@ Against Shopee, Lazada and TikTok Shop, Gooditems competes on two things:
 
 - **Name:** "Gooditems", written as one word with a lowercase i.
 - **Voice:** warm and plain-spoken. Friendly, conversational English that feels local without being slangy.
-- **Logo:** the Gooditems sign (`resources/images/brand/gooditems-sign.png`): a cream board with a yellow border and four red rivets, "Gooditems" and the tagline "Independent Filipino stores", on kraft. Used as artwork, never redrawn.
+- **Logo:** being redesigned (`docs/REDESIGN.md`). Until then a plain text wordmark replaces the earlier kraft sign; final artwork comes in chunk 9.
 
 ## Evidence on Hand
 

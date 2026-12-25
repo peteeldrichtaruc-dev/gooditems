@@ -89,7 +89,7 @@ function unpublish() {
 
     <DashboardLayout area="admin" title="Products">
         <div class="space-y-5">
-            <p class="max-w-prose text-board-muted">
+            <p class="max-w-prose text-muted">
                 Everything shoppers can see right now, newest first. Unpublish a
                 product that breaks the rules: it goes back to the seller’s
                 drafts with your reason, and we email them.
@@ -152,11 +152,11 @@ function unpublish() {
                         width="48"
                         height="48"
                         loading="lazy"
-                        class="h-12 w-12 min-w-12 max-w-none border border-board-line object-cover"
+                        class="h-12 w-12 min-w-12 max-w-none border border-line object-cover"
                     />
                     <span
                         v-else
-                        class="flex h-12 w-12 min-w-12 items-center justify-center border border-dashed border-board-muted text-board-muted"
+                        class="flex h-12 w-12 min-w-12 items-center justify-center border border-dashed border-control text-muted"
                     >
                         <ImageOff class="h-5 w-5" aria-hidden="true" />
                         <span class="sr-only">No photo</span>
@@ -165,7 +165,7 @@ function unpublish() {
                 <template #cell-name="{ row }">
                     <span class="block min-w-48">
                         <span class="font-semibold">{{ row.name }}</span>
-                        <span class="block text-sm text-board-muted">{{
+                        <span class="block text-sm text-muted">{{
                             row.category ?? 'No category'
                         }}</span>
                         <!-- Phones: the columns to the right start off-screen. -->

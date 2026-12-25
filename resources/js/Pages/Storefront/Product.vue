@@ -5,8 +5,8 @@ import Button from '@/Components/Button.vue';
 import { categoryIcon } from '@/Components/categoryIcons';
 import PageMeta from '@/Components/PageMeta.vue';
 import Price from '@/Components/Price.vue';
-import ProductBoard from '@/Components/ProductBoard.vue';
-import ProductBoardSkeleton from '@/Components/ProductBoardSkeleton.vue';
+import ProductCard from '@/Components/ProductCard.vue';
+import ProductCardSkeleton from '@/Components/ProductCardSkeleton.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import ProductReviews from '@/Components/ProductReviews.vue';
 import QuantityInput from '@/Components/QuantityInput.vue';
@@ -36,8 +36,6 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
  * basket"; the server re-checks stock, visibility and ownership on every add.
  */
 const props = defineProps<ProductPageProps>();
-
-const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
 
 const shown = ref(0);
 const photo = computed(() => props.product.images[shown.value] ?? null);
@@ -80,10 +78,10 @@ function addToBasket() {
     <PageMeta :title="product.name" :meta="meta" />
 
     <StorefrontLayout>
-        <div class="mx-auto max-w-market px-4 pt-4 md:px-6 md:pt-8">
+        <div class="mx-auto max-w-page px-4 pt-4 md:px-6 md:pt-8">
             <nav aria-label="Breadcrumb">
                 <ol
-                    class="flex flex-wrap items-center gap-1 text-sm text-kraft-ink"
+                    class="flex flex-wrap items-center gap-1 text-sm text-muted"
                 >
                     <li>
                         <Link
@@ -112,7 +110,9 @@ function addToBasket() {
             >
                 <!-- Photos -->
                 <section aria-label="Photos" class="space-y-3">
-                    <div class="board overflow-hidden">
+                    <div
+                        class="overflow-hidden rounded-xl border border-line bg-surface"
+                    >
                         <ProductImage
                             :src="photo?.url"
                             :srcset="photo?.srcset"
@@ -121,7 +121,6 @@ function addToBasket() {
                                 photo?.alt ?? `${product.name} (no photo yet)`
                             "
                             :icon="icon"
-                            tone="kraft"
                             eager
                             label="No photo yet"
                         />
@@ -136,11 +135,11 @@ function addToBasket() {
                         >
                             <button
                                 type="button"
-                                class="block h-16 w-16 border-2 bg-board sm:h-20 sm:w-20"
+                                class="block h-16 w-16 overflow-hidden rounded-lg sm:h-20 sm:w-20"
                                 :class="
                                     shown === i
-                                        ? 'border-ink'
-                                        : 'border-transparent opacity-80 hover:border-ink/40 hover:opacity-100'
+                                        ? 'ring-2 ring-brand'
+                                        : 'opacity-80 hover:opacity-100'
                                 "
                                 :aria-pressed="shown === i"
                                 @click="shown = i"
@@ -162,7 +161,7 @@ function addToBasket() {
                     </ul>
                     <p
                         v-if="product.images.length > 1"
-                        class="text-sm text-board-muted"
+                        class="text-sm text-muted"
                         aria-live="polite"
                     >
                         Photo {{ shown + 1 }} of {{ product.images.length }}.
@@ -175,15 +174,15 @@ function addToBasket() {
                     <div>
                         <Link
                             :href="route('stores.show', product.store.slug)"
-                            class="inline-flex items-baseline gap-2 bg-ink px-2 py-1 text-sm text-board hover:underline"
+                            class="inline-flex items-baseline gap-2 text-sm font-semibold text-brand hover:underline"
                         >
-                            <span class="sign text-base text-sun"
-                                >Stall {{ product.store.stall }}</span
-                            >
+                            <span class="heading text-base">
+                                Stall {{ product.store.stall }}
+                            </span>
                             {{ product.store.name }}
                         </Link>
                         <h1
-                            class="sign mt-3 text-balance text-4xl leading-none md:text-5xl"
+                            class="heading mt-3 text-balance text-3xl leading-none text-ink md:text-5xl"
                         >
                             {{ product.name }}
                         </h1>
@@ -196,7 +195,7 @@ function addToBasket() {
                             <span aria-hidden="true" class="font-semibold">{{
                                 rating.average.toFixed(1)
                             }}</span>
-                            <span class="text-kraft-ink"
+                            <span class="text-muted"
                                 >{{ rating.count }}
                                 {{
                                     rating.count === 1 ? 'rating' : 'ratings'
@@ -210,20 +209,18 @@ function addToBasket() {
                         the light board for contrast). Shoppers choose a quantity
                         on the same tag; the seller gets an edit note instead.
                     -->
-                    <div class="board space-y-4 p-5">
+                    <div class="card space-y-4 p-5">
                         <div
                             class="flex flex-wrap items-baseline gap-x-4 gap-y-1"
                         >
                             <Price
                                 :cents="product.price_cents"
-                                class="font-sign text-4xl font-extrabold"
-                                :class="
-                                    soldOut ? 'text-board-muted' : 'text-price'
-                                "
+                                class="text-4xl font-extrabold"
+                                :class="soldOut ? 'text-muted' : 'text-ink'"
                             />
                             <span
                                 v-if="product.compare_at_cents"
-                                class="text-lg text-board-muted"
+                                class="text-lg text-muted"
                             >
                                 <span class="sr-only">Was </span>
                                 <Price
@@ -232,12 +229,10 @@ function addToBasket() {
                                 />
                             </span>
                             <Badge v-if="soldOut" tone="ink">Sold out</Badge>
-                            <Badge v-else-if="product.stock <= 3" tone="sun"
+                            <Badge v-else-if="product.stock <= 3" tone="warning"
                                 >Only {{ product.stock }} left</Badge
                             >
-                            <span v-else class="text-board-muted"
-                                >In stock</span
-                            >
+                            <span v-else class="text-muted">In stock</span>
                         </div>
                         <template v-if="!(can.edit && editUrl)">
                             <!-- The stall can't take orders yet (no shipping fee). -->
@@ -257,7 +252,7 @@ function addToBasket() {
                                     shipping. Check back soon.
                                 </span>
                             </p>
-                            <p v-else-if="soldOut" class="text-board-muted">
+                            <p v-else-if="soldOut" class="text-muted">
                                 None left right now. More from
                                 {{ product.store.name }} is below.
                             </p>
@@ -309,11 +304,11 @@ function addToBasket() {
                                 <p
                                     v-if="form.errors.quantity"
                                     role="alert"
-                                    class="font-semibold text-price"
+                                    class="font-semibold text-danger"
                                 >
                                     {{ form.errors.quantity }}
                                 </p>
-                                <p v-if="inBasket > 0" class="text-board-muted">
+                                <p v-if="inBasket > 0" class="text-muted">
                                     You have {{ inBasket }} in your basket.
                                     <Link
                                         :href="route('basket')"
@@ -328,7 +323,7 @@ function addToBasket() {
                     <!-- Seller's own product: no buying, a way to edit. -->
                     <div
                         v-if="can.edit && editUrl"
-                        class="flex flex-wrap items-center justify-between gap-3 border-l-4 border-tarp bg-tarp-soft px-4 py-3"
+                        class="flex flex-wrap items-center justify-between gap-3 border-l-4 border-brand bg-brand-soft px-4 py-3"
                     >
                         <p class="font-semibold">
                             This is your product. Shoppers see this page.
@@ -342,7 +337,7 @@ function addToBasket() {
                         </Link>
                     </div>
 
-                    <ul class="space-y-2 text-kraft-ink">
+                    <ul class="space-y-2 text-muted">
                         <li class="flex items-start gap-2">
                             <Truck
                                 class="mt-0.5 h-5 w-5 shrink-0"
@@ -413,7 +408,9 @@ function addToBasket() {
                         v-if="product.description"
                         aria-labelledby="about-title"
                     >
-                        <h2 id="about-title" class="sign text-2xl">About it</h2>
+                        <h2 id="about-title" class="heading text-2xl">
+                            About it
+                        </h2>
                         <p
                             class="mt-2 max-w-prose whitespace-pre-line leading-relaxed"
                         >
@@ -424,7 +421,7 @@ function addToBasket() {
                     <!-- The stall that sells it -->
                     <section
                         aria-labelledby="stall-title"
-                        class="board flex items-center gap-4 p-4"
+                        class="card flex items-center gap-4 p-4"
                     >
                         <img
                             v-if="product.store.logo_url"
@@ -433,11 +430,11 @@ function addToBasket() {
                             width="64"
                             height="64"
                             loading="lazy"
-                            class="h-16 w-16 shrink-0 border-2 border-ink object-cover"
+                            class="h-16 w-16 shrink-0 border border-line object-cover"
                         />
                         <span
                             v-else
-                            class="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-ink bg-sun/30"
+                            class="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-warning-soft"
                             aria-hidden="true"
                         >
                             <Store class="h-7 w-7" />
@@ -446,7 +443,7 @@ function addToBasket() {
                             <h2 id="stall-title" class="font-semibold">
                                 Sold by {{ product.store.name }}
                             </h2>
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 Stall {{ product.store.stall }} ·
                                 {{ product.store.town }}
                             </p>
@@ -468,7 +465,7 @@ function addToBasket() {
 
             <!--
                 Related products are deferred: they load right after the page.
-                Until then the section holds four skeleton boards in the same
+                Until then the section holds four skeleton cards in the same
                 grid, so nothing below moves when they arrive. If the aisle has
                 nothing else, the section goes away.
             -->
@@ -477,7 +474,10 @@ function addToBasket() {
                 aria-labelledby="related-title"
                 class="mt-14"
             >
-                <h2 id="related-title" class="sign text-4xl md:text-5xl">
+                <h2
+                    id="related-title"
+                    class="heading text-3xl text-ink md:text-4xl"
+                >
                     More from this aisle
                 </h2>
                 <Deferred data="related">
@@ -487,7 +487,7 @@ function addToBasket() {
                             aria-busy="true"
                         >
                             <li v-for="n in 4" :key="n" class="flex">
-                                <ProductBoardSkeleton class="w-full" />
+                                <ProductCardSkeleton class="w-full" />
                             </li>
                         </ul>
                         <p class="sr-only" role="status">
@@ -500,11 +500,11 @@ function addToBasket() {
                         class="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
                     >
                         <li
-                            v-for="(item, i) in related"
+                            v-for="item in related"
                             :key="item.slug"
-                            class="lift flex"
+                            class="flex"
                         >
-                            <ProductBoard
+                            <ProductCard
                                 class="w-full"
                                 :href="route('products.show', item.slug)"
                                 :name="item.name"
@@ -516,7 +516,6 @@ function addToBasket() {
                                 :image-srcset="item.image_srcset"
                                 :rating="item.rating"
                                 :icon="categoryIcon(item.category_icon)"
-                                :tone="tones[i % tones.length]"
                             />
                         </li>
                     </ul>

@@ -39,8 +39,10 @@ function signOutOthers() {
     <Head title="Signed-in devices" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
-            <h1 class="sign text-4xl md:text-5xl">Signed-in devices</h1>
+        <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
+            <h1 class="heading text-3xl text-ink md:text-4xl">
+                Signed-in devices
+            </h1>
             <p class="mt-3 max-w-prose leading-relaxed">
                 These are the browsers signed in to your account. If one isn’t
                 yours, sign it out below and change your password.
@@ -60,11 +62,11 @@ function signOutOthers() {
                 <li
                     v-for="(device, index) in devices"
                     :key="index"
-                    class="board flex flex-wrap items-center gap-4 px-4 py-4"
+                    class="card flex flex-wrap items-center gap-4 px-4 py-4"
                 >
                     <component
                         :is="device.mobile ? Smartphone : Laptop"
-                        class="h-6 w-6 shrink-0 text-board-muted"
+                        class="h-6 w-6 shrink-0 text-muted"
                         aria-hidden="true"
                     />
                     <div class="min-w-0 flex-1">
@@ -72,11 +74,11 @@ function signOutOthers() {
                             class="flex flex-wrap items-center gap-2 font-semibold"
                         >
                             {{ device.device }}
-                            <Badge v-if="device.current" tone="sun"
+                            <Badge v-if="device.current" tone="warning"
                                 >This device</Badge
                             >
                         </h2>
-                        <p class="mt-1 text-sm text-board-muted">
+                        <p class="mt-1 text-sm text-muted">
                             <span v-if="device.ip">
                                 IP <span class="tnum">{{ device.ip }}</span> ·
                             </span>
@@ -88,10 +90,10 @@ function signOutOthers() {
 
             <section
                 v-if="supported"
-                class="board mt-8 px-4 py-5 md:px-6"
+                class="card mt-8 px-4 py-5 md:px-6"
                 aria-labelledby="sign-out-others-heading"
             >
-                <h2 id="sign-out-others-heading" class="sign text-2xl">
+                <h2 id="sign-out-others-heading" class="heading text-2xl">
                     Sign out of other devices
                 </h2>
 

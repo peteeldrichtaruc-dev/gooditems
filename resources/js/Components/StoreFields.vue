@@ -49,11 +49,11 @@ const emit = defineEmits<{ slugEdited: [] }>();
 const register = useRegister();
 const sectionClass = computed(() =>
     register === 'brand'
-        ? 'board space-y-5 p-5 sm:p-6'
-        : 'space-y-5 border border-board-line p-5',
+        ? 'card space-y-5 p-5 sm:p-6'
+        : 'space-y-5 rounded-xl border border-line p-5',
 );
 const headingClass = computed(() =>
-    register === 'brand' ? 'sign text-3xl' : 'text-lg font-semibold',
+    register === 'brand' ? 'heading text-2xl' : 'text-lg font-semibold',
 );
 </script>
 
@@ -97,7 +97,7 @@ const headingClass = computed(() =>
             </Field>
             <div v-else>
                 <p class="font-semibold">Web address</p>
-                <p class="mt-1.5 text-board-muted">
+                <p class="mt-1.5 text-muted">
                     {{ host }}/stores/{{ form.slug }}. It stays the same once
                     your store is open, so links to it keep working.
                 </p>
@@ -137,7 +137,7 @@ const headingClass = computed(() =>
         <section aria-labelledby="look-title" :class="sectionClass">
             <div>
                 <h2 id="look-title" :class="headingClass">Logo and banner</h2>
-                <p class="mt-1 text-board-muted">
+                <p class="mt-1 text-muted">
                     Optional. You can add or change them later.
                 </p>
             </div>
@@ -179,7 +179,7 @@ const headingClass = computed(() =>
                 <h2 id="contact-title" :class="headingClass">
                     How we reach you
                 </h2>
-                <p class="mt-1 text-board-muted">
+                <p class="mt-1 text-muted">
                     For our team and, later, for your orders. Give us at least
                     one.
                 </p>
@@ -217,7 +217,7 @@ const headingClass = computed(() =>
         <section aria-labelledby="pickup-title" :class="sectionClass">
             <div>
                 <h2 id="pickup-title" :class="headingClass">Pickup address</h2>
-                <p class="mt-1 text-board-muted">
+                <p class="mt-1 text-muted">
                     Where couriers collect your orders. Shoppers only see your
                     town and province.
                 </p>

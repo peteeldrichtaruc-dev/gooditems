@@ -28,7 +28,7 @@ const pesos = (cents: number) =>
     <div class="space-y-2">
         <p
             v-if="blocked"
-            class="flex items-start gap-2 font-semibold text-price"
+            class="flex items-start gap-2 font-semibold text-danger"
         >
             <Ban class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             Cash on Delivery is off for your stall
@@ -40,11 +40,11 @@ const pesos = (cents: number) =>
             :aria-valuenow="Math.min(owedCents, limitCents) / 100"
             :aria-valuetext="`${pesos(owedCents)} owed of the ${pesos(limitCents)} limit`"
             aria-label="What you owe, against the Cash on Delivery limit"
-            class="h-2 w-full max-w-md bg-board-line"
+            class="h-2 w-full max-w-md bg-tile"
         >
             <div
                 class="h-full"
-                :class="blocked ? 'bg-price' : 'bg-ink'"
+                :class="blocked ? 'bg-danger' : 'bg-ink'"
                 :style="{ width: `${share}%` }"
             />
         </div>

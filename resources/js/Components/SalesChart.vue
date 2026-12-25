@@ -71,7 +71,7 @@ const total = computed(() =>
         <div class="flex gap-3">
             <!-- y axis -->
             <div
-                class="tnum flex h-48 w-14 shrink-0 flex-col justify-between text-right text-xs text-board-muted"
+                class="tnum flex h-48 w-14 shrink-0 flex-col justify-between text-right text-xs text-muted"
                 aria-hidden="true"
             >
                 <span class="-translate-y-1/2">{{ compact(top) }}</span>
@@ -85,8 +85,8 @@ const total = computed(() =>
                     class="pointer-events-none absolute inset-0 flex h-48 flex-col justify-between"
                     aria-hidden="true"
                 >
-                    <span class="border-t border-board-line" />
-                    <span class="border-t border-board-line" />
+                    <span class="border-t border-line" />
+                    <span class="border-t border-line" />
                     <span class="border-t border-ink" />
                 </div>
 
@@ -116,7 +116,7 @@ const total = computed(() =>
 
                 <!-- x labels -->
                 <div
-                    class="relative mt-2 h-4 text-xs text-board-muted"
+                    class="relative mt-2 h-4 text-xs text-muted"
                     aria-hidden="true"
                 >
                     <span
@@ -135,14 +135,14 @@ const total = computed(() =>
                 <!-- hover readout -->
                 <p
                     v-if="active"
-                    class="pointer-events-none absolute top-0 whitespace-nowrap border border-ink bg-board px-3 py-2 text-sm"
+                    class="pointer-events-none absolute top-0 whitespace-nowrap border border-ink bg-surface px-3 py-2 text-sm"
                     :style="readoutStyle"
                     aria-hidden="true"
                 >
                     <span class="tnum block font-semibold">{{
                         peso(active.sales_cents)
                     }}</span>
-                    <span class="block text-board-muted"
+                    <span class="block text-muted"
                         >{{ active.label }} ·
                         {{ active.orders }}
                         {{ active.orders === 1 ? 'order' : 'orders' }}</span
@@ -150,7 +150,7 @@ const total = computed(() =>
                 </p>
                 <p
                     v-if="empty"
-                    class="absolute inset-x-0 top-16 text-center text-board-muted"
+                    class="absolute inset-x-0 top-16 text-center text-muted"
                 >
                     No sales in this period.
                 </p>
@@ -169,7 +169,7 @@ const total = computed(() =>
             <summary class="cursor-pointer font-semibold">
                 Show as a table
             </summary>
-            <div class="mt-2 max-h-72 overflow-y-auto border border-board-line">
+            <div class="mt-2 max-h-72 overflow-y-auto border border-line">
                 <table class="w-full text-left">
                     <caption class="sr-only">
                         Sales per
@@ -178,7 +178,7 @@ const total = computed(() =>
                         }}
                     </caption>
                     <thead>
-                        <tr class="border-b border-board-line">
+                        <tr class="border-b border-line">
                             <th scope="col" class="px-3 py-2">
                                 {{ unit === 'week' ? 'Week' : 'Day' }}
                             </th>
@@ -194,7 +194,7 @@ const total = computed(() =>
                         <tr
                             v-for="bar in bars"
                             :key="bar.date"
-                            class="border-b border-board-line last:border-0"
+                            class="border-b border-line last:border-0"
                         >
                             <th scope="row" class="px-3 py-1.5 font-normal">
                                 {{ bar.label }}

@@ -52,7 +52,7 @@ const word = computed(() =>
                     >
                     <Star
                         class="h-8 w-8 text-ink"
-                        :class="n <= shown ? 'fill-sun' : 'fill-board'"
+                        :class="n <= shown ? 'fill-rating' : 'fill-surface'"
                         :stroke-width="1.75"
                         aria-hidden="true"
                     />
@@ -65,7 +65,7 @@ const word = computed(() =>
         <p
             v-if="error"
             :id="errorId"
-            class="flex items-start gap-1.5 text-sm font-semibold text-price"
+            class="flex items-start gap-1.5 text-sm font-semibold text-danger"
         >
             <CircleAlert class="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{{ error }}</span>

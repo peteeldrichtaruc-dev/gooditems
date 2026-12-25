@@ -33,7 +33,7 @@ const parcels = computed(() => props.order.parcels.length);
         </template>
 
         <div class="max-w-5xl space-y-8">
-            <p class="text-board-muted">
+            <p class="text-muted">
                 Placed {{ manilaDate(order.placed_at, true) }} ·
                 {{ order.payment_label }} · {{ parcels }}
                 {{ parcels === 1 ? 'parcel' : 'parcels' }}
@@ -47,10 +47,10 @@ const parcels = computed(() => props.order.parcels.length);
                         v-for="parcel in order.parcels"
                         :key="parcel.number"
                         :aria-labelledby="`parcel-${parcel.number}`"
-                        class="border border-board-line"
+                        class="border border-line"
                     >
                         <div
-                            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-board-line px-4 py-3"
+                            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3"
                         >
                             <div class="min-w-0">
                                 <h3
@@ -68,7 +68,7 @@ const parcels = computed(() => props.order.parcels.length);
                                         >{{ parcel.store.name }}</Link
                                     >
                                 </h3>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     <span class="tnum">{{
                                         parcel.number
                                     }}</span><template
@@ -109,15 +109,13 @@ const parcels = computed(() => props.order.parcels.length);
                                     <p class="font-semibold">
                                         The stall’s reason for cancelling
                                     </p>
-                                    <p
-                                        class="whitespace-pre-line text-board-muted"
-                                    >
+                                    <p class="whitespace-pre-line text-muted">
                                         “{{ parcel.cancel_reason }}”
                                     </p>
                                 </div>
 
                                 <ul
-                                    class="divide-y divide-board-line border border-board-line"
+                                    class="divide-y divide-line border border-line"
                                 >
                                     <li
                                         v-for="item in parcel.items"
@@ -131,11 +129,11 @@ const parcels = computed(() => props.order.parcels.length);
                                             width="40"
                                             height="40"
                                             loading="lazy"
-                                            class="h-10 w-10 shrink-0 border border-board-line object-cover"
+                                            class="h-10 w-10 shrink-0 border border-line object-cover"
                                         />
                                         <span
                                             v-else
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center border border-dashed border-board-muted text-board-muted"
+                                            class="flex h-10 w-10 shrink-0 items-center justify-center border border-dashed border-control text-muted"
                                         >
                                             <ImageOff
                                                 class="h-4 w-4"
@@ -148,7 +146,7 @@ const parcels = computed(() => props.order.parcels.length);
                                             >
                                                 {{ item.name }}
                                             </p>
-                                            <p class="text-sm text-board-muted">
+                                            <p class="text-sm text-muted">
                                                 <template v-if="item.sku"
                                                     >SKU {{ item.sku }} ·
                                                 </template>
@@ -184,7 +182,7 @@ const parcels = computed(() => props.order.parcels.length);
                                         </dd>
                                     </div>
                                     <div
-                                        class="flex items-center justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                                        class="flex items-center justify-between gap-4 border-t border-line pt-1 font-semibold"
                                     >
                                         <dt class="flex items-center gap-2">
                                             <Banknote
@@ -216,7 +214,7 @@ const parcels = computed(() => props.order.parcels.length);
                             <div class="space-y-3">
                                 <h4 class="font-semibold">History</h4>
                                 <ol
-                                    class="space-y-3 border-l-2 border-board-line pl-4"
+                                    class="space-y-3 border-l-2 border-line pl-4"
                                 >
                                     <li
                                         v-for="entry in parcel.timeline"
@@ -225,7 +223,7 @@ const parcels = computed(() => props.order.parcels.length);
                                         <p class="font-semibold">
                                             {{ entry.label }}
                                         </p>
-                                        <p class="text-sm text-board-muted">
+                                        <p class="text-sm text-muted">
                                             {{ manilaDate(entry.at, true) }}
                                         </p>
                                     </li>
@@ -253,7 +251,7 @@ const parcels = computed(() => props.order.parcels.length);
                                 >{{ order.shopper.email }}</a
                             >
                         </p>
-                        <p v-else class="text-board-muted">
+                        <p v-else class="text-muted">
                             Deleted their account. The delivery copy below is
                             kept for the stalls.
                         </p>
@@ -301,13 +299,13 @@ const parcels = computed(() => props.order.parcels.length);
                                 </dd>
                             </div>
                             <div
-                                class="flex justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                                class="flex justify-between gap-4 border-t border-line pt-1 font-semibold"
                             >
                                 <dt>Order total</dt>
                                 <dd><Price :cents="order.total_cents" /></dd>
                             </div>
                         </dl>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             As placed.
                             {{
                                 order.paid_online

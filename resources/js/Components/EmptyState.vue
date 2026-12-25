@@ -4,8 +4,7 @@ import { ArrowRight } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
 /*
- * An empty stall being set up: the awning is up, the table is bare (dashed
- * outline on kraft, not a board), with a plain message and one action.
+ * Nothing here yet: a soft tile with a plain message and one action.
  * See DESIGN.md › Components › Empty state.
  */
 defineProps<{
@@ -18,21 +17,20 @@ defineProps<{
 </script>
 
 <template>
-    <div class="border-2 border-dashed border-kraft-deep">
-        <div class="awning-sm" aria-hidden="true" />
+    <div class="rounded-xl bg-tile">
         <div
             class="flex flex-col items-start gap-4 px-5 pb-8 pt-6 md:flex-row md:items-center md:gap-8 md:px-8 md:py-10"
         >
             <component
                 :is="icon"
-                class="h-12 w-12 shrink-0 text-kraft-ink"
+                class="h-12 w-12 shrink-0 text-muted"
                 :stroke-width="1.5"
                 aria-hidden="true"
             />
             <div class="flex-1">
-                <h3 class="sign text-3xl md:text-4xl">{{ title }}</h3>
+                <h3 class="heading text-xl md:text-2xl">{{ title }}</h3>
                 <p
-                    class="mt-2 max-w-prose text-base leading-relaxed text-kraft-ink md:text-lg"
+                    class="mt-2 max-w-prose text-base leading-relaxed text-muted md:text-lg"
                 >
                     {{ body }}
                 </p>
@@ -40,7 +38,7 @@ defineProps<{
             <Link
                 v-if="actionHref && actionLabel"
                 :href="actionHref"
-                class="sign inline-flex h-12 shrink-0 items-center gap-2 border-2 border-ink bg-sun px-5 text-xl text-ink transition-colors duration-feedback ease-market hover:bg-sun-deep"
+                class="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep"
             >
                 {{ actionLabel }}
                 <ArrowRight class="h-5 w-5" aria-hidden="true" />

@@ -162,7 +162,7 @@ const address = computed(() => {
                 <span v-if="store.stall_number" class="tnum font-semibold"
                     >Stall {{ store.stall_number }}</span
                 >
-                <span class="text-board-muted">
+                <span class="text-muted">
                     Sent {{ manilaDate(store.submitted_at, true) }}
                     <template v-if="store.reviewed_at">
                         · Reviewed {{ manilaDate(store.reviewed_at, true) }}
@@ -173,7 +173,7 @@ const address = computed(() => {
             <p
                 v-if="decisionError"
                 role="alert"
-                class="flex items-start gap-2 font-semibold text-price"
+                class="flex items-start gap-2 font-semibold text-danger"
             >
                 <CircleAlert
                     class="mt-0.5 h-5 w-5 shrink-0"
@@ -186,12 +186,12 @@ const address = computed(() => {
             <section
                 v-if="can.review"
                 aria-labelledby="decision-heading"
-                class="space-y-3 border border-board-line p-5"
+                class="space-y-3 border border-line p-5"
             >
                 <h2 id="decision-heading" class="text-lg font-semibold">
                     Your decision
                 </h2>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     Approving gives the store the next stall number and emails
                     the owner. Sending it back emails them your reason, and they
                     can fix the application and send it again.
@@ -207,14 +207,14 @@ const address = computed(() => {
             <section
                 v-else-if="can.suspend || can.reinstate"
                 aria-labelledby="standing-heading"
-                class="space-y-3 border border-board-line p-5"
+                class="space-y-3 border border-line p-5"
                 :class="can.reinstate ? 'border-l-4 border-l-ink' : ''"
             >
                 <h2 id="standing-heading" class="text-lg font-semibold">
                     {{ can.reinstate ? 'Suspended' : 'Open on the market' }}
                 </h2>
                 <template v-if="can.reinstate">
-                    <p class="text-sm text-board-muted">
+                    <p class="text-sm text-muted">
                         Since {{ manilaDate(store.suspended_at, true) }}.
                         Products are hidden; the seller can still finish orders
                         already placed. Reason sent to the seller:
@@ -227,7 +227,7 @@ const address = computed(() => {
                     </div>
                 </template>
                 <template v-else>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Suspending hides every product and closes the seller
                         dashboard, except for orders already placed. The owner
                         is emailed your reason.
@@ -245,7 +245,7 @@ const address = computed(() => {
                     store.status === 'rejected' && store.rejection_reason
                 "
                 aria-labelledby="reason-heading"
-                class="space-y-2 border border-board-line p-5"
+                class="space-y-2 border border-line p-5"
             >
                 <h2 id="reason-heading" class="text-lg font-semibold">
                     Reason sent to the seller
@@ -265,7 +265,7 @@ const address = computed(() => {
                     :alt="`Banner for ${store.name}`"
                     width="1200"
                     height="300"
-                    class="aspect-[4/1] w-full border border-board-line object-cover"
+                    class="aspect-[4/1] w-full border border-line object-cover"
                 />
                 <div class="flex items-start gap-4">
                     <img
@@ -274,11 +274,11 @@ const address = computed(() => {
                         :alt="`Logo for ${store.name}`"
                         width="80"
                         height="80"
-                        class="h-20 w-20 shrink-0 border border-board-line object-cover"
+                        class="h-20 w-20 shrink-0 border border-line object-cover"
                     />
                     <div class="space-y-1">
                         <p class="font-semibold">{{ store.tagline }}</p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             /stores/{{ store.slug }}
                             <template
                                 v-if="!store.logo_url && !store.banner_url"
@@ -294,12 +294,12 @@ const address = computed(() => {
             </section>
 
             <dl
-                class="grid gap-x-8 gap-y-5 border-t border-board-line pt-6 sm:grid-cols-2"
+                class="grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2"
             >
                 <div>
                     <dt class="font-semibold">Owner</dt>
                     <dd>{{ store.owner.name }}</dd>
-                    <dd class="text-board-muted">
+                    <dd class="text-muted">
                         {{ store.owner.email }} · joined
                         {{ manilaDate(store.owner.joined_at) }}
                     </dd>
@@ -322,7 +322,7 @@ const address = computed(() => {
             <form
                 v-if="can.manageCommission"
                 aria-labelledby="commission-heading"
-                class="space-y-4 border-t border-board-line pt-6"
+                class="space-y-4 border-t border-line pt-6"
                 novalidate
                 @submit.prevent="saveCommission"
             >
@@ -330,7 +330,7 @@ const address = computed(() => {
                     <h2 id="commission-heading" class="text-lg font-semibold">
                         Commission
                     </h2>
-                    <p class="text-board-muted">
+                    <p class="text-muted">
                         New orders from this store pay
                         <span class="font-semibold text-ink">{{
                             commission.effective
@@ -380,13 +380,13 @@ const address = computed(() => {
                     <li
                         v-for="entry in history"
                         :key="entry.id"
-                        class="border-l-2 border-board-line pl-4"
+                        class="border-l-2 border-line pl-4"
                     >
                         <p>
                             <span class="font-semibold">{{ entry.actor }}</span>
                             · {{ entry.action_label.toLowerCase() }}
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{ manilaDate(entry.at, true) }}
                         </p>
                         <p
@@ -399,7 +399,7 @@ const address = computed(() => {
                 </ol>
                 <div
                     v-else
-                    class="flex items-start gap-3 border border-board-line px-5 py-4 text-board-muted"
+                    class="flex items-start gap-3 border border-line px-5 py-4 text-muted"
                 >
                     <History
                         class="mt-0.5 h-5 w-5 shrink-0"

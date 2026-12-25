@@ -71,7 +71,7 @@ function closeDecline() {
 }
 
 const tone = computed(
-    () => ({ requested: 'sun', paid: 'tarp', declined: 'ink' }) as const,
+    () => ({ requested: 'warning', paid: 'brand', declined: 'ink' }) as const,
 );
 </script>
 
@@ -94,7 +94,7 @@ const tone = computed(
                 <Badge :tone="tone[payout.status]">{{
                     payout.status_label
                 }}</Badge>
-                <span class="text-board-muted"
+                <span class="text-muted"
                     >Asked {{ manilaDate(payout.requested_at, true) }}</span
                 >
             </p>
@@ -102,7 +102,7 @@ const tone = computed(
             <p
                 v-if="decisionError"
                 role="alert"
-                class="flex items-start gap-2 font-semibold text-price"
+                class="flex items-start gap-2 font-semibold text-danger"
             >
                 <CircleAlert
                     class="mt-0.5 h-5 w-5 shrink-0"
@@ -114,20 +114,20 @@ const tone = computed(
             <!-- What to send and where. -->
             <section
                 aria-labelledby="send-heading"
-                class="space-y-4 border border-board-line p-5"
+                class="space-y-4 border border-line p-5"
             >
                 <h2 id="send-heading" class="text-lg font-semibold">
                     {{ payout.status === 'requested' ? 'Send' : 'Sent to' }}
                 </h2>
                 <dl class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <dt class="text-board-muted">Amount</dt>
+                        <dt class="text-muted">Amount</dt>
                         <dd class="tnum text-3xl font-semibold">
                             <Price :cents="payout.amount_cents" />
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-board-muted">
+                        <dt class="text-muted">
                             {{
                                 payout.account.type === 'gcash'
                                     ? 'GCash'
@@ -142,14 +142,14 @@ const tone = computed(
                         </dd>
                     </div>
                 </dl>
-                <p class="text-sm text-board-muted">
+                <p class="text-sm text-muted">
                     The account as it was when {{ store.owner ?? 'the seller' }}
                     asked. Check the name matches before sending.
                 </p>
 
                 <form
                     v-if="can.decide"
-                    class="flex flex-wrap items-end gap-3 border-t border-board-line pt-4"
+                    class="flex flex-wrap items-end gap-3 border-t border-line pt-4"
                     novalidate
                     @submit.prevent="markPaid"
                 >
@@ -195,7 +195,7 @@ const tone = computed(
                         Declined {{ manilaDate(payout.decided_at, true) }} by
                         {{ payout.decided_by ?? 'a former admin' }}.
                     </p>
-                    <p class="border-l-2 border-board-line pl-4">
+                    <p class="border-l-2 border-line pl-4">
                         {{ payout.decline_reason }}
                     </p>
                 </div>
@@ -212,15 +212,15 @@ const tone = computed(
                         class="font-semibold underline underline-offset-4 hover:no-underline"
                         >{{ store.name }}</Link
                     >
-                    <span v-if="store.owner" class="text-board-muted">
+                    <span v-if="store.owner" class="text-muted">
                         · {{ store.owner }} · {{ store.email }}</span
                     >
                 </p>
                 <dl
-                    class="grid grid-cols-2 divide-x divide-board-line border border-board-line sm:grid-cols-3"
+                    class="grid grid-cols-2 divide-x divide-line border border-line sm:grid-cols-3"
                 >
                     <div class="px-4 py-3">
-                        <dt class="text-sm text-board-muted">
+                        <dt class="text-sm text-muted">
                             {{
                                 payout.status === 'requested'
                                     ? 'Balance after this'
@@ -230,26 +230,22 @@ const tone = computed(
                         <dd
                             class="tnum font-semibold"
                             :class="{
-                                'text-price': earnings.balance_cents < 0,
+                                'text-danger': earnings.balance_cents < 0,
                             }"
                         >
                             <Price :cents="earnings.balance_cents" />
                         </dd>
                     </div>
                     <div class="px-4 py-3">
-                        <dt class="text-sm text-board-muted">
-                            Pending delivery
-                        </dt>
+                        <dt class="text-sm text-muted">Pending delivery</dt>
                         <dd class="tnum font-semibold">
                             <Price :cents="earnings.pending_cents" />
                         </dd>
                     </div>
                     <div
-                        class="col-span-2 border-t border-board-line px-4 py-3 sm:col-span-1 sm:border-t-0"
+                        class="col-span-2 border-t border-line px-4 py-3 sm:col-span-1 sm:border-t-0"
                     >
-                        <dt class="text-sm text-board-muted">
-                            Paid out so far
-                        </dt>
+                        <dt class="text-sm text-muted">Paid out so far</dt>
                         <dd class="tnum font-semibold">
                             <Price :cents="earnings.paid_out_cents" />
                         </dd>
@@ -273,14 +269,14 @@ const tone = computed(
                     <li
                         v-for="entry in history"
                         :key="entry.id"
-                        class="border-l-2 border-board-line pl-4"
+                        class="border-l-2 border-line pl-4"
                     >
                         <p>
                             <span class="font-semibold">{{ entry.actor }}</span>
                             · {{ entry.action.toLowerCase() }}
                         </p>
                         <p v-if="entry.reason">{{ entry.reason }}</p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{ manilaDate(entry.at, true) }}
                         </p>
                     </li>

@@ -111,11 +111,11 @@ function closeReinstate() {
 
         <div class="max-w-3xl space-y-8">
             <p class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <Badge :tone="account.role === 'user' ? 'neutral' : 'tarp'">{{
+                <Badge :tone="account.role === 'user' ? 'neutral' : 'brand'">{{
                     account.role_label
                 }}</Badge>
                 <Badge v-if="account.suspended_at" tone="ink">Suspended</Badge>
-                <span class="text-board-muted"
+                <span class="text-muted"
                     >Joined {{ manilaDate(account.joined_at) }}</span
                 >
             </p>
@@ -124,7 +124,7 @@ function closeReinstate() {
                 <div>
                     <dt class="font-semibold">Email</dt>
                     <dd class="break-all">{{ account.email }}</dd>
-                    <dd class="text-sm text-board-muted">
+                    <dd class="text-sm text-muted">
                         {{
                             account.email_verified
                                 ? 'Confirmed'
@@ -144,17 +144,17 @@ function closeReinstate() {
                             class="text-link font-semibold"
                             >{{ account.store.name }}</Link
                         >
-                        <span class="text-board-muted">
+                        <span class="text-muted">
                             · {{ account.store.status_label }}</span
                         >
                     </dd>
-                    <dd v-else class="text-board-muted">None</dd>
+                    <dd v-else class="text-muted">None</dd>
                 </div>
             </dl>
 
             <p
                 v-if="account.is_you"
-                class="border-l-4 border-ink bg-board-line/50 px-4 py-3"
+                class="border-l-4 border-ink bg-tile px-4 py-3"
                 role="note"
             >
                 This is your account. Another admin has to change your role or
@@ -163,7 +163,7 @@ function closeReinstate() {
 
             <form
                 v-if="can.changeRole"
-                class="space-y-4 border border-board-line p-5"
+                class="space-y-4 border border-line p-5"
                 aria-labelledby="role-heading"
                 novalidate
                 @submit.prevent="saveRole"
@@ -172,7 +172,7 @@ function closeReinstate() {
                     <h2 id="role-heading" class="text-lg font-semibold">
                         Role
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Moderators review stores, products and reviews and read
                         orders. Admins can do everything, including money,
                         settings and accounts.
@@ -190,10 +190,7 @@ function closeReinstate() {
                         :options="roles"
                     />
                 </Field>
-                <p
-                    v-if="account.is_last_admin"
-                    class="text-sm text-board-muted"
-                >
+                <p v-if="account.is_last_admin" class="text-sm text-muted">
                     {{ account.name }} is the only admin, so they stay an admin
                     until someone else is one.
                 </p>
@@ -210,22 +207,19 @@ function closeReinstate() {
             <section
                 v-if="can.reinstate"
                 aria-labelledby="standing-heading"
-                class="space-y-3 border border-l-4 border-board-line border-l-ink p-5"
+                class="space-y-3 border border-l-4 border-line border-l-ink p-5"
             >
                 <h2 id="standing-heading" class="text-lg font-semibold">
                     Suspended
                 </h2>
-                <p class="text-sm text-board-muted">
+                <p class="text-sm text-muted">
                     Since {{ manilaDate(account.suspended_at, true) }}. They
                     can’t sign in. Reason sent to them:
                 </p>
                 <p class="max-w-prose whitespace-pre-line leading-relaxed">
                     {{ account.suspension_reason }}
                 </p>
-                <p
-                    v-if="account.store"
-                    class="max-w-prose text-sm text-board-muted"
-                >
+                <p v-if="account.store" class="max-w-prose text-sm text-muted">
                     Reinstating the account doesn’t reopen
                     {{ account.store.name }}; do that from the store’s page.
                 </p>
@@ -237,12 +231,12 @@ function closeReinstate() {
             <section
                 v-else-if="can.suspend"
                 aria-labelledby="standing-heading"
-                class="space-y-3 border border-board-line p-5"
+                class="space-y-3 border border-line p-5"
             >
                 <h2 id="standing-heading" class="text-lg font-semibold">
                     Account access
                 </h2>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     Suspending signs {{ account.name }} out everywhere and stops
                     them signing in<template v-if="account.store"
                         >. {{ account.store.name }} is suspended too</template
@@ -257,7 +251,7 @@ function closeReinstate() {
 
             <p
                 v-else-if="account.is_last_admin && !account.is_you"
-                class="text-sm text-board-muted"
+                class="text-sm text-muted"
             >
                 The only admin can’t be suspended.
             </p>
@@ -270,7 +264,7 @@ function closeReinstate() {
                     <li
                         v-for="entry in history"
                         :key="entry.id"
-                        class="border-l-2 border-board-line pl-4"
+                        class="border-l-2 border-line pl-4"
                     >
                         <p>
                             <span class="font-semibold">{{ entry.actor }}</span>
@@ -278,7 +272,7 @@ function closeReinstate() {
                             {{ entry.action_label.charAt(0).toLowerCase()
                             }}{{ entry.action_label.slice(1) }}
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{ manilaDate(entry.at, true) }}
                         </p>
                         <p
@@ -289,7 +283,7 @@ function closeReinstate() {
                         </p>
                     </li>
                 </ol>
-                <p v-else class="flex items-center gap-2 text-board-muted">
+                <p v-else class="flex items-center gap-2 text-muted">
                     <History class="h-5 w-5" aria-hidden="true" />
                     No staff decisions about this account yet.
                 </p>

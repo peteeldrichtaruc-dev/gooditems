@@ -66,16 +66,16 @@ const details = computed(() => [
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-2xl px-4 pt-8 md:pt-12">
-            <p class="flex flex-wrap items-center gap-2 text-kraft-ink">
+            <p class="flex flex-wrap items-center gap-2 text-muted">
                 Your application
                 <Badge :tone="statusTone[app.status]">{{
                     app.status_label
                 }}</Badge>
             </p>
-            <h1 class="sign mt-2 text-4xl md:text-5xl">{{ heading }}</h1>
+            <h1 class="heading mt-2 text-4xl md:text-5xl">{{ heading }}</h1>
 
             <div
-                class="mt-4 max-w-prose space-y-3 text-pretty text-lg leading-relaxed text-kraft-ink"
+                class="mt-4 max-w-prose space-y-3 text-pretty text-lg leading-relaxed text-muted"
             >
                 <template v-if="app.status === 'pending'">
                     <p>
@@ -117,7 +117,7 @@ const details = computed(() => [
 
             <div
                 v-if="app.status === 'rejected' && app.rejection_reason"
-                class="board mt-6 border-l-8 p-5 sm:p-6"
+                class="card mt-6 border-l-8 p-5 sm:p-6"
             >
                 <h2 class="font-semibold">What our team said</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed">
@@ -127,7 +127,7 @@ const details = computed(() => [
 
             <div
                 v-if="app.status === 'suspended' && app.suspension_reason"
-                class="board mt-6 border-l-8 p-5 sm:p-6"
+                class="card mt-6 border-l-8 p-5 sm:p-6"
             >
                 <h2 class="font-semibold">What our team said</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed">
@@ -157,11 +157,8 @@ const details = computed(() => [
                 </Button>
             </div>
 
-            <section
-                aria-labelledby="sent-title"
-                class="board mt-10 p-5 sm:p-6"
-            >
-                <h2 id="sent-title" class="sign text-3xl">What you sent</h2>
+            <section aria-labelledby="sent-title" class="card mt-10 p-5 sm:p-6">
+                <h2 id="sent-title" class="heading text-3xl">What you sent</h2>
 
                 <div
                     v-if="app.banner_url || app.logo_url"
@@ -173,7 +170,7 @@ const details = computed(() => [
                         alt="Your store banner"
                         width="1200"
                         height="300"
-                        class="aspect-[4/1] w-full border border-board-line object-cover"
+                        class="aspect-[4/1] w-full border border-line object-cover"
                     />
                     <img
                         v-if="app.logo_url"
@@ -181,11 +178,11 @@ const details = computed(() => [
                         alt="Your store logo"
                         width="96"
                         height="96"
-                        class="h-24 w-24 border border-board-line object-cover"
+                        class="h-24 w-24 border border-line object-cover"
                     />
                 </div>
 
-                <dl class="mt-5 divide-y divide-board-line">
+                <dl class="mt-5 divide-y divide-line">
                     <div
                         v-for="item in details"
                         :key="item.label"

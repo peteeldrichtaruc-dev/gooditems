@@ -55,7 +55,7 @@ watch(staffModel, (id) =>
 
     <DashboardLayout area="admin" title="Moderation log">
         <div class="max-w-4xl space-y-6">
-            <p class="max-w-prose text-board-muted">
+            <p class="max-w-prose text-muted">
                 Every staff decision, newest first, with who made it and why.
                 Nothing here can be changed.
             </p>
@@ -81,7 +81,7 @@ watch(staffModel, (id) =>
                                 :class="
                                     filters.type === t.key
                                         ? 'border-ink text-ink'
-                                        : 'border-transparent text-board-muted hover:text-ink'
+                                        : 'border-transparent text-muted hover:text-ink'
                                 "
                                 :aria-current="
                                     filters.type === t.key ? 'page' : undefined
@@ -107,14 +107,14 @@ watch(staffModel, (id) =>
 
             <ol
                 v-if="logs.data.length"
-                class="divide-y divide-board-line border-y border-board-line"
+                class="divide-y divide-line border-y border-line"
             >
                 <li
                     v-for="entry in logs.data"
                     :key="entry.id"
                     class="grid gap-1 py-4 sm:grid-cols-[10rem_1fr] sm:gap-6"
                 >
-                    <p class="tnum text-sm text-board-muted">
+                    <p class="tnum text-sm text-muted">
                         <time :datetime="entry.at">{{
                             manilaDate(entry.at, true)
                         }}</time>
@@ -135,14 +135,14 @@ watch(staffModel, (id) =>
                             }}</span>
                             <span
                                 v-if="entry.subject.detail"
-                                class="text-board-muted"
+                                class="text-muted"
                             >
                                 · {{ entry.subject.detail }}</span
                             >
                         </p>
                         <p
                             v-if="entry.reason"
-                            class="max-w-prose whitespace-pre-line break-words text-board-muted"
+                            class="max-w-prose whitespace-pre-line break-words text-muted"
                         >
                             {{ entry.reason }}
                         </p>
@@ -150,7 +150,7 @@ watch(staffModel, (id) =>
                 </li>
             </ol>
 
-            <p v-else class="text-board-muted">
+            <p v-else class="text-muted">
                 <template v-if="filters.type || filters.staff">
                     Nothing matches these filters.
                     <Link :href="route('admin.log')" class="text-link ml-1"

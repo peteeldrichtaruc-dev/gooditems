@@ -82,7 +82,7 @@ function voidIt() {
     <section
         id="money-owed"
         aria-labelledby="money-owed-heading"
-        class="space-y-4 border-t border-board-line pt-6"
+        class="space-y-4 border-t border-line pt-6"
     >
         <div class="space-y-1">
             <h2 id="money-owed-heading" class="text-lg font-semibold">
@@ -101,9 +101,9 @@ function voidIt() {
                         : 'No, the seller turned it off (online payment only)'
                 }}
             </p>
-            <p v-if="money.owed_cents > 0" class="text-sm text-board-muted">
+            <p v-if="money.owed_cents > 0" class="text-sm text-muted">
                 <template v-if="money.cod_blocked"
-                    ><span class="font-semibold text-price"
+                    ><span class="font-semibold text-danger"
                         >Cash on Delivery is off for its items</span
                     >: it owes the limit of
                     <Price :cents="money.limit_cents" /> or more.</template
@@ -113,7 +113,7 @@ function voidIt() {
                     <Price :cents="money.limit_cents" />.</template
                 >
             </p>
-            <p v-else class="text-board-muted">
+            <p v-else class="text-muted">
                 {{ storeName }} doesn’t owe anything right now. Its balance is
                 <Price :cents="money.balance_cents" />.
             </p>
@@ -121,7 +121,7 @@ function voidIt() {
 
         <form
             v-if="money.owed_cents > 0"
-            class="grid gap-4 border border-board-line px-5 py-4 sm:grid-cols-2"
+            class="grid gap-4 border border-line px-5 py-4 sm:grid-cols-2"
             novalidate
             @submit.prevent="record"
         >
@@ -206,7 +206,7 @@ function voidIt() {
                     loading-label="Recording…"
                     >Record settlement</Button
                 >
-                <p class="mt-2 text-sm text-board-muted">
+                <p class="mt-2 text-sm text-muted">
                     Up to <Price :cents="money.owed_cents" />. The seller is
                     emailed, and it’s logged.
                 </p>
@@ -216,7 +216,7 @@ function voidIt() {
         <div v-if="money.settlements.length" class="space-y-2">
             <h3 class="font-semibold">Settlements</h3>
             <ul
-                class="divide-y divide-board-line border-y border-board-line"
+                class="divide-y divide-line border-y border-line"
                 aria-label="Settlements"
             >
                 <li
@@ -231,11 +231,11 @@ function voidIt() {
                                 class="font-semibold"
                                 :class="row.voided ? 'line-through' : ''"
                             />
-                            <Badge :tone="row.voided ? 'ink' : 'tarp'">{{
+                            <Badge :tone="row.voided ? 'ink' : 'brand'">{{
                                 row.voided ? 'Voided' : 'Counted'
                             }}</Badge>
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{ row.method }} · reference
                             <span class="tnum text-ink">{{
                                 row.reference

@@ -14,16 +14,16 @@ withDefaults(defineProps<{ tone?: 'success' | 'info' }>(), {
 <template>
     <div
         :role="tone === 'success' ? 'status' : undefined"
-        class="flex items-start gap-3 border-l-4 border-tarp bg-tarp-soft px-4 py-3 text-ink"
+        class="flex items-start gap-3 rounded-xl bg-brand-soft px-4 py-3 text-ink"
     >
         <CircleCheck
             v-if="tone === 'success'"
-            class="mt-0.5 h-5 w-5 shrink-0 text-tarp"
+            class="mt-0.5 h-5 w-5 shrink-0 text-brand"
             aria-hidden="true"
         />
         <Info
             v-else
-            class="mt-0.5 h-5 w-5 shrink-0 text-tarp"
+            class="mt-0.5 h-5 w-5 shrink-0 text-brand"
             aria-hidden="true"
         />
         <div class="flex-1 leading-snug"><slot /></div>

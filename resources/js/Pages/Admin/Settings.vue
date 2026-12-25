@@ -72,7 +72,7 @@ function save() {
     <DashboardLayout area="admin" title="Settings">
         <div class="max-w-2xl space-y-8">
             <form
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
                 aria-labelledby="commission-title"
                 novalidate
                 @submit.prevent="save"
@@ -81,7 +81,7 @@ function save() {
                     <h2 id="commission-title" class="text-lg font-semibold">
                         Commission
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Gooditems’ cut of each parcel’s items. Shipping goes to
                         the stall in full. A change applies to orders placed
                         after you save; earlier orders keep their rate.
@@ -115,7 +115,7 @@ function save() {
             </form>
 
             <form
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
                 aria-labelledby="shipping-title"
                 novalidate
                 @submit.prevent="saveShipping"
@@ -124,7 +124,7 @@ function save() {
                     <h2 id="shipping-title" class="text-lg font-semibold">
                         Shipping defaults
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Each store sets one flat fee per order. The suggested
                         fee fills in a store’s fee field until it saves its own;
                         the maximum is the most any store may charge.
@@ -139,7 +139,7 @@ function save() {
                 >
                     <div class="flex max-w-48 items-stretch">
                         <span
-                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            class="flex items-center border-2 border-r-0 border-ink bg-tile px-3 font-semibold"
                             aria-hidden="true"
                             >₱</span
                         >
@@ -162,7 +162,7 @@ function save() {
                 >
                     <div class="flex max-w-48 items-stretch">
                         <span
-                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            class="flex items-center border-2 border-r-0 border-ink bg-tile px-3 font-semibold"
                             aria-hidden="true"
                             >₱</span
                         >
@@ -175,10 +175,7 @@ function save() {
                         />
                     </div>
                 </Field>
-                <p
-                    v-if="shipping.above_max > 0"
-                    class="text-sm text-board-muted"
-                >
+                <p v-if="shipping.above_max > 0" class="text-sm text-muted">
                     {{ shipping.above_max }}
                     {{
                         shipping.above_max === 1
@@ -197,7 +194,7 @@ function save() {
             </form>
 
             <form
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
                 aria-labelledby="limit-title"
                 novalidate
                 @submit.prevent="saveLimit"
@@ -206,7 +203,7 @@ function save() {
                     <h2 id="limit-title" class="text-lg font-semibold">
                         Cash on Delivery limit
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         A store keeps the cash on Cash on Delivery orders and
                         owes us the commission. When what it owes reaches this
                         amount, shoppers can only pay for its items online until
@@ -222,7 +219,7 @@ function save() {
                 >
                     <div class="flex max-w-48 items-stretch">
                         <span
-                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            class="flex items-center border-2 border-r-0 border-ink bg-tile px-3 font-semibold"
                             aria-hidden="true"
                             >₱</span
                         >
@@ -244,7 +241,7 @@ function save() {
             </form>
 
             <form
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
                 aria-labelledby="settle-title"
                 novalidate
                 @submit.prevent="saveSettlement"
@@ -253,7 +250,7 @@ function save() {
                     <h2 id="settle-title" class="text-lg font-semibold">
                         Where stores pay what they owe
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         A store that owes Cash on Delivery commission sees these
                         on its earnings page. Fill in GCash, a bank account or
                         both; leave one blank to hide it.
@@ -346,7 +343,7 @@ function save() {
                 </h2>
                 <ul
                     v-if="commission.overrides.length"
-                    class="divide-y divide-board-line border-y border-board-line"
+                    class="divide-y divide-line border-y border-line"
                 >
                     <li
                         v-for="store in commission.overrides"
@@ -361,7 +358,7 @@ function save() {
                         <span class="tnum">{{ store.label }}</span>
                     </li>
                 </ul>
-                <p v-else class="text-board-muted">
+                <p v-else class="text-muted">
                     None. Every store pays {{ commission.label }}. Set a store’s
                     own rate on its page under Stores.
                 </p>
@@ -379,13 +376,13 @@ function save() {
                     <li
                         v-for="entry in history"
                         :key="entry.id"
-                        class="border-l-2 border-board-line pl-4"
+                        class="border-l-2 border-line pl-4"
                     >
                         <p>
                             <span class="font-semibold">{{ entry.actor }}</span>
                             · {{ entry.reason }}
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{ manilaDate(entry.at, true) }}
                         </p>
                     </li>

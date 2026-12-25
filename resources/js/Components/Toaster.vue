@@ -40,9 +40,9 @@ onMounted(() => (mounted.value = true));
             :role="region.role"
             :aria-live="region.live"
             class="flex flex-col gap-2"
-            enter-active-class="transition duration-state ease-market"
+            enter-active-class="transition duration-state ease-ui"
             enter-from-class="opacity-0 motion-safe:translate-y-2"
-            leave-active-class="transition-opacity duration-feedback ease-market"
+            leave-active-class="transition-opacity duration-feedback ease-ui"
             leave-to-class="opacity-0"
         >
             <li
@@ -52,7 +52,7 @@ onMounted(() => (mounted.value = true));
                       )
                     : []"
                 :key="toast.id"
-                class="pointer-events-auto flex items-start gap-3 border-2 border-ink bg-board py-3 pl-4 pr-2 text-ink shadow-lift"
+                class="pointer-events-auto flex items-start gap-3 rounded-xl border border-line-strong bg-surface py-3 pl-4 pr-2 text-ink shadow-lift"
                 @mouseenter="pauseToast(toast)"
                 @mouseleave="scheduleToast(toast)"
                 @focusin="pauseToast(toast)"
@@ -60,17 +60,17 @@ onMounted(() => (mounted.value = true));
             >
                 <CircleAlert
                     v-if="toast.type === 'error'"
-                    class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                    class="mt-0.5 h-5 w-5 shrink-0 text-danger"
                     aria-hidden="true"
                 />
                 <Info
                     v-else-if="toast.type === 'info'"
-                    class="mt-0.5 h-5 w-5 shrink-0 text-tarp"
+                    class="mt-0.5 h-5 w-5 shrink-0 text-brand"
                     aria-hidden="true"
                 />
                 <CircleCheck
                     v-else
-                    class="mt-0.5 h-5 w-5 shrink-0 text-tarp"
+                    class="mt-0.5 h-5 w-5 shrink-0 text-brand"
                     aria-hidden="true"
                 />
                 <p class="flex-1 pt-px font-semibold leading-snug">
@@ -78,7 +78,7 @@ onMounted(() => (mounted.value = true));
                 </p>
                 <button
                     type="button"
-                    class="-my-2 flex h-11 w-11 shrink-0 items-center justify-center hover:bg-board-line"
+                    class="-my-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-tile"
                     @click="dismissToast(toast.id)"
                 >
                     <X class="h-5 w-5" aria-hidden="true" />

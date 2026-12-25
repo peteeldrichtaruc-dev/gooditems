@@ -58,17 +58,17 @@ function save() {
                         ? route('checkout.show')
                         : route('account.addresses.index')
                 "
-                class="text-link inline-flex items-center gap-1 text-kraft-ink"
+                class="text-link inline-flex items-center gap-1 text-muted"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
                 {{ fromCheckout ? 'Back to checkout' : 'Your addresses' }}
             </Link>
-            <h1 class="sign mt-3 text-4xl md:text-5xl">
+            <h1 class="heading mt-3 text-3xl text-ink md:text-4xl">
                 {{ address ? 'Edit address' : 'Add an address' }}
             </h1>
 
             <form
-                class="board mt-6 space-y-6 p-5 md:p-8"
+                class="card mt-6 space-y-6 p-5 md:p-8"
                 novalidate
                 @submit.prevent="save"
             >
@@ -77,7 +77,7 @@ function save() {
                     :regions="regions"
                     :show-default="!isFirst && !address?.is_default"
                 />
-                <p v-if="isFirst" class="text-board-muted">
+                <p v-if="isFirst" class="text-muted">
                     Your first address becomes your default for checkout.
                 </p>
 

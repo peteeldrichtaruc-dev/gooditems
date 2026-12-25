@@ -47,7 +47,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
         </template>
 
         <div class="max-w-4xl space-y-4">
-            <p class="max-w-prose text-board-muted">
+            <p class="max-w-prose text-muted">
                 Top-level categories are the aisles shoppers see in the
                 storefront, in this order. Subcategories sit under one of them.
             </p>
@@ -60,7 +60,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                 <li
                     v-for="(category, index) in categories"
                     :key="category.id"
-                    class="border border-board-line"
+                    class="border border-line"
                 >
                     <div class="flex flex-wrap items-center gap-3 px-4 py-3">
                         <component
@@ -80,7 +80,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                                 class="font-semibold underline underline-offset-4 hover:no-underline"
                                 >{{ category.name }}</Link
                             >
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 /{{ category.slug }}
                                 <template v-if="category.blurb">
                                     · {{ category.blurb }}</template
@@ -90,7 +90,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                         <div class="flex items-center gap-1">
                             <button
                                 type="button"
-                                class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
+                                class="flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent"
                                 :disabled="index === 0 || moving !== null"
                                 :aria-busy="
                                     moving === `${category.id}-up` || undefined
@@ -111,7 +111,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                             </button>
                             <button
                                 type="button"
-                                class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
+                                class="flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent"
                                 :disabled="
                                     index === categories.length - 1 ||
                                     moving !== null
@@ -139,7 +139,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
 
                     <ol
                         v-if="category.children.length"
-                        class="divide-y divide-board-line border-t border-board-line"
+                        class="divide-y divide-line border-t border-line"
                         :aria-label="`Subcategories of ${category.name}`"
                     >
                         <li
@@ -156,14 +156,14 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                                     >{{ child.name }}</Link
                                 >
                                 <span
-                                    class="ml-2 hidden text-sm text-board-muted sm:inline"
+                                    class="ml-2 hidden text-sm text-muted sm:inline"
                                     >/{{ child.slug }}</span
                                 >
                             </div>
                             <div class="flex items-center gap-1">
                                 <button
                                     type="button"
-                                    class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
+                                    class="flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent"
                                     :disabled="
                                         childIndex === 0 || moving !== null
                                     "
@@ -186,7 +186,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                                 </button>
                                 <button
                                     type="button"
-                                    class="flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent"
+                                    class="flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent"
                                     :disabled="
                                         childIndex ===
                                             category.children.length - 1 ||
@@ -214,7 +214,7 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
                         </li>
                     </ol>
 
-                    <div class="border-t border-board-line py-1 pl-12 pr-4">
+                    <div class="border-t border-line py-1 pl-12 pr-4">
                         <Link
                             :href="
                                 route('admin.categories.create', {
@@ -232,16 +232,16 @@ function move(category: AdminCategory, direction: 'up' | 'down') {
 
             <div
                 v-else
-                class="flex items-start gap-4 border border-board-line px-5 py-6"
+                class="flex items-start gap-4 border border-line px-5 py-6"
             >
                 <Tags
-                    class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                    class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                     stroke-width="1.75"
                     aria-hidden="true"
                 />
                 <div class="space-y-1">
                     <p class="font-semibold">No categories yet</p>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Add the first aisle. Sellers pick a category for every
                         product, and shoppers browse by them.
                     </p>

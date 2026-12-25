@@ -113,7 +113,7 @@ function destroy() {
         <form class="max-w-2xl space-y-8" novalidate @submit.prevent="save">
             <section
                 aria-labelledby="details-title"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <h2 id="details-title" class="text-lg font-semibold">
                     Details
@@ -172,13 +172,13 @@ function destroy() {
 
             <section
                 aria-labelledby="look-title"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <div>
                     <h2 id="look-title" class="text-lg font-semibold">
                         How it shows in the storefront
                     </h2>
-                    <p class="mt-1 text-board-muted">
+                    <p class="mt-1 text-muted">
                         Top-level categories show their icon and short
                         description on the home page and in the aisle row.
                     </p>

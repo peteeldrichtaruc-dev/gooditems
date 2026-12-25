@@ -41,7 +41,7 @@ onUnmounted(() => {
         :class="{ 'sm:flex-row sm:items-center': shape === 'square' }"
     >
         <div
-            class="flex shrink-0 items-center justify-center overflow-hidden border border-board-line bg-kraft/30"
+            class="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-tile"
             :class="shape === 'square' ? 'h-24 w-24' : 'aspect-[4/1] w-full'"
         >
             <img
@@ -52,7 +52,7 @@ onUnmounted(() => {
             />
             <ImageUp
                 v-else
-                class="h-8 w-8 text-board-muted"
+                class="h-8 w-8 text-muted"
                 :stroke-width="1.5"
                 aria-hidden="true"
             />
@@ -61,7 +61,7 @@ onUnmounted(() => {
             v-bind="$attrs"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            class="block w-full text-sm text-board-muted file:mr-4 file:h-11 file:cursor-pointer file:border-2 file:border-solid file:border-ink file:bg-board file:px-4 file:font-sans file:text-base file:font-semibold file:text-ink hover:file:bg-board-line"
+            class="block w-full text-sm text-muted file:mr-4 file:h-11 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-brand file:bg-surface file:px-4 file:font-sans file:text-base file:font-semibold file:text-brand file:text-ink hover:file:bg-tile"
             @change="pick"
         />
     </div>

@@ -27,10 +27,10 @@ const hintId = `${props.id}-hint`;
         />
         <span
             aria-hidden="true"
-            class="relative mt-0.5 inline-flex h-7 w-12 shrink-0 border-2 border-ink bg-board-line transition-colors duration-feedback group-has-[input:checked]:bg-tarp group-has-[input:focus-visible]:outline group-has-[input:focus-visible]:outline-focus group-has-[input:focus-visible]:outline-offset-2 group-has-[input:focus-visible]:outline-ink motion-reduce:transition-none"
+            class="relative mt-0.5 inline-flex h-7 w-12 shrink-0 rounded-full border border-control bg-tile transition-colors duration-feedback group-has-[input:checked]:bg-brand group-has-[input:focus-visible]:outline group-has-[input:focus-visible]:outline-focus group-has-[input:focus-visible]:outline-offset-2 group-has-[input:focus-visible]:outline-ink motion-reduce:transition-none"
         >
             <span
-                class="absolute left-0.5 top-0.5 h-5 w-5 bg-ink transition-transform duration-feedback group-has-[input:checked]:translate-x-5 group-has-[input:checked]:bg-board motion-reduce:transition-none"
+                class="absolute left-0.5 top-0.5 h-[1.375rem] w-[1.375rem] rounded-full bg-muted transition-transform duration-feedback group-has-[input:checked]:translate-x-5 group-has-[input:checked]:bg-white motion-reduce:transition-none"
             />
         </span>
         <span class="min-w-0 space-y-1">
@@ -38,7 +38,7 @@ const hintId = `${props.id}-hint`;
             <span
                 v-if="$slots.hint"
                 :id="hintId"
-                class="block max-w-prose text-sm leading-relaxed text-board-muted"
+                class="block max-w-prose text-sm leading-relaxed text-muted"
                 ><slot name="hint"
             /></span>
         </span>

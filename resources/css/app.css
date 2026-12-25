@@ -2,70 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted Barlow and Barlow Condensed (OFL). The ₱ sign lives in latin-ext. */
+/*
+ * Global resets and base styles for the clean storefront redesign.
+ * See DESIGN.md › Colors, Typography, Layout, Shapes, Motion.
+ */
+
+/* Self-hosted Inter (OFL). The ₱ sign lives in latin-ext. */
 @font-face {
-    font-family: 'Barlow';
+    font-family: 'Inter';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('../fonts/barlow-400-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    src: url('../fonts/inter-400-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-    font-family: 'Barlow';
+    font-family: 'Inter';
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('../fonts/barlow-400-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    src: url('../fonts/inter-400-latin-ext.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-    font-family: 'Barlow';
+    font-family: 'Inter';
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url('../fonts/barlow-600-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    src: url('../fonts/inter-600-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-    font-family: 'Barlow';
+    font-family: 'Inter';
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url('../fonts/barlow-600-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    src: url('../fonts/inter-600-latin-ext.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-    font-family: 'Barlow Condensed';
+    font-family: 'Inter';
     font-style: normal;
-    font-weight: 600;
+    font-weight: 700;
     font-display: swap;
-    src: url('../fonts/barlow-condensed-600-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    src: url('../fonts/inter-700-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-    font-family: 'Barlow Condensed';
+    font-family: 'Inter';
     font-style: normal;
-    font-weight: 600;
+    font-weight: 700;
     font-display: swap;
-    src: url('../fonts/barlow-condensed-600-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-    font-family: 'Barlow Condensed';
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-    src: url('../fonts/barlow-condensed-800-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-    font-family: 'Barlow Condensed';
-    font-style: normal;
-    font-weight: 800;
-    font-display: swap;
-    src: url('../fonts/barlow-condensed-800-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    src: url('../fonts/inter-700-latin-ext.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @layer base {
@@ -74,28 +81,28 @@
     }
 
     ::selection {
-        @apply bg-sun text-ink;
+        @apply bg-brand text-white;
     }
 
     :focus-visible {
-        @apply outline outline-focus outline-offset-2 outline-ink;
+        @apply outline outline-focus outline-offset-2 outline-brand;
     }
 
-    /* On tarp-blue and ink regions the focus ring switches to market-sun. */
-    .on-tarp :focus-visible,
+    /* On brand and ink regions the focus ring switches to white. */
+    .on-brand :focus-visible,
     .on-ink :focus-visible {
-        @apply outline-sun;
+        @apply outline-white;
     }
 
     input,
     textarea {
-        caret-color: theme('colors.price');
+        caret-color: theme('colors.brand.DEFAULT');
     }
 }
 
 /*
  * Motion (DESIGN.md › Motion). Storefront only, except feedback.
- * One curve for everything: theme('transitionTimingFunction.market').
+ * One curve for everything: theme('transitionTimingFunction.ui').
  */
 
 /* v-reveal: set by the directive on the client, only on elements that start below the fold. */
@@ -106,19 +113,23 @@
 
 .reveal-in {
     transition:
-        opacity theme('transitionDuration.reveal') theme('transitionTimingFunction.market'),
-        transform theme('transitionDuration.reveal') theme('transitionTimingFunction.market');
+        opacity theme('transitionDuration.reveal')
+            theme('transitionTimingFunction.ui'),
+        transform theme('transitionDuration.reveal')
+            theme('transitionTimingFunction.ui');
 }
 
 /*
- * Hover lift: the wrapper keeps the pointer target still and its child board rises
+ * Hover lift: the wrapper keeps the pointer target still and its child card rises
  * and takes the lift shadow. Rise at duration-state, settle back at duration-feedback.
  * Hover only on hover-capable pointers (no stuck shadow on touch); focus always.
  */
 .lift > * {
     transition:
-        transform theme('transitionDuration.feedback') theme('transitionTimingFunction.market'),
-        box-shadow theme('transitionDuration.feedback') theme('transitionTimingFunction.market');
+        transform theme('transitionDuration.feedback')
+            theme('transitionTimingFunction.ui'),
+        box-shadow theme('transitionDuration.feedback')
+            theme('transitionTimingFunction.ui');
 }
 
 .lift:focus-within > * {
@@ -143,16 +154,16 @@
 }
 
 .bump {
-    animation: bump 300ms theme('transitionTimingFunction.market');
+    animation: bump 300ms theme('transitionTimingFunction.ui');
 }
 
 /*
  * Page navigation progress (Inertia's bar, DESIGN.md › Loading & feedback):
- * a 3px sun strip along the top edge, over the tarp header. No glow, no
+ * a 3px strip along the top edge. No glow, no
  * spinner. html-prefixed to win over the styles Inertia injects.
  */
 html #nprogress .bar {
-    background: theme('colors.sun.DEFAULT');
+    background: theme('colors.rating');
     height: 3px;
     z-index: 60;
 }
@@ -189,63 +200,31 @@ html #nprogress .peg {
 }
 
 @layer components {
-    /* Form controls (TextInput, SelectInput, TextareaInput). Square, 2px ink,
-       board fill. Focus uses the global outline; the forms plugin's blue ring
-       and border are cancelled. Invalid fields get a price-red border. */
+    /* Form controls (TextInput, SelectInput, TextareaInput). Rounded, 1px
+       control border, white fill. Focus uses the global outline; the forms
+       plugin's blue ring is cancelled. Invalid fields get a danger border. */
     .control {
-        @apply block w-full rounded-none border-2 border-ink bg-board px-3 text-base text-ink shadow-none placeholder:text-board-muted;
-        @apply focus:border-ink focus:ring-0;
-        @apply disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line disabled:text-board-muted;
-        @apply aria-[invalid=true]:border-price aria-[invalid=true]:focus:border-price;
+        @apply block w-full rounded-lg border border-control bg-surface px-3 text-base text-ink shadow-none placeholder:text-muted;
+        @apply focus:border-brand focus:ring-0;
+        @apply disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-tile disabled:text-muted;
+        @apply aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger;
     }
 
-    /* Square checkbox: board box, ink fill with a board tick when checked. */
     .checkbox {
-        @apply h-5 w-5 shrink-0 cursor-pointer rounded-none border-2 border-ink bg-board text-ink shadow-none;
+        @apply h-5 w-5 shrink-0 cursor-pointer rounded border border-control bg-surface text-brand shadow-none;
         @apply focus:ring-0 focus:ring-offset-0;
-        @apply disabled:cursor-not-allowed disabled:border-board-muted disabled:bg-board-line;
+        @apply disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-tile;
     }
 
-    /* Radio: round, same ink and focus treatment as .checkbox. */
+    /* Radio: round, same colour and focus treatment as .checkbox. */
     .radio {
-        @apply mt-0.5 h-5 w-5 shrink-0 cursor-pointer border-2 border-ink bg-board text-ink shadow-none;
+        @apply mt-0.5 h-5 w-5 shrink-0 cursor-pointer border border-control bg-surface text-brand shadow-none;
         @apply focus:ring-0 focus:ring-offset-0;
-    }
-
-    /* Scalloped tarpaulin edge that hangs under the header. */
-    .awning {
-        height: 1.25rem;
-        background: repeating-linear-gradient(
-            90deg,
-            theme('colors.tarp.DEFAULT') 0 1.5rem,
-            theme('colors.board.DEFAULT') 1.5rem 3rem
-        );
-        -webkit-mask: radial-gradient(0.75rem at 0.75rem 0, #000 98%, transparent) 0 0 / 1.5rem 1.25rem repeat-x;
-        mask: radial-gradient(0.75rem at 0.75rem 0, #000 98%, transparent) 0 0 / 1.5rem 1.25rem repeat-x;
-    }
-
-    .awning-sm {
-        height: 0.75rem;
-        background: repeating-linear-gradient(
-            90deg,
-            theme('colors.tarp.DEFAULT') 0 1rem,
-            theme('colors.board.DEFAULT') 1rem 2rem
-        );
-        -webkit-mask: radial-gradient(0.5rem at 0.5rem 0, #000 98%, transparent) 0 0 / 1rem 0.75rem repeat-x;
-        mask: radial-gradient(0.5rem at 0.5rem 0, #000 98%, transparent) 0 0 / 1rem 0.75rem repeat-x;
-    }
-
-    /* Tarp scallops rising from kraft into a tarp band (the seller invitation). */
-    .scallop-up {
-        height: 0.75rem;
-        background: theme('colors.tarp.DEFAULT');
-        -webkit-mask: radial-gradient(0.75rem at 0.75rem 100%, #000 98%, transparent) 0 0 / 1.5rem 0.75rem repeat-x;
-        mask: radial-gradient(0.75rem at 0.75rem 100%, #000 98%, transparent) 0 0 / 1.5rem 0.75rem repeat-x;
     }
 
     /*
      * Status tabs row (DESIGN.md › Status tabs). The grey baseline is an inset
-     * shadow, not a border, so the current tab's 2px ink underline can sit on
+     * shadow, not a border, so the current tab's 2px underline can sit on
      * it without hanging past the row: with overflow-x the row also scrolls
      * vertically, and a 1px overhang showed scrollbars. Scrolls sideways on
      * phones by swipe and keyboard focus, with no scrollbar.
@@ -255,7 +234,7 @@ html #nprogress .peg {
         gap: theme('spacing.1');
         overflow-x: auto;
         overflow-y: hidden;
-        box-shadow: inset 0 -1px 0 theme('colors.board.line');
+        box-shadow: inset 0 -1px 0 theme('colors.line.DEFAULT');
         scrollbar-width: none;
     }
     .tab-row::-webkit-scrollbar {
@@ -286,12 +265,12 @@ html #nprogress .peg {
         }
     }
 
-    /* A price-tag board: the market's only container. Never nest one in another. */
-    .board {
-        @apply border-2 border-ink bg-board text-ink;
+    /* The bordered container. Never nest one in another. */
+    .card {
+        @apply rounded-xl border border-line-strong bg-surface text-ink;
     }
 
-    /* Inline text link: ink, underlined, the underline drops on hover. Works on kraft and board. */
+    /* Inline text link: ink, underlined, the underline drops on hover. Works on white and tiles. */
     /* Long-form legal text (Pages/Storefront/Legal.vue), from Markdown. */
     .legal-prose {
         @apply max-w-prose text-base leading-relaxed text-ink md:text-lg;
@@ -300,7 +279,7 @@ html #nprogress .peg {
         @apply mt-4;
     }
     .legal-prose h2 {
-        @apply sign mt-12 scroll-mt-24 border-t-2 border-dashed border-ink/60 pt-8 text-3xl;
+        @apply heading mt-12 scroll-mt-24 border-t border-line pt-8 text-2xl;
     }
     .legal-prose h3 {
         @apply mt-8 text-xl font-semibold;
@@ -320,10 +299,10 @@ html #nprogress .peg {
         @apply list-decimal;
     }
     .legal-prose li::marker {
-        @apply text-kraft-ink;
+        @apply text-muted;
     }
     .legal-prose a {
-        @apply font-medium underline decoration-1 decoration-ink/40 underline-offset-4 transition-colors hover:decoration-ink;
+        @apply font-medium underline decoration-ink/40 decoration-1 underline-offset-4 transition-colors hover:decoration-ink;
         overflow-wrap: anywhere;
     }
     .legal-prose strong {
@@ -331,7 +310,7 @@ html #nprogress .peg {
     }
 
     .text-link {
-        @apply font-semibold text-ink underline underline-offset-4 hover:no-underline;
+        @apply font-semibold text-brand underline underline-offset-4 hover:no-underline;
     }
 
     .tnum {
@@ -339,9 +318,9 @@ html #nprogress .peg {
     }
 }
 
-/* Utilities layer so the sign line-height (0.95) beats the line-height bundled in text-* sizes. */
+/* Utilities layer so the heading line-height beats the one bundled in text-* sizes. */
 @layer utilities {
-    .sign {
-        @apply font-sign font-extrabold uppercase leading-sign tracking-sign;
+    .heading {
+        @apply font-bold leading-tight tracking-tight;
     }
 }
