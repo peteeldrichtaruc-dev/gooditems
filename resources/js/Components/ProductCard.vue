@@ -4,8 +4,10 @@ import Price from '@/Components/Price.vue';
 import ProductImage from '@/Components/ProductImage.vue';
 import StarRating from '@/Components/StarRating.vue';
 import type { RatingSummary } from '@/types/storefront';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
+import { LoaderCircle } from 'lucide-vue-next';
 import type { Component } from 'vue';
+import { ref } from 'vue';
 
 /**
  * ProductCard – clean storefront version of the previous ProductBoard.
@@ -37,6 +39,21 @@ export interface ProductCardProps {
 const props = withDefaults(defineProps<ProductCardProps>(), {
     canAdd: true,
 });
+
+const adding = ref(false);
+
+function addToBasket() {
+    if (adding.value || !props.addToBasketHref) return;
+    adding.value = true;
+    router.post(
+        props.addToBasketHref,
+        { quantity: 1 },
+        {
+            preserveScroll: true,
+            onFinish: () => (adding.value = false),
+        },
+    );
+}
 </script>
 
 <template>
@@ -100,15 +117,20 @@ const props = withDefaults(defineProps<ProductCardProps>(), {
                 v-if="props.canAdd && props.stock > 0 && props.addToBasketHref"
                 class="mt-2"
             >
-                <Link
-                    :href="props.addToBasketHref"
-                    method="post"
-                    as="button"
-                    @click.stop
-                    class="inline-flex h-10 items-center justify-center rounded-full border bg-brand px-4 font-semibold text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep"
+                <button
+                    type="button"
+                    :disabled="adding"
+                    @click.stop="addToBasket"
+                    :aria-busy="adding || undefined"
+                    class="inline-flex h-10 items-center justify-center gap-2 rounded-full border bg-brand px-4 font-semibold text-white transition-colors duration-feedback ease-ui hover:bg-brand-deep disabled:cursor-wait"
                 >
-                    Add to basket
-                </Link>
+                    <LoaderCircle
+                        v-if="adding"
+                        class="h-5 w-5 shrink-0 motion-safe:animate-spin motion-reduce:animate-none"
+                        aria-hidden="true"
+                    />
+                    {{ adding ? 'Adding…' : 'Add to basket' }}
+                </button>
             </div>
         </div>
     </div>
