@@ -12,15 +12,14 @@ import { useDelayedFlag } from '@/composables/useDelayedFlag';
  * of the surrounding type: put it inside an element with the real content's
  * font classes, so it's exactly as tall as that line), line (a fixed h-4
  * bar), circle.
- * tone: board (on a board), kraft (straight on the page) or dark (on the
- * ink or tarp strips).
+ * tone: card, page or dark (in a card's header strip).
  */
 withDefaults(
     defineProps<{
         variant?: 'block' | 'text' | 'line' | 'circle';
-        tone?: 'board' | 'kraft' | 'dark';
+        tone?: 'card' | 'page' | 'dark';
     }>(),
-    { variant: 'block', tone: 'board' },
+    { variant: 'block', tone: 'card' },
 );
 
 const pulsing = useDelayedFlag(() => true);
@@ -32,9 +31,9 @@ const pulsing = useDelayedFlag(() => true);
         class="block"
         :class="[
             {
-                board: 'bg-board-line',
-                kraft: 'bg-kraft-deep/40',
-                dark: 'bg-board/20',
+                card: 'bg-tile',
+                page: 'bg-line',
+                dark: 'bg-line',
             }[tone],
             {
                 block: '',

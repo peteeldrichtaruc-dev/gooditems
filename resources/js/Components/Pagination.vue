@@ -23,7 +23,7 @@ const props = withDefaults(
 const pages = computed(() => props.page.links.slice(1, -1));
 
 const step =
-    'flex h-11 min-w-11 items-center justify-center gap-1 border-2 px-3 font-semibold transition-colors duration-feedback ease-market';
+    'flex h-11 min-w-11 items-center justify-center gap-1 border px-3 font-semibold transition-colors duration-feedback ease-ui rounded-full';
 </script>
 
 <template>
@@ -32,7 +32,7 @@ const step =
         aria-label="Pagination"
         class="flex flex-wrap items-center justify-between gap-3"
     >
-        <p class="tnum text-board-muted">
+        <p class="tnum text-muted">
             <template v-if="page.from && page.to">
                 <span class="font-semibold text-ink"
                     >{{ page.from }}–{{ page.to }}</span
@@ -54,7 +54,10 @@ const step =
                     v-if="page.prev_page_url"
                     :href="page.prev_page_url"
                     :preserve-scroll="preserveScroll"
-                    :class="[step, 'border-ink bg-board hover:bg-board-line']"
+                    :class="[
+                        step,
+                        'border-line-strong bg-surface hover:bg-tile',
+                    ]"
                     rel="prev"
                 >
                     <ChevronLeft class="h-5 w-5" aria-hidden="true" />
@@ -62,7 +65,7 @@ const step =
                 </Link>
                 <span
                     v-else
-                    :class="[step, 'border-board-line text-board-muted']"
+                    :class="[step, 'border-line text-muted']"
                     aria-disabled="true"
                 >
                     <ChevronLeft class="h-5 w-5" aria-hidden="true" />
@@ -76,7 +79,7 @@ const step =
             >
                 <span
                     v-if="!link.url"
-                    :class="[step, 'border-transparent text-board-muted']"
+                    :class="[step, 'border-transparent text-muted']"
                     >…</span
                 >
                 <Link
@@ -87,8 +90,8 @@ const step =
                         step,
                         'tnum',
                         link.active
-                            ? 'border-ink bg-ink text-board'
-                            : 'border-transparent hover:border-ink',
+                            ? 'border-brand bg-brand text-white'
+                            : 'border-transparent hover:bg-tile',
                     ]"
                     :aria-current="link.active ? 'page' : undefined"
                 >
@@ -100,7 +103,10 @@ const step =
                     v-if="page.next_page_url"
                     :href="page.next_page_url"
                     :preserve-scroll="preserveScroll"
-                    :class="[step, 'border-ink bg-board hover:bg-board-line']"
+                    :class="[
+                        step,
+                        'border-line-strong bg-surface hover:bg-tile',
+                    ]"
                     rel="next"
                 >
                     <span>Next</span>
@@ -108,7 +114,7 @@ const step =
                 </Link>
                 <span
                     v-else
-                    :class="[step, 'border-board-line text-board-muted']"
+                    :class="[step, 'border-line text-muted']"
                     aria-disabled="true"
                 >
                     <span>Next</span>

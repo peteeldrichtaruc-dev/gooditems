@@ -4,10 +4,10 @@ import { ref, type Component } from 'vue';
 
 /*
  * Product image with a designed fallback. Always square, so the grid never
- * shifts while images load. With no src (or a failed load) it shows a tinted
- * board with the category icon and keeps the alt text as its accessible name.
+ * shifts while images load. With no src (or a failed load) it shows a soft grey
+ * tile with the category icon and keeps the alt text as its accessible name.
  */
-const props = withDefaults(
+withDefaults(
     defineProps<{
         src?: string | null;
         /** WebP copies ("url 400w, …"); the browser picks one for `sizes`. */
@@ -15,7 +15,6 @@ const props = withDefaults(
         sizes?: string;
         alt: string;
         icon?: Component;
-        tone?: 'sun' | 'tarp' | 'kraft' | 'price';
         eager?: boolean;
         // Visible mark on the fallback, e.g. "No photo yet".
         label?: string;
@@ -25,20 +24,12 @@ const props = withDefaults(
         srcset: null,
         sizes: undefined,
         icon: undefined,
-        tone: 'kraft',
         eager: false,
         label: undefined,
     },
 );
 
 const failed = ref(false);
-
-const tones: Record<NonNullable<typeof props.tone>, string> = {
-    sun: 'bg-sun/30 text-ink',
-    tarp: 'bg-tarp-soft text-tarp',
-    kraft: 'bg-kraft/40 text-kraft-ink',
-    price: 'bg-price/10 text-price',
-};
 </script>
 
 <template>
@@ -60,8 +51,7 @@ const tones: Record<NonNullable<typeof props.tone>, string> = {
             v-else
             role="img"
             :aria-label="alt"
-            class="flex h-full w-full flex-col items-center justify-center gap-3"
-            :class="tones[tone]"
+            class="flex h-full w-full flex-col items-center justify-center gap-3 bg-tile text-muted"
         >
             <component
                 :is="icon ?? ImageOff"
@@ -71,7 +61,7 @@ const tones: Record<NonNullable<typeof props.tone>, string> = {
             />
             <span
                 v-if="label"
-                class="border border-ink bg-board px-2 py-0.5 text-xs font-semibold text-ink"
+                class="rounded-full border border-line-strong bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted"
                 aria-hidden="true"
             >
                 {{ label }}

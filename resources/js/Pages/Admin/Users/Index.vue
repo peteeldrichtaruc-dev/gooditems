@@ -70,7 +70,7 @@ function search() {
 
     <DashboardLayout area="admin" title="Users">
         <div class="max-w-5xl space-y-6">
-            <p class="max-w-prose text-board-muted">
+            <p class="max-w-prose text-muted">
                 Every account, newest first. Open one to change its role or
                 suspend it.
             </p>
@@ -89,7 +89,7 @@ function search() {
                             :class="
                                 filters.tab === t.key
                                     ? 'border-ink text-ink'
-                                    : 'border-transparent text-board-muted hover:text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             "
                             :aria-current="
                                 filters.tab === t.key ? 'page' : undefined
@@ -149,11 +149,10 @@ function search() {
                         <Badge v-if="row.suspended" tone="ink" class="ml-2"
                             >Suspended</Badge
                         >
-                        <span
-                            class="block break-all text-sm text-board-muted"
-                            >{{ row.email }}</span
-                        >
-                        <span class="block text-sm text-board-muted sm:hidden"
+                        <span class="block break-all text-sm text-muted">{{
+                            row.email
+                        }}</span>
+                        <span class="block text-sm text-muted sm:hidden"
                             >{{ row.role_label
                             }}<template v-if="row.store">
                                 · {{ row.store.name }}</template
@@ -163,18 +162,18 @@ function search() {
                     </span>
                 </template>
                 <template #cell-role="{ row }">
-                    <Badge :tone="row.role === 'user' ? 'neutral' : 'tarp'">{{
+                    <Badge :tone="row.role === 'user' ? 'neutral' : 'brand'">{{
                         row.role_label
                     }}</Badge>
                 </template>
                 <template #cell-store="{ row }">
                     <template v-if="row.store">
                         {{ row.store.name }}
-                        <span class="block text-sm text-board-muted">{{
+                        <span class="block text-sm text-muted">{{
                             row.store.status_label
                         }}</span>
                     </template>
-                    <span v-else class="text-board-muted">—</span>
+                    <span v-else class="text-muted">—</span>
                 </template>
                 <template #cell-joined="{ row }">
                     <span class="tnum whitespace-nowrap">{{

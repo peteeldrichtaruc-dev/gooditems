@@ -62,16 +62,16 @@ async function submit() {
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
             <Link
                 :href="route('account.orders.show', item.order_number)"
-                class="text-link inline-flex items-center gap-1 text-kraft-ink"
+                class="text-link inline-flex items-center gap-1 text-muted"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
                 Order {{ item.order_number }}
             </Link>
-            <h1 class="sign mt-3 text-balance text-4xl md:text-5xl">
+            <h1 class="heading mt-3 text-balance text-4xl md:text-5xl">
                 How was it?
             </h1>
 
-            <form class="board mt-6" novalidate @submit.prevent="submit">
+            <form class="card mt-6" novalidate @submit.prevent="submit">
                 <div
                     class="flex items-center gap-4 border-b-2 border-ink px-5 py-4 md:px-8"
                 >
@@ -86,7 +86,7 @@ async function submit() {
                         <p class="font-semibold leading-snug">
                             {{ item.name }}
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             From {{ item.store_name
                             }}<template v-if="item.delivered_at"
                                 >, delivered {{ item.delivered_at }}</template
@@ -119,7 +119,7 @@ async function submit() {
                     </Field>
                     <p
                         v-if="remaining < 200"
-                        class="-mt-4 text-sm text-board-muted"
+                        class="-mt-4 text-sm text-muted"
                         aria-live="polite"
                     >
                         {{ remaining }} characters left
@@ -142,7 +142,7 @@ async function submit() {
                             Some details need fixing. They’re marked in red
                             above.
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             Ratings can’t be changed once posted. The stall can
                             reply once.
                         </p>

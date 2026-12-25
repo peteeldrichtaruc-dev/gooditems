@@ -48,9 +48,9 @@ function destroy() {
     <Head title="Your addresses" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
+        <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
             <div class="flex flex-wrap items-end justify-between gap-4">
-                <h1 class="sign text-4xl md:text-5xl">Your addresses</h1>
+                <h1 class="heading text-4xl md:text-5xl">Your addresses</h1>
                 <Button
                     v-if="addresses.length"
                     :href="route('account.addresses.create')"
@@ -76,15 +76,15 @@ function destroy() {
                 <li
                     v-for="address in addresses"
                     :key="address.id"
-                    class="board flex flex-col"
+                    class="card flex flex-col"
                 >
                     <div
                         class="flex items-center justify-between gap-3 border-b-2 border-ink px-4 py-3"
                     >
-                        <h2 class="sign truncate text-2xl">
+                        <h2 class="heading truncate text-2xl">
                             {{ address.label || address.recipient_name }}
                         </h2>
-                        <Badge v-if="address.is_default" tone="sun"
+                        <Badge v-if="address.is_default" tone="warning"
                             >Default</Badge
                         >
                     </div>
@@ -94,7 +94,7 @@ function destroy() {
                         </p>
                         <p class="flex items-center gap-2">
                             <Phone
-                                class="h-4 w-4 shrink-0 text-board-muted"
+                                class="h-4 w-4 shrink-0 text-muted"
                                 aria-hidden="true"
                             />
                             <span class="sr-only">Mobile: </span>
@@ -107,13 +107,13 @@ function destroy() {
                                 class="block"
                                 >{{ line }}</span
                             >
-                            <span class="block text-board-muted">{{
+                            <span class="block text-muted">{{
                                 address.region
                             }}</span>
                         </address>
                     </div>
                     <div
-                        class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-board-line px-4 py-2"
+                        class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-line px-4 py-2"
                     >
                         <Link
                             :href="route('account.addresses.edit', address.id)"
@@ -143,7 +143,7 @@ function destroy() {
                         </button>
                         <button
                             type="button"
-                            class="ml-auto inline-flex h-11 items-center gap-2 font-semibold text-board-muted hover:text-ink"
+                            class="ml-auto inline-flex h-11 items-center gap-2 font-semibold text-muted hover:text-ink"
                             @click="deleting = address"
                         >
                             <Trash2 class="h-4 w-4" aria-hidden="true" />

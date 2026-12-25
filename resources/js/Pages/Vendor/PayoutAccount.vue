@@ -48,7 +48,7 @@ function save() {
         </template>
 
         <form class="max-w-2xl space-y-6" novalidate @submit.prevent="save">
-            <p class="max-w-prose text-board-muted">
+            <p class="max-w-prose text-muted">
                 We send your payouts here. Use an account in the same name as
                 you or your business.
                 <template v-if="account">
@@ -80,7 +80,7 @@ function save() {
                         :class="
                             form.type === option.value
                                 ? 'border-ink ring-2 ring-inset ring-ink'
-                                : 'border-board-line hover:border-ink'
+                                : 'border-line hover:border-ink'
                         "
                     >
                         <input
@@ -100,7 +100,7 @@ function save() {
                 </div>
                 <p
                     v-if="form.errors.type"
-                    class="text-sm font-semibold text-price"
+                    class="text-sm font-semibold text-danger"
                 >
                     {{ form.errors.type }}
                 </p>
@@ -158,7 +158,7 @@ function save() {
                 />
             </Field>
 
-            <p class="flex items-start gap-2 text-sm text-board-muted">
+            <p class="flex items-start gap-2 text-sm text-muted">
                 <Lock class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 We store the number encrypted and only show its last four
                 digits. Only Gooditems admins see it in full, to send your

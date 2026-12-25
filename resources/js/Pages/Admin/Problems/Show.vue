@@ -117,7 +117,7 @@ const statusError = computed(
                         ? report.resolution_label
                         : report.status_label
                 }}</Badge>
-                <span class="text-board-muted">
+                <span class="text-muted">
                     {{ report.reason }} · parcel
                     <span class="tnum text-ink">{{
                         report.parcel.number
@@ -136,12 +136,12 @@ const statusError = computed(
             <section
                 v-if="report.escalation && report.status === 'escalated'"
                 aria-labelledby="why-heading"
-                class="space-y-2 border-2 border-ink bg-sun/25 p-5"
+                class="space-y-2 border-2 border-ink bg-warning-soft p-5"
             >
                 <h2 id="why-heading" class="text-lg font-semibold">
                     {{ report.escalation.reason }}
                 </h2>
-                <p class="text-sm text-board-muted">
+                <p class="text-sm text-muted">
                     Since {{ report.escalation.at }}
                 </p>
                 <p
@@ -156,12 +156,12 @@ const statusError = computed(
             <section
                 v-if="decision"
                 aria-labelledby="decided-heading"
-                class="space-y-2 border border-board-line p-5"
+                class="space-y-2 border border-line p-5"
             >
                 <h2 id="decided-heading" class="text-lg font-semibold">
                     Decided: {{ decision.resolution_label }}
                 </h2>
-                <p class="text-sm text-board-muted">
+                <p class="text-sm text-muted">
                     {{ decision.by }} · {{ decision.at }}
                 </p>
                 <p class="max-w-prose whitespace-pre-line">
@@ -173,13 +173,13 @@ const statusError = computed(
             <section
                 v-if="can.decide"
                 aria-labelledby="decide-heading"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <div class="space-y-1">
                     <h2 id="decide-heading" class="text-lg font-semibold">
                         Your decision
                     </h2>
-                    <p class="max-w-prose text-board-muted">
+                    <p class="max-w-prose text-muted">
                         Final in the app. The shopper and the stall are emailed
                         your reason, and it goes in the moderation log. Refunds
                         are sent by {{ $page.props.appName }} and come off the
@@ -190,7 +190,7 @@ const statusError = computed(
                 <p
                     v-if="statusError"
                     role="alert"
-                    class="flex items-start gap-2 font-semibold text-price"
+                    class="flex items-start gap-2 font-semibold text-danger"
                 >
                     <CircleAlert
                         class="mt-0.5 h-5 w-5 shrink-0"
@@ -215,7 +215,7 @@ const statusError = computed(
                                 :class="
                                     form.decision === c.key
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line hover:border-ink'
+                                        : 'border-line hover:border-ink'
                                 "
                             >
                                 <input
@@ -234,7 +234,7 @@ const statusError = computed(
                                         /></template>
                                     </span>
                                     <span
-                                        class="block text-sm leading-relaxed text-board-muted"
+                                        class="block text-sm leading-relaxed text-muted"
                                         >{{ c.hint }}</span
                                     >
                                 </span>
@@ -242,7 +242,7 @@ const statusError = computed(
                         </div>
                         <p
                             v-if="form.errors.decision"
-                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-danger"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"
@@ -277,7 +277,7 @@ const statusError = computed(
                         </div>
                         <p
                             v-else-if="form.errors.amount"
-                            class="flex items-start gap-1.5 text-sm font-semibold text-price sm:col-span-2"
+                            class="flex items-start gap-1.5 text-sm font-semibold text-danger sm:col-span-2"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"
@@ -289,9 +289,9 @@ const statusError = computed(
                         <template v-if="isRefund && cash">
                             <div
                                 v-if="report.refund_account"
-                                class="space-y-1 border border-board-line bg-board-line/30 p-4 sm:col-span-2"
+                                class="space-y-1 border border-line bg-tile p-4 sm:col-span-2"
                             >
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     Send it to the shopper’s
                                     {{ report.refund_account.label }}
                                 </p>
@@ -328,7 +328,7 @@ const statusError = computed(
                         </template>
                         <p
                             v-else-if="isRefund"
-                            class="text-board-muted sm:col-span-2"
+                            class="text-muted sm:col-span-2"
                         >
                             Paid online: PayMongo sends it back to the account
                             the shopper paid with.
@@ -371,7 +371,7 @@ const statusError = computed(
                     <h2 id="reported-heading" class="text-lg font-semibold">
                         What the shopper reported
                     </h2>
-                    <p v-if="shopper" class="text-board-muted">
+                    <p v-if="shopper" class="text-muted">
                         {{ shopper.name }} ·
                         <a
                             :href="`mailto:${shopper.email}`"
@@ -380,15 +380,13 @@ const statusError = computed(
                         >
                         · asked for {{ report.wanted.toLowerCase() }}
                     </p>
-                    <ul
-                        class="divide-y divide-board-line border border-board-line"
-                    >
+                    <ul class="divide-y divide-line border border-line">
                         <li
                             v-for="item in report.items"
                             :key="item.id"
                             class="flex items-center gap-3 px-4 py-3"
                         >
-                            <div class="w-12 shrink-0 border border-board-line">
+                            <div class="w-12 shrink-0 border border-line">
                                 <ProductImage
                                     :src="item.image_url"
                                     alt=""
@@ -402,7 +400,7 @@ const statusError = computed(
                             </p>
                             <p class="tnum shrink-0 text-right">
                                 {{ item.quantity }} of {{ item.bought }}
-                                <span class="block text-sm text-board-muted"
+                                <span class="block text-sm text-muted"
                                     ><Price :cents="item.unit_price_cents" />
                                     each</span
                                 >
@@ -422,7 +420,7 @@ const statusError = computed(
                             :href="photo.url"
                             target="_blank"
                             rel="noopener"
-                            class="block h-24 w-24 border border-board-line"
+                            class="block h-24 w-24 border border-line"
                         >
                             <img
                                 :src="photo.thumb_url"
@@ -443,13 +441,13 @@ const statusError = computed(
                         </h2>
                         <dl class="tnum space-y-1">
                             <div class="flex justify-between gap-4">
-                                <dt class="text-board-muted">Items</dt>
+                                <dt class="text-muted">Items</dt>
                                 <dd>
                                     <Price :cents="report.parcel.items_cents" />
                                 </dd>
                             </div>
                             <div class="flex justify-between gap-4">
-                                <dt class="text-board-muted">Shipping</dt>
+                                <dt class="text-muted">Shipping</dt>
                                 <dd>
                                     <Price
                                         :cents="report.parcel.shipping_cents"
@@ -457,13 +455,13 @@ const statusError = computed(
                                 </dd>
                             </div>
                             <div
-                                class="flex justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                                class="flex justify-between gap-4 border-t border-line pt-1 font-semibold"
                             >
                                 <dt>Still refundable</dt>
                                 <dd><Price :cents="left.total_cents" /></dd>
                             </div>
                         </dl>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{
                                 report.parcel.paid_online
                                     ? 'Paid online'
@@ -477,14 +475,12 @@ const statusError = computed(
                         <h2 id="stall-heading" class="text-lg font-semibold">
                             The stall’s answer
                         </h2>
-                        <p v-if="!report.stall" class="text-board-muted">
-                            No reply.
-                        </p>
+                        <p v-if="!report.stall" class="text-muted">No reply.</p>
                         <div v-else class="space-y-1">
                             <p class="font-semibold">
                                 {{ report.stall.response_label }}
                             </p>
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 {{ report.stall.responded_at }}
                             </p>
                             <p
@@ -510,7 +506,7 @@ const statusError = computed(
                                     <Price :cents="refund.amount_cents" />
                                     refunded
                                 </p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     {{ refund.created_at }} ·
                                     {{ refund.method_label
                                     }}<template v-if="refund.reference">
@@ -539,7 +535,7 @@ const statusError = computed(
                                     entry.actor
                                 }}</span>
                                 · {{ entry.at }}
-                                <span class="block text-board-muted">{{
+                                <span class="block text-muted">{{
                                     entry.reason
                                 }}</span>
                             </li>

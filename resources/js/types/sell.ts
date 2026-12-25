@@ -39,9 +39,9 @@ export interface SellPageProps {
 }
 
 /** Badge tone per status (DESIGN.md › Badge). */
-export const statusTone: Record<StoreStatus, 'sun' | 'tarp' | 'ink'> = {
-    pending: 'sun',
-    approved: 'tarp',
+export const statusTone: Record<StoreStatus, 'warning' | 'brand' | 'ink'> = {
+    pending: 'warning',
+    approved: 'brand',
     rejected: 'ink',
     suspended: 'ink',
 };

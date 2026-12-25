@@ -79,9 +79,9 @@ const maxWidthClass = computed(
             scroll-region
         >
             <Transition
-                enter-active-class="transition-opacity duration-state ease-market"
+                enter-active-class="transition-opacity duration-state ease-ui"
                 enter-from-class="opacity-0"
-                leave-active-class="transition-opacity duration-feedback ease-market"
+                leave-active-class="transition-opacity duration-feedback ease-ui"
                 leave-to-class="opacity-0"
             >
                 <div
@@ -93,14 +93,14 @@ const maxWidthClass = computed(
             </Transition>
 
             <Transition
-                enter-active-class="transition duration-state ease-market"
+                enter-active-class="transition duration-state ease-ui"
                 enter-from-class="opacity-0 motion-safe:translate-y-2"
-                leave-active-class="transition duration-feedback ease-market"
+                leave-active-class="transition duration-feedback ease-ui"
                 leave-to-class="opacity-0"
             >
                 <div
                     v-show="show"
-                    class="relative w-full border-2 border-ink bg-board text-ink"
+                    class="relative w-full rounded-2xl bg-surface text-ink shadow-lift"
                     :class="maxWidthClass"
                 >
                     <div
@@ -117,7 +117,7 @@ const maxWidthClass = computed(
                         <button
                             v-if="closeable"
                             type="button"
-                            class="-mr-2 -mt-2 ml-auto flex h-11 w-11 items-center justify-center hover:bg-board-line"
+                            class="-mr-2 -mt-2 ml-auto flex h-11 w-11 items-center justify-center rounded-full hover:bg-tile"
                             @click="close"
                         >
                             <X class="h-5 w-5" aria-hidden="true" />

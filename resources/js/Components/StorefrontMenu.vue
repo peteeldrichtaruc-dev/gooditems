@@ -61,7 +61,7 @@ function onDialogClick(event: MouseEvent) {
     <button
         ref="button"
         type="button"
-        class="flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun lg:hidden"
+        class="flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80 lg:hidden"
         aria-haspopup="dialog"
         :aria-expanded="open"
         aria-controls="storefront-menu"
@@ -80,14 +80,14 @@ function onDialogClick(event: MouseEvent) {
         @click="onDialogClick"
     >
         <div
-            class="on-tarp menu-drop max-h-full overflow-y-auto bg-tarp text-board"
+            class="on-brand menu-drop max-h-full overflow-y-auto bg-brand text-white"
             scroll-region
         >
             <div class="flex items-center justify-between px-4 pb-2 pt-4">
-                <p class="sign text-2xl text-sun">Menu</p>
+                <p class="heading text-2xl text-white">Menu</p>
                 <button
                     type="button"
-                    class="-mr-2 flex h-11 w-11 items-center justify-center hover:text-sun"
+                    class="-mr-2 flex h-11 w-11 items-center justify-center hover:opacity-80"
                     @click="close"
                 >
                     <X class="h-6 w-6" aria-hidden="true" />
@@ -100,9 +100,9 @@ function onDialogClick(event: MouseEvent) {
                     <li v-for="link in links" :key="link.route">
                         <Link
                             :href="route(link.route)"
-                            class="sign flex min-h-12 items-center px-2 text-3xl underline-offset-4 hover:text-sun"
+                            class="heading flex min-h-12 items-center px-2 text-3xl underline-offset-4 hover:opacity-80"
                             :class="{
-                                'underline decoration-sun decoration-2':
+                                'underline decoration-current decoration-2':
                                     link.current.some((n) =>
                                         route().current(n),
                                     ),
@@ -122,9 +122,9 @@ function onDialogClick(event: MouseEvent) {
             <nav
                 v-if="aisles.length"
                 aria-label="Aisles"
-                class="mt-3 border-t border-tarp-deep px-4 pb-6 pt-4"
+                class="mt-3 border-t border-brand-deep px-4 pb-6 pt-4"
             >
-                <p class="sign text-lg text-sun">Aisles</p>
+                <p class="heading text-lg text-white">Aisles</p>
                 <ul class="mt-1">
                     <li v-for="aisle in aisles" :key="aisle.slug">
                         <Link
@@ -144,7 +144,7 @@ function onDialogClick(event: MouseEvent) {
 /* Drops in from the header (DESIGN.md › Motion: feedback timing). */
 dialog[open] .menu-drop {
     animation: menu-drop theme('transitionDuration.feedback')
-        theme('transitionTimingFunction.market');
+        theme('transitionTimingFunction.ui');
 }
 
 @keyframes menu-drop {

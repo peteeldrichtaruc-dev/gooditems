@@ -53,8 +53,6 @@ async function copyLink() {
  * A store's public page: banner, the stall sign, who they are, and their
  * products (from chunk 2; an honest empty state until then).
  */
-const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
-
 const props = defineProps<{
     store: PublicStore;
     products: PublicStoreProduct[];
@@ -67,10 +65,10 @@ const props = defineProps<{
     <PageMeta :title="store.name" :meta="meta" />
 
     <StorefrontLayout>
-        <div class="mx-auto max-w-market px-4 pt-6 md:px-6 md:pt-10">
+        <div class="mx-auto max-w-page px-4 pt-6 md:px-6 md:pt-10">
             <div
                 v-if="isOwner"
-                class="mb-6 flex flex-wrap items-center justify-between gap-3 border-l-4 border-tarp bg-tarp-soft px-4 py-3"
+                class="mb-6 flex flex-wrap items-center justify-between gap-3 border-l-4 border-brand bg-brand-soft px-4 py-3"
             >
                 <p class="font-semibold">
                     This is your store page, as shoppers see it.
@@ -84,7 +82,7 @@ const props = defineProps<{
                 </Link>
             </div>
 
-            <div class="board overflow-hidden">
+            <div class="card overflow-hidden">
                 <img
                     v-if="store.banner_url"
                     :src="store.banner_url"
@@ -95,7 +93,7 @@ const props = defineProps<{
                     height="400"
                     class="aspect-[4/1] w-full border-b-2 border-ink object-cover"
                 />
-                <div v-else class="awning-sm" aria-hidden="true" />
+                <div v-else class="h-2 bg-brand" aria-hidden="true" />
 
                 <div
                     class="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-8"
@@ -110,11 +108,11 @@ const props = defineProps<{
                     />
                     <div class="min-w-0 flex-1">
                         <p
-                            class="sign inline-block bg-ink px-2 py-1 text-lg text-sun"
+                            class="heading inline-block bg-ink px-2 py-1 text-lg text-white"
                         >
                             Stall {{ store.stall }}
                         </p>
-                        <h1 class="sign mt-3 text-4xl md:text-6xl">
+                        <h1 class="heading mt-3 text-4xl md:text-6xl">
                             {{ store.name }}
                         </h1>
                         <p class="mt-2 text-lg font-semibold">
@@ -131,7 +129,7 @@ const props = defineProps<{
                             <span aria-hidden="true" class="font-semibold">{{
                                 store.rating.average.toFixed(1)
                             }}</span>
-                            <span class="text-board-muted"
+                            <span class="text-muted"
                                 >from {{ store.rating.count }}
                                 {{
                                     store.rating.count === 1
@@ -142,7 +140,7 @@ const props = defineProps<{
                             >
                         </p>
                         <ul
-                            class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-board-muted"
+                            class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-muted"
                         >
                             <li class="flex items-center gap-2">
                                 <MapPin
@@ -207,7 +205,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Share on Facebook"
                                 title="Share on Facebook"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-board text-ink transition-colors hover:bg-board-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="shareTo('facebook')"
                             >
                                 <Facebook class="h-5 w-5" aria-hidden="true" />
@@ -216,7 +214,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Share on X"
                                 title="Share on X"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-board text-ink transition-colors hover:bg-board-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="shareTo('x')"
                             >
                                 <Twitter class="h-5 w-5" aria-hidden="true" />
@@ -225,7 +223,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Copy link for Instagram"
                                 title="Copy link for Instagram"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-board text-ink transition-colors hover:bg-board-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="copyLink"
                             >
                                 <Instagram class="h-5 w-5" aria-hidden="true" />
@@ -234,7 +232,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Copy link for TikTok"
                                 title="Copy link for TikTok"
-                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-board text-ink transition-colors hover:bg-board-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center border-2 border-ink bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="copyLink"
                             >
                                 <svg
@@ -254,10 +252,7 @@ const props = defineProps<{
                                 </svg>
                             </button>
                         </div>
-                        <p
-                            class="min-h-5 text-sm text-board-muted"
-                            role="status"
-                        >
+                        <p class="min-h-5 text-sm text-muted" role="status">
                             {{
                                 copied
                                     ? 'Link copied. Paste it into your post or video.'
@@ -269,7 +264,7 @@ const props = defineProps<{
             </div>
 
             <section aria-labelledby="products-title" class="mt-12">
-                <h2 id="products-title" class="sign text-4xl md:text-5xl">
+                <h2 id="products-title" class="heading text-4xl md:text-5xl">
                     On the boards
                 </h2>
                 <ul
@@ -278,7 +273,7 @@ const props = defineProps<{
                     class="mt-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4"
                 >
                     <li
-                        v-for="(product, i) in products"
+                        v-for="product in products"
                         :key="product.slug"
                         class="lift flex"
                     >
@@ -294,7 +289,6 @@ const props = defineProps<{
                             :image-srcset="product.image_srcset"
                             :rating="product.rating"
                             :icon="categoryIcon(product.category_icon)"
-                            :tone="tones[i % tones.length]"
                         />
                     </li>
                 </ul>

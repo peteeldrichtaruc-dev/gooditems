@@ -48,18 +48,15 @@ const submit = () => {
             >Search {{ $page.props.appName }}</label
         >
         <div
-            class="flex min-w-0 flex-1 items-center gap-2 border-2 border-r-0 border-ink bg-board px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
+            class="flex min-w-0 flex-1 items-center gap-2 border-2 border-r-0 border-ink bg-surface px-3 text-ink focus-within:outline focus-within:outline-focus focus-within:outline-offset-2"
             :class="[
                 size === 'lg' ? 'h-14' : 'h-11',
                 onTarp
-                    ? 'focus-within:outline-sun'
+                    ? 'focus-within:outline-white'
                     : 'focus-within:outline-ink',
             ]"
         >
-            <Search
-                class="h-5 w-5 shrink-0 text-board-muted"
-                aria-hidden="true"
-            />
+            <Search class="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
             <input
                 :id="id"
                 v-model="q"
@@ -68,14 +65,14 @@ const submit = () => {
                 autocomplete="off"
                 enterkeyhint="search"
                 :placeholder="placeholder"
-                class="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-ink placeholder:text-board-muted focus:outline-none focus:ring-0 focus-visible:outline-none"
+                class="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-0 focus-visible:outline-none"
             />
         </div>
         <button
             type="submit"
             :disabled="busy"
             :aria-busy="busy || undefined"
-            class="sign shrink-0 border-2 border-ink bg-sun px-5 text-ink transition-colors hover:bg-sun-deep disabled:cursor-wait"
+            class="heading shrink-0 border-2 border-ink bg-brand px-5 text-white transition-colors hover:bg-brand-deep disabled:cursor-wait"
             :class="size === 'lg' ? 'h-14 text-2xl' : 'h-11 text-xl'"
         >
             <BusyLabel

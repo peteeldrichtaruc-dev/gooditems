@@ -70,8 +70,8 @@ function turnOff() {
     <Head title="Security" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
-            <h1 class="sign text-4xl md:text-5xl">Security</h1>
+        <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
+            <h1 class="heading text-4xl md:text-5xl">Security</h1>
             <p class="mt-3 max-w-prose leading-relaxed">
                 Two-factor sign-in asks for a code from your phone, as well as
                 your password, each time you log in.
@@ -85,10 +85,10 @@ function turnOff() {
 
             <section
                 v-if="recoveryCodes"
-                class="board mt-8 px-4 py-5 md:px-6"
+                class="card mt-8 px-4 py-5 md:px-6"
                 aria-labelledby="recovery-codes-heading"
             >
-                <h2 id="recovery-codes-heading" class="sign text-2xl">
+                <h2 id="recovery-codes-heading" class="heading text-2xl">
                     Save your recovery codes
                 </h2>
                 <p class="mt-2 max-w-prose leading-relaxed">
@@ -106,10 +106,10 @@ function turnOff() {
             <!-- Set-up: not on yet -->
             <section
                 v-if="setup"
-                class="board mt-8 px-4 py-5 md:px-6"
+                class="card mt-8 px-4 py-5 md:px-6"
                 aria-labelledby="setup-heading"
             >
-                <h2 id="setup-heading" class="sign text-2xl">
+                <h2 id="setup-heading" class="heading text-2xl">
                     Turn on two-factor sign-in
                 </h2>
                 <ol class="mt-3 list-decimal space-y-3 pl-5 leading-relaxed">
@@ -133,13 +133,13 @@ function turnOff() {
                             />
                             <div
                                 v-else
-                                class="h-48 w-48 shrink-0 rounded bg-kraft"
+                                class="h-48 w-48 shrink-0 rounded bg-surface"
                                 aria-hidden="true"
                             />
                             <div class="min-w-0">
                                 <p class="text-sm">Setup key</p>
                                 <code
-                                    class="tnum mt-1 block break-all rounded bg-kraft px-3 py-2 text-lg"
+                                    class="tnum mt-1 block break-all rounded bg-surface px-3 py-2 text-lg"
                                     >{{ groupedSecret }}</code
                                 >
                                 <p class="mt-2">
@@ -183,15 +183,15 @@ function turnOff() {
             <!-- On -->
             <section
                 v-else-if="enabled"
-                class="board mt-8 px-4 py-5 md:px-6"
+                class="card mt-8 px-4 py-5 md:px-6"
                 aria-labelledby="on-heading"
             >
                 <h2
                     id="on-heading"
-                    class="sign flex flex-wrap items-center gap-3 text-2xl"
+                    class="heading flex flex-wrap items-center gap-3 text-2xl"
                 >
                     Two-factor sign-in
-                    <Badge tone="sun">On</Badge>
+                    <Badge tone="warning">On</Badge>
                 </h2>
                 <p class="mt-2 leading-relaxed">On since {{ enabledSince }}.</p>
 

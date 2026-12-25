@@ -66,10 +66,12 @@ const countLabel = computed(() => {
     />
 
     <StorefrontLayout>
-        <div class="mx-auto max-w-market px-4 pt-6 md:px-6 md:pt-10">
+        <div class="mx-auto max-w-page px-4 pt-6 md:px-6 md:pt-10">
             <header>
-                <h1 class="sign text-balance text-4xl md:text-6xl">Stalls</h1>
-                <p class="mt-2 max-w-prose text-pretty text-kraft-ink">
+                <h1 class="heading text-balance text-4xl md:text-6xl">
+                    Stalls
+                </h1>
+                <p class="mt-2 max-w-prose text-pretty text-muted">
                     Independent stores from around the Philippines. Our team
                     checks each one before it opens, and every stall packs and
                     ships its own orders.
@@ -80,7 +82,7 @@ const countLabel = computed(() => {
                 v-if="hasStalls"
                 role="search"
                 aria-label="Find a stall"
-                class="board mt-6 grid gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_16rem_auto] md:items-end"
+                class="card mt-6 grid gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_16rem_auto] md:items-end"
                 @submit.prevent="apply"
             >
                 <Field label="Stall name" v-slot="{ control }">
@@ -160,10 +162,10 @@ const countLabel = computed(() => {
                     "
                 >
                     <div
-                        class="board flex w-full flex-col justify-between gap-4 p-5 md:p-6"
+                        class="card flex w-full flex-col justify-between gap-4 p-5 md:p-6"
                     >
                         <div class="flex flex-col gap-2">
-                            <h3 class="sign text-2xl">Want a stall here?</h3>
+                            <h3 class="heading text-2xl">Want a stall here?</h3>
                             <p class="text-base leading-snug">
                                 Our team reviews every application before your
                                 stall opens.
@@ -171,7 +173,7 @@ const countLabel = computed(() => {
                         </div>
                         <Link
                             :href="route('sell')"
-                            class="sign inline-flex h-14 items-center justify-center gap-3 border-2 border-ink bg-sun px-6 text-2xl text-ink transition-colors hover:bg-sun-deep"
+                            class="heading inline-flex h-14 items-center justify-center gap-3 border-2 border-ink bg-brand px-6 text-2xl text-white transition-colors hover:bg-brand-deep"
                         >
                             Apply to sell
                             <ArrowRight class="h-6 w-6" aria-hidden="true" />

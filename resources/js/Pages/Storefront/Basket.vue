@@ -30,8 +30,6 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 const props = defineProps<BasketPageProps>();
 const page = usePage();
 
-const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
-
 // Quantities as shown in the steppers; sent after a short pause so quick
 // taps on + and − become one request.
 const quantities = reactive<Record<string, number>>({});
@@ -118,15 +116,15 @@ const summaryLine = computed(() => {
     <PageMeta title="Your basket" :meta="meta" />
 
     <StorefrontLayout>
-        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
+        <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
             <h1
                 ref="heading"
                 tabindex="-1"
-                class="sign text-5xl focus:outline-none md:text-6xl"
+                class="heading text-5xl focus:outline-none md:text-6xl"
             >
                 Your basket
             </h1>
-            <p v-if="groups.length && totals.count" class="mt-2 text-kraft-ink">
+            <p v-if="groups.length && totals.count" class="mt-2 text-muted">
                 {{ summaryLine }} ·
                 <Price :cents="totals.total_cents" class="font-semibold" />
                 total with shipping
@@ -162,14 +160,14 @@ const summaryLine = computed(() => {
                     <section
                         v-for="group in groups"
                         :key="group.store.slug"
-                        class="board"
+                        class="card"
                         :aria-labelledby="`stall-${group.store.slug}`"
                     >
                         <h2
                             :id="`stall-${group.store.slug}`"
-                            class="flex items-baseline gap-2 bg-ink px-4 py-2 text-board"
+                            class="flex items-baseline gap-2 bg-ink px-4 py-2 text-white"
                         >
-                            <span class="sign shrink-0 text-lg text-sun"
+                            <span class="heading shrink-0 text-lg text-white"
                                 >Stall {{ group.store.stall }}</span
                             >
                             <Link
@@ -178,16 +176,16 @@ const summaryLine = computed(() => {
                                 >{{ group.store.name }}</Link
                             >
                             <span
-                                class="ml-auto hidden shrink-0 text-sm text-board/80 sm:inline"
+                                class="ml-auto hidden shrink-0 text-sm text-white/80 sm:inline"
                                 >Ships from {{ group.store.town }}</span
                             >
                         </h2>
 
                         <ul>
                             <li
-                                v-for="(item, i) in group.items"
+                                v-for="item in group.items"
                                 :key="item.slug"
-                                class="flex flex-wrap gap-x-4 gap-y-3 border-b border-dashed border-board-line p-4"
+                                class="flex flex-wrap gap-x-4 gap-y-3 border-b border-dashed border-line p-4"
                                 :aria-busy="busySlug === item.slug || undefined"
                             >
                                 <Link
@@ -201,7 +199,6 @@ const summaryLine = computed(() => {
                                         :src="item.image_url"
                                         :alt="item.name"
                                         :icon="categoryIcon(item.category_icon)"
-                                        :tone="tones[i % tones.length]"
                                     />
                                 </Link>
 
@@ -213,13 +210,13 @@ const summaryLine = computed(() => {
                                         class="font-semibold leading-snug hover:underline"
                                         >{{ item.name }}</Link
                                     >
-                                    <p class="text-sm text-board-muted">
+                                    <p class="text-sm text-muted">
                                         <Price :cents="item.price_cents" />
                                         each
                                     </p>
                                     <p
                                         v-if="item.problem"
-                                        class="inline-block bg-ink px-2 py-0.5 text-sm font-semibold text-board"
+                                        class="inline-block bg-ink px-2 py-0.5 text-sm font-semibold text-white"
                                     >
                                         {{ item.problem }}
                                     </p>
@@ -246,7 +243,7 @@ const summaryLine = computed(() => {
                                     </span>
                                     <button
                                         type="button"
-                                        class="inline-flex h-11 min-w-11 items-center justify-center gap-2 px-1 font-semibold text-board-muted hover:text-ink disabled:opacity-50"
+                                        class="inline-flex h-11 min-w-11 items-center justify-center gap-2 px-1 font-semibold text-muted hover:text-ink disabled:opacity-50"
                                         :disabled="busySlug !== null"
                                         @click="remove(item)"
                                     >
@@ -280,7 +277,7 @@ const summaryLine = computed(() => {
                                 <p
                                     v-if="lineError && lastSlug === item.slug"
                                     role="alert"
-                                    class="basis-full font-semibold text-price sm:pl-24"
+                                    class="basis-full font-semibold text-danger sm:pl-24"
                                 >
                                     {{ lineError }}
                                 </p>
@@ -299,9 +296,7 @@ const summaryLine = computed(() => {
                                 <dt>Items</dt>
                                 <dd><Price :cents="group.subtotal_cents" /></dd>
                             </div>
-                            <div
-                                class="flex justify-between gap-4 text-board-muted"
-                            >
+                            <div class="flex justify-between gap-4 text-muted">
                                 <dt>
                                     Shipping from {{ group.store.name }}, one
                                     fee for the lot
@@ -317,7 +312,7 @@ const summaryLine = computed(() => {
                                 </dd>
                             </div>
                             <div
-                                class="flex justify-between gap-4 border-t border-dashed border-board-line pt-2 font-semibold"
+                                class="flex justify-between gap-4 border-t border-dashed border-line pt-2 font-semibold"
                             >
                                 <dt>Stall subtotal (incl. shipping)</dt>
                                 <dd>
@@ -332,7 +327,7 @@ const summaryLine = computed(() => {
                         </dl>
                         <p
                             v-if="group.subtotal_cents > 0 && !group.cod"
-                            class="flex items-start gap-2 border-t border-dashed border-board-line px-4 py-3 text-sm leading-relaxed"
+                            class="flex items-start gap-2 border-t border-dashed border-line px-4 py-3 text-sm leading-relaxed"
                         >
                             <CreditCard
                                 class="mt-0.5 h-4 w-4 shrink-0"
@@ -349,12 +344,12 @@ const summaryLine = computed(() => {
 
                 <!-- The total, paid once. -->
                 <aside
-                    class="board lg:sticky lg:top-6"
+                    class="card lg:sticky lg:top-6"
                     aria-labelledby="total-title"
                 >
                     <h2
                         id="total-title"
-                        class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                        class="heading border-b-2 border-ink px-4 py-3 text-2xl"
                     >
                         Total
                     </h2>
@@ -371,13 +366,13 @@ const summaryLine = computed(() => {
                             <dd><Price :cents="totals.shipping_cents" /></dd>
                         </div>
                         <div
-                            class="flex items-baseline justify-between gap-4 border-t border-dashed border-board-line pt-3"
+                            class="flex items-baseline justify-between gap-4 border-t border-dashed border-line pt-3"
                         >
-                            <dt class="sign text-2xl">Total</dt>
+                            <dt class="heading text-2xl">Total</dt>
                             <dd>
                                 <Price
                                     :cents="totals.total_cents"
-                                    class="font-sign text-3xl font-extrabold text-price"
+                                    class="text-3xl font-extrabold text-ink"
                                 />
                             </dd>
                         </div>
@@ -391,7 +386,7 @@ const summaryLine = computed(() => {
                         >
                         <p v-else class="flex items-start gap-2">
                             <CircleAlert
-                                class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                                class="mt-0.5 h-5 w-5 shrink-0 text-danger"
                                 aria-hidden="true"
                             />
                             <span>
@@ -400,7 +395,7 @@ const summaryLine = computed(() => {
                                 can’t be bought to check out.
                             </span>
                         </p>
-                        <p class="text-sm leading-relaxed text-board-muted">
+                        <p class="text-sm leading-relaxed text-muted">
                             One checkout for every stall. With Cash on Delivery,
                             you pay each stall’s parcel when it arrives. All
                             shipping fees are already included—no surprises at

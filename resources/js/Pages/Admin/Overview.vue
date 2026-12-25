@@ -164,7 +164,7 @@ const waiting = computed(() => {
 
     <DashboardLayout area="admin" title="Overview">
         <div class="max-w-5xl space-y-10">
-            <p v-if="user" class="text-board-muted">
+            <p v-if="user" class="text-muted">
                 Signed in as
                 <span class="font-semibold text-ink">{{ user.name }}</span>
                 · {{ user.role_label }}
@@ -178,17 +178,17 @@ const waiting = computed(() => {
                     <li v-for="item in waiting" :key="item.href">
                         <Link
                             :href="item.href"
-                            class="flex items-center gap-4 border border-board-line px-5 py-4 transition-colors duration-feedback ease-market hover:bg-board-line/50"
+                            class="flex items-center gap-4 border border-line px-5 py-4 transition-colors duration-feedback ease-ui hover:bg-tile"
                         >
                             <span
-                                class="tnum min-w-8 bg-sun px-2 py-1 text-center text-lg font-semibold"
+                                class="tnum min-w-8 bg-brand px-2 py-1 text-center text-lg font-semibold"
                                 >{{ item.count }}</span
                             >
                             <span class="flex-1">
                                 <span class="block font-semibold">{{
                                     item.title
                                 }}</span>
-                                <span class="block text-board-muted">
+                                <span class="block text-muted">
                                     <template
                                         v-if="
                                             payouts &&
@@ -209,16 +209,16 @@ const waiting = computed(() => {
                 </ul>
                 <div
                     v-else
-                    class="flex items-start gap-4 border border-board-line px-5 py-6"
+                    class="flex items-start gap-4 border border-line px-5 py-6"
                 >
                     <Inbox
-                        class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                        class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                         stroke-width="1.75"
                         aria-hidden="true"
                     />
                     <div class="space-y-1">
                         <p class="font-semibold">Nothing waiting</p>
-                        <p class="max-w-prose text-board-muted">
+                        <p class="max-w-prose text-muted">
                             New store applications<template v-if="payouts">
                                 and payout requests</template
                             >
@@ -236,7 +236,7 @@ const waiting = computed(() => {
                         <h2 id="period-heading" class="text-lg font-semibold">
                             {{ rangeLabel }}
                         </h2>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{ period.from }} to {{ period.to }}, Manila time
                         </p>
                     </div>
@@ -261,7 +261,7 @@ const waiting = computed(() => {
                                     :class="
                                         range === r.key
                                             ? 'border-ink text-ink'
-                                            : 'border-transparent text-board-muted hover:text-ink'
+                                            : 'border-transparent text-muted hover:text-ink'
                                     "
                                     :aria-current="
                                         range === r.key ? 'page' : undefined
@@ -287,7 +287,7 @@ const waiting = computed(() => {
                     <div v-if="group.figures.length" class="space-y-3">
                         <h3 class="font-semibold">{{ group.title }}</h3>
                         <dl
-                            class="grid border-l border-t border-board-line sm:grid-cols-2 lg:grid-cols-4"
+                            class="grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-4"
                             :class="
                                 group.key === 'moderation'
                                     ? 'grid-cols-2'
@@ -297,9 +297,9 @@ const waiting = computed(() => {
                             <div
                                 v-for="f in group.figures"
                                 :key="f.label"
-                                class="space-y-1 border-b border-r border-board-line bg-board px-4 py-4"
+                                class="space-y-1 border-b border-r border-line bg-surface px-4 py-4"
                             >
-                                <dt class="text-sm text-board-muted">
+                                <dt class="text-sm text-muted">
                                     <Link
                                         v-if="f.href"
                                         :href="f.href"
@@ -316,7 +316,7 @@ const waiting = computed(() => {
                                 </dd>
                                 <dd
                                     v-if="f.compared"
-                                    class="flex items-start gap-1 text-sm text-board-muted"
+                                    class="flex items-start gap-1 text-sm text-muted"
                                 >
                                     <ArrowUp
                                         v-if="
@@ -336,10 +336,7 @@ const waiting = computed(() => {
                                         change(f.compared, f.money).text
                                     }}</span>
                                 </dd>
-                                <dd
-                                    v-if="f.note"
-                                    class="text-sm text-board-muted"
-                                >
+                                <dd v-if="f.note" class="text-sm text-muted">
                                     {{ f.note }}
                                 </dd>
                             </div>
@@ -367,7 +364,7 @@ const waiting = computed(() => {
                 <h2 id="role-heading" class="text-lg font-semibold">
                     What your role covers
                 </h2>
-                <p class="flex max-w-prose gap-2 text-board-muted">
+                <p class="flex max-w-prose gap-2 text-muted">
                     <Check
                         class="mt-0.5 h-5 w-5 shrink-0 text-ink"
                         aria-hidden="true"

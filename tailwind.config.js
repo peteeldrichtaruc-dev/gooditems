@@ -14,55 +14,47 @@ export default {
     theme: {
         extend: {
             colors: {
-                // Sunday market palette. See DESIGN.md.
-                kraft: {
-                    DEFAULT: '#C9A36B', // page ground
-                    deep: '#A9824A', // dividers on kraft
-                    ink: '#3F311C', // secondary text on kraft
+                // See DESIGN.md › Colors.
+                brand: {
+                    DEFAULT: '#0B3D2E', // primary action, top bar, footer
+                    deep: '#072A20', // hover on brand
+                    soft: '#E7F0EC', // selected and hovered rows on white
+                    mist: '#C7DCD2', // secondary text on brand
                 },
-                tarp: {
-                    DEFAULT: '#1D4E89', // awning, header, footer, seller band
-                    deep: '#163C6A', // hover on tarp
-                    soft: '#D5E0EE', // text-adjacent tint on tarp
+                surface: '#FFFFFF', // page, cards, inputs
+                tile: '#F5F6F5', // image, category and table-head tiles
+                promo: '#FCF1E6', // hero band
+                ink: '#111827', // text and prices
+                muted: '#5F6B66', // secondary text and placeholders
+                line: {
+                    DEFAULT: '#E3E7E5', // hairlines
+                    strong: '#D5DAD7',
                 },
-                sun: {
-                    DEFAULT: '#F2C230', // primary action
-                    deep: '#D9A916', // primary action hover
+                control: '#7C8681', // input borders (3:1+ on white)
+                rating: '#15803D', // stars
+                warning: {
+                    DEFAULT: '#92400E', // low stock, needs attention
+                    soft: '#FEF3C7',
                 },
-                board: {
-                    DEFAULT: '#FBF8F1', // price-tag boards, inputs
-                    muted: '#6D6658', // secondary text, placeholders on board
-                    line: '#E4DCCB', // hairlines inside a board
-                },
-                ink: '#1B1B1B',
-                // Data marks on board (dashboard charts). Tarp lightened into the
-                // chart lightness band; 3:1+ on board. See DESIGN.md › Charts.
-                chart: '#2F64A8',
-                price: '#B3261E',
+                danger: '#B3261E', // errors only
+                // Data marks (dashboard charts). 3:1+ on white.
+                chart: '#1F7A5A',
             },
             fontFamily: {
-                sans: ['Barlow', ...defaultTheme.fontFamily.sans],
-                sign: ['"Barlow Condensed"', 'Barlow', ...defaultTheme.fontFamily.sans],
-            },
-            lineHeight: {
-                sign: '0.95',
-            },
-            letterSpacing: {
-                sign: '0.01em',
-                label: '0.08em',
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
             },
             outlineWidth: {
                 focus: '3px',
             },
             boxShadow: {
-                lift: '0 8px 20px -8px rgb(27 27 27 / 0.45)',
+                lift: '0 12px 24px -12px rgb(17 24 39 / 0.22)',
             },
             maxWidth: {
-                market: '80rem',
+                page: '80rem',
             },
             // Motion tokens. See DESIGN.md › Motion.
             transitionTimingFunction: {
-                market: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                ui: 'cubic-bezier(0.16, 1, 0.3, 1)',
             },
             transitionDuration: {
                 feedback: '150ms',

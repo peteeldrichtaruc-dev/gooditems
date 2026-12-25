@@ -67,9 +67,9 @@ function requestPayout() {
     });
 }
 
-const payoutTone: Record<PayoutRow['status'], 'sun' | 'tarp' | 'ink'> = {
-    requested: 'sun',
-    paid: 'tarp',
+const payoutTone: Record<PayoutRow['status'], 'warning' | 'brand' | 'ink'> = {
+    requested: 'warning',
+    paid: 'brand',
     declined: 'ink',
 };
 
@@ -95,10 +95,10 @@ const columns: Column[] = [
 
 const states: Record<
     EarningsRow['state'],
-    { label: string; tone: 'tarp' | 'sun' | 'neutral' | 'ink' }
+    { label: string; tone: 'brand' | 'warning' | 'neutral' | 'ink' }
 > = {
-    available: { label: 'Available', tone: 'tarp' },
-    pending: { label: 'Pending delivery', tone: 'sun' },
+    available: { label: 'Available', tone: 'brand' },
+    pending: { label: 'Pending delivery', tone: 'warning' },
     cod_owed: { label: 'Commission owed', tone: 'ink' },
     cod_pending: { label: 'On its way', tone: 'neutral' },
 };
@@ -113,12 +113,10 @@ const states: Record<
             <section aria-labelledby="balance-heading" class="space-y-3">
                 <h2 id="balance-heading" class="sr-only">Your balance</h2>
                 <dl
-                    class="grid border border-board-line sm:grid-cols-3 sm:divide-x sm:divide-board-line"
+                    class="grid border border-line sm:grid-cols-3 sm:divide-x sm:divide-line"
                 >
-                    <div
-                        class="border-b border-board-line px-5 py-4 sm:border-b-0"
-                    >
-                        <dt class="text-board-muted">
+                    <div class="border-b border-line px-5 py-4 sm:border-b-0">
+                        <dt class="text-muted">
                             {{
                                 owes
                                     ? 'You owe Gooditems'
@@ -127,27 +125,25 @@ const states: Record<
                         </dt>
                         <dd
                             class="tnum text-3xl font-semibold"
-                            :class="owes ? 'text-price' : ''"
+                            :class="owes ? 'text-danger' : ''"
                         >
                             <Price :cents="Math.abs(summary.balance_cents)" />
                         </dd>
                     </div>
-                    <div
-                        class="border-b border-board-line px-5 py-4 sm:border-b-0"
-                    >
-                        <dt class="text-board-muted">Pending delivery</dt>
+                    <div class="border-b border-line px-5 py-4 sm:border-b-0">
+                        <dt class="text-muted">Pending delivery</dt>
                         <dd class="tnum text-2xl font-semibold">
                             <Price :cents="summary.pending_cents" />
                         </dd>
                     </div>
                     <div class="px-5 py-4">
-                        <dt class="text-board-muted">Paid out</dt>
+                        <dt class="text-muted">Paid out</dt>
                         <dd class="tnum text-2xl font-semibold">
                             <Price :cents="summary.paid_out_cents" />
                         </dd>
                         <p
                             v-if="summary.requested_cents > 0"
-                            class="text-sm text-board-muted"
+                            class="text-sm text-muted"
                         >
                             Plus <Price :cents="summary.requested_cents" />
                             requested
@@ -158,7 +154,7 @@ const states: Record<
                 <div class="space-y-2 text-sm leading-relaxed">
                     <p class="flex items-start gap-2">
                         <CreditCard
-                            class="mt-0.5 h-4 w-4 shrink-0 text-board-muted"
+                            class="mt-0.5 h-4 w-4 shrink-0 text-muted"
                             aria-hidden="true"
                         />
                         <span
@@ -170,7 +166,7 @@ const states: Record<
                     </p>
                     <p class="flex items-start gap-2">
                         <Banknote
-                            class="mt-0.5 h-4 w-4 shrink-0 text-board-muted"
+                            class="mt-0.5 h-4 w-4 shrink-0 text-muted"
                             aria-hidden="true"
                         />
                         <span
@@ -225,7 +221,7 @@ const states: Record<
                 >
                     <li
                         v-if="settle.gcash"
-                        class="flex items-start gap-3 bg-board-line/40 px-4 py-3"
+                        class="flex items-start gap-3 bg-tile px-4 py-3"
                     >
                         <Smartphone
                             class="mt-0.5 h-5 w-5 shrink-0"
@@ -236,14 +232,14 @@ const states: Record<
                             <p class="tnum text-lg">
                                 {{ settle.gcash.number }}
                             </p>
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 {{ settle.gcash.name }}
                             </p>
                         </div>
                     </li>
                     <li
                         v-if="settle.bank"
-                        class="flex items-start gap-3 bg-board-line/40 px-4 py-3"
+                        class="flex items-start gap-3 bg-tile px-4 py-3"
                     >
                         <Landmark
                             class="mt-0.5 h-5 w-5 shrink-0"
@@ -254,7 +250,7 @@ const states: Record<
                             <p class="tnum text-lg">
                                 {{ settle.bank.number }}
                             </p>
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 {{ settle.bank.name }}
                             </p>
                         </div>
@@ -285,7 +281,7 @@ const states: Record<
             <!-- Where payouts go. -->
             <section
                 aria-labelledby="account-heading"
-                class="flex flex-wrap items-center justify-between gap-4 border border-board-line px-5 py-4"
+                class="flex flex-wrap items-center justify-between gap-4 border border-line px-5 py-4"
             >
                 <div class="flex items-start gap-3">
                     <component
@@ -300,7 +296,7 @@ const states: Record<
                         <p v-if="account">
                             {{ account.label }} · {{ account.account_name }}
                         </p>
-                        <p v-else class="text-board-muted">
+                        <p v-else class="text-muted">
                             Add a bank account or GCash number so we can pay
                             you.
                         </p>
@@ -308,7 +304,7 @@ const states: Record<
                 </div>
                 <Link
                     :href="route('vendor.earnings.account.edit')"
-                    class="inline-flex h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-board-line/50"
+                    class="inline-flex h-11 items-center border-2 border-ink px-4 font-semibold hover:bg-tile"
                     >{{ account ? 'Change' : 'Add payout account' }}</Link
                 >
             </section>
@@ -321,7 +317,7 @@ const states: Record<
 
                 <form
                     v-if="payout.blocked === null"
-                    class="flex flex-wrap items-end gap-3 border border-board-line px-5 py-4"
+                    class="flex flex-wrap items-end gap-3 border border-line px-5 py-4"
                     novalidate
                     @submit.prevent="requestPayout"
                 >
@@ -352,10 +348,7 @@ const states: Record<
                         >Request payout</Button
                     >
                 </form>
-                <p
-                    v-else
-                    class="border border-board-line px-5 py-4 text-board-muted"
-                >
+                <p v-else class="border border-line px-5 py-4 text-muted">
                     <template v-if="payout.blocked === 'open'">
                         Your payout of
                         <Price
@@ -376,7 +369,7 @@ const states: Record<
 
                 <ul
                     v-if="payout.history.length"
-                    class="divide-y divide-board-line border-y border-board-line"
+                    class="divide-y divide-line border-y border-line"
                     aria-label="Your payouts"
                 >
                     <li
@@ -393,7 +386,7 @@ const states: Record<
                                 row.status_label
                             }}</Badge>
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             To {{ row.account }} · asked
                             {{ manilaDate(row.requested_at) }}
                             <template v-if="row.status === 'paid'">
@@ -413,7 +406,7 @@ const states: Record<
                 <div v-if="settlements.length" class="space-y-2">
                     <h3 class="font-semibold">What you’ve paid us</h3>
                     <ul
-                        class="divide-y divide-board-line border-y border-board-line"
+                        class="divide-y divide-line border-y border-line"
                         aria-label="What you’ve paid us"
                     >
                         <li
@@ -427,11 +420,11 @@ const states: Record<
                                     class="font-semibold"
                                     :class="row.voided ? 'line-through' : ''"
                                 />
-                                <Badge :tone="row.voided ? 'ink' : 'tarp'">{{
+                                <Badge :tone="row.voided ? 'ink' : 'brand'">{{
                                     row.voided ? 'Doesn’t count' : 'Received'
                                 }}</Badge>
                             </p>
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 By {{ row.method }} · received
                                 {{ manilaDate(row.received_on) }} · reference
                                 <span class="tnum text-ink">{{
@@ -456,16 +449,14 @@ const states: Record<
                     <h2 id="refunds-heading" class="text-lg font-semibold">
                         Refunds
                     </h2>
-                    <p class="max-w-prose text-sm text-board-muted">
+                    <p class="max-w-prose text-sm text-muted">
                         Refunds after a problem report come off your earnings,
                         and the commission on them comes back to you. On Cash on
                         Delivery parcels you sent the refund yourself, so only
                         the commission comes back, as less owed.
                     </p>
                 </div>
-                <ul
-                    class="divide-y divide-board-line border-y border-board-line"
-                >
+                <ul class="divide-y divide-line border-y border-line">
                     <li
                         v-for="refund in refunds"
                         :key="refund.id"
@@ -486,7 +477,7 @@ const states: Record<
                             <span v-else class="tnum font-semibold">{{
                                 refund.parcel
                             }}</span>
-                            <span class="block text-sm text-board-muted"
+                            <span class="block text-sm text-muted"
                                 >{{ manilaDate(refund.created_at) }} ·
                                 {{
                                     refund.online
@@ -510,8 +501,7 @@ const states: Record<
                                 >+<Price
                                     :cents="refund.commission_returned_cents"
                             /></template>
-                            <span
-                                class="block text-sm font-normal text-board-muted"
+                            <span class="block text-sm font-normal text-muted"
                                 ><Price :cents="refund.amount_cents" />
                                 refunded</span
                             >
@@ -526,7 +516,7 @@ const states: Record<
                     <h2 id="parcels-heading" class="text-lg font-semibold">
                         Parcel by parcel
                     </h2>
-                    <p class="text-sm text-board-muted">
+                    <p class="text-sm text-muted">
                         Commission is {{ rate }} of the items on new orders;
                         each parcel keeps the rate it was placed at. Shipping is
                         all yours. Cancelled parcels aren’t listed.
@@ -547,7 +537,7 @@ const states: Record<
                                 :class="
                                     tab === t.key
                                         ? 'border-ink text-ink'
-                                        : 'border-transparent text-board-muted hover:text-ink'
+                                        : 'border-transparent text-muted hover:text-ink'
                                 "
                                 :aria-current="
                                     tab === t.key ? 'page' : undefined
@@ -570,7 +560,7 @@ const states: Record<
                             class="tnum font-semibold underline-offset-4 hover:underline"
                             >{{ row.number }}</Link
                         >
-                        <span class="block text-sm text-board-muted">{{
+                        <span class="block text-sm text-muted">{{
                             manilaDate(row.placed_at)
                         }}</span>
                         <span class="mt-1 block">
@@ -578,7 +568,7 @@ const states: Record<
                                 states[row.state].label
                             }}</Badge>
                         </span>
-                        <span class="block text-sm text-board-muted sm:hidden"
+                        <span class="block text-sm text-muted sm:hidden"
                             >{{ row.online ? 'Online' : 'Cash' }} ·
                             <Price :cents="row.total_cents" /> sale · −<Price
                                 :cents="row.commission_cents"
@@ -591,7 +581,7 @@ const states: Record<
                         <Price :cents="row.total_cents" />
                     </template>
                     <template #cell-commission="{ row }">
-                        <span class="text-board-muted"
+                        <span class="text-muted"
                             >−<Price :cents="row.commission_cents"
                         /></span>
                     </template>

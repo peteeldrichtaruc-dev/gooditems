@@ -127,8 +127,6 @@ const parcelPayLabel = (sub: OrderDetail['sub_orders'][number]) => {
         ? 'Paid on delivery'
         : 'Pay when this parcel arrives';
 };
-
-const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
 const parcels = computed(() => props.order.sub_orders.length);
 
 const progressFor = (sub: OrderDetail['sub_orders'][number]) =>
@@ -146,29 +144,28 @@ onMounted(() => {
     <Head :title="placed ? 'Order placed' : `Order ${order.number}`" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
+        <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
             <Link
                 :href="route('account.orders.index')"
-                class="text-link text-kraft-ink"
+                class="text-link text-muted"
                 >Your orders</Link
             >
 
             <!-- Right after placing: the thank-you board. -->
             <section
                 v-if="placed"
-                class="board mt-4"
+                class="card mt-4"
                 aria-labelledby="placed-title"
             >
-                <div class="awning" aria-hidden="true" />
                 <div class="space-y-3 px-4 py-5 md:px-6">
                     <h1
                         id="placed-title"
                         ref="heading"
                         tabindex="-1"
-                        class="sign flex items-center gap-3 text-4xl focus:outline-none md:text-5xl"
+                        class="heading flex items-center gap-3 text-4xl focus:outline-none md:text-5xl"
                     >
                         <CircleCheck
-                            class="h-8 w-8 shrink-0 text-tarp md:h-10 md:w-10"
+                            class="h-8 w-8 shrink-0 text-brand md:h-10 md:w-10"
                             aria-hidden="true"
                         />
                         Your order is placed
@@ -176,7 +173,7 @@ onMounted(() => {
                     <p class="text-lg">
                         Order
                         <span
-                            class="inline-flex flex-wrap items-center gap-2 bg-board-line px-2 py-0.5"
+                            class="inline-flex flex-wrap items-center gap-2 bg-tile px-2 py-0.5"
                         >
                             <span class="tnum font-semibold">{{
                                 order.number
@@ -236,7 +233,7 @@ onMounted(() => {
                 v-if="
                     order.awaiting_payment || order.payment_status === 'failed'
                 "
-                class="board mt-4"
+                class="card mt-4"
                 aria-labelledby="pay-title"
             >
                 <div aria-live="polite" class="space-y-3 px-4 py-5 md:px-6">
@@ -245,10 +242,10 @@ onMounted(() => {
                             id="pay-title"
                             ref="heading"
                             tabindex="-1"
-                            class="sign flex items-center gap-3 text-3xl focus:outline-none md:text-4xl"
+                            class="heading flex items-center gap-3 text-3xl focus:outline-none md:text-4xl"
                         >
                             <LoaderCircle
-                                class="h-7 w-7 shrink-0 text-tarp motion-safe:animate-spin"
+                                class="h-7 w-7 shrink-0 text-brand motion-safe:animate-spin"
                                 aria-hidden="true"
                             />
                             Confirming your payment…
@@ -263,10 +260,10 @@ onMounted(() => {
                     <template v-else-if="order.awaiting_payment && timedOut">
                         <h1
                             id="pay-title"
-                            class="sign flex items-center gap-3 text-3xl md:text-4xl"
+                            class="heading flex items-center gap-3 text-3xl md:text-4xl"
                         >
                             <Clock
-                                class="h-7 w-7 shrink-0 text-kraft-ink"
+                                class="h-7 w-7 shrink-0 text-muted"
                                 aria-hidden="true"
                             />
                             Still waiting for PayMongo
@@ -288,10 +285,10 @@ onMounted(() => {
                     <template v-else-if="order.awaiting_payment">
                         <h1
                             id="pay-title"
-                            class="sign flex items-center gap-3 text-3xl md:text-4xl"
+                            class="heading flex items-center gap-3 text-3xl md:text-4xl"
                         >
                             <CreditCard
-                                class="h-7 w-7 shrink-0 text-kraft-ink"
+                                class="h-7 w-7 shrink-0 text-muted"
                                 aria-hidden="true"
                             />
                             {{
@@ -331,10 +328,10 @@ onMounted(() => {
                     <template v-else>
                         <h1
                             id="pay-title"
-                            class="sign flex items-center gap-3 text-3xl md:text-4xl"
+                            class="heading flex items-center gap-3 text-3xl md:text-4xl"
                         >
                             <CircleX
-                                class="h-7 w-7 shrink-0 text-price"
+                                class="h-7 w-7 shrink-0 text-danger"
                                 aria-hidden="true"
                             />
                             Not paid in time
@@ -379,12 +376,12 @@ onMounted(() => {
                             ? 'p'
                             : 'h1'
                     "
-                    class="sign"
+                    class="heading"
                     :class="placed ? 'text-3xl' : 'text-4xl md:text-5xl'"
                 >
                     Order <span class="tnum">{{ order.number }}</span>
                 </component>
-                <p class="text-kraft-ink">
+                <p class="text-muted">
                     Placed {{ order.placed_at }} · {{ order.payment }}
                 </p>
             </div>
@@ -396,7 +393,7 @@ onMounted(() => {
                     <section
                         v-for="sub in order.sub_orders"
                         :key="sub.number"
-                        class="board"
+                        class="card"
                         :aria-labelledby="`parcel-${sub.number}`"
                     >
                         <div
@@ -405,7 +402,7 @@ onMounted(() => {
                             <div class="min-w-0">
                                 <h3
                                     :id="`parcel-${sub.number}`"
-                                    class="sign text-xl"
+                                    class="heading text-xl"
                                 >
                                     <Link
                                         :href="
@@ -415,7 +412,7 @@ onMounted(() => {
                                         >{{ sub.store.name }}</Link
                                     >
                                 </h3>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     <span class="tnum">{{
                                         sub.number
                                     }}</span><template v-if="sub.store.stall">
@@ -428,7 +425,7 @@ onMounted(() => {
                             }}</Badge>
                         </div>
                         <div
-                            class="space-y-3 border-b border-dashed border-board-line px-4 py-3"
+                            class="space-y-3 border-b border-dashed border-line px-4 py-3"
                         >
                             <ol
                                 class="grid gap-2 text-sm"
@@ -447,10 +444,10 @@ onMounted(() => {
                                     class="border-t-4 pt-1.5"
                                     :class="
                                         step.step === 'cancelled'
-                                            ? 'border-board-muted'
+                                            ? 'border-control'
                                             : step.at
-                                              ? 'border-tarp'
-                                              : 'border-board-line text-board-muted'
+                                              ? 'border-brand'
+                                              : 'border-line text-muted'
                                     "
                                 >
                                     <span class="block font-semibold">{{
@@ -512,7 +509,7 @@ onMounted(() => {
                                         sub.cancel_reason &&
                                         order.payment_status !== 'failed'
                                     "
-                                    class="whitespace-pre-line text-board-muted"
+                                    class="whitespace-pre-line text-muted"
                                 >
                                     “{{ sub.cancel_reason }}”
                                 </p>
@@ -546,20 +543,20 @@ onMounted(() => {
                                     aria-hidden="true"
                                 />
                                 Report a problem
-                                <span class="font-normal text-board-muted"
+                                <span class="font-normal text-muted"
                                     >· until {{ sub.report_until }}</span
                                 >
                             </Link>
                             <Link
                                 v-if="sub.can_report || sub.problem"
                                 :href="route('legal.refunds')"
-                                class="inline-flex min-h-11 items-center text-sm text-board-muted underline underline-offset-4 hover:text-ink"
+                                class="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-ink"
                                 >How returns and refunds work</Link
                             >
                         </div>
-                        <ul class="divide-y divide-dashed divide-board-line">
+                        <ul class="divide-y divide-dashed divide-line">
                             <li
-                                v-for="(item, i) in sub.items"
+                                v-for="item in sub.items"
                                 :key="item.id"
                                 class="flex items-center gap-3 px-4 py-3"
                             >
@@ -568,7 +565,6 @@ onMounted(() => {
                                         :src="item.image_url"
                                         :alt="item.name"
                                         :icon="categoryIcon(item.category_icon)"
-                                        :tone="tones[i % tones.length]"
                                     />
                                 </div>
                                 <div class="min-w-0 flex-1">
@@ -586,7 +582,7 @@ onMounted(() => {
                                     >
                                         {{ item.name }}
                                     </p>
-                                    <p class="text-sm text-board-muted">
+                                    <p class="text-sm text-muted">
                                         {{ item.quantity }} ×
                                         <Price :cents="item.unit_price_cents" />
                                     </p>
@@ -655,10 +651,10 @@ onMounted(() => {
 
                 <!-- Delivery and the total. -->
                 <aside class="space-y-5 lg:sticky lg:top-6">
-                    <section class="board" aria-labelledby="deliver-title">
+                    <section class="card" aria-labelledby="deliver-title">
                         <h2
                             id="deliver-title"
-                            class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                            class="heading border-b-2 border-ink px-4 py-3 text-2xl"
                         >
                             Delivering to
                         </h2>
@@ -668,7 +664,7 @@ onMounted(() => {
                             </p>
                             <p class="flex items-center gap-2">
                                 <Phone
-                                    class="h-4 w-4 shrink-0 text-board-muted"
+                                    class="h-4 w-4 shrink-0 text-muted"
                                     aria-hidden="true"
                                 />
                                 <span class="sr-only">Mobile: </span>
@@ -680,7 +676,7 @@ onMounted(() => {
                                 class="flex items-start gap-2 not-italic leading-relaxed"
                             >
                                 <MapPin
-                                    class="mt-1 h-4 w-4 shrink-0 text-board-muted"
+                                    class="mt-1 h-4 w-4 shrink-0 text-muted"
                                     aria-hidden="true"
                                 />
                                 <span>
@@ -690,7 +686,7 @@ onMounted(() => {
                                         class="block"
                                         >{{ line }}</span
                                     >
-                                    <span class="mt-1 block text-board-muted">{{
+                                    <span class="mt-1 block text-muted">{{
                                         order.delivery.region
                                     }}</span>
                                 </span>
@@ -698,10 +694,10 @@ onMounted(() => {
                         </div>
                     </section>
 
-                    <section class="board" aria-labelledby="total-title">
+                    <section class="card" aria-labelledby="total-title">
                         <h2
                             id="total-title"
-                            class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                            class="heading border-b-2 border-ink px-4 py-3 text-2xl"
                         >
                             Total
                         </h2>
@@ -720,19 +716,19 @@ onMounted(() => {
                                 </dd>
                             </div>
                             <div
-                                class="flex items-baseline justify-between gap-4 border-t border-dashed border-board-line pt-3"
+                                class="flex items-baseline justify-between gap-4 border-t border-dashed border-line pt-3"
                             >
-                                <dt class="sign text-2xl">Total</dt>
+                                <dt class="heading text-2xl">Total</dt>
                                 <dd>
                                     <Price
                                         :cents="order.total_cents"
-                                        class="font-sign text-3xl font-extrabold text-price"
+                                        class="text-3xl font-extrabold text-ink"
                                     />
                                 </dd>
                             </div>
                         </dl>
                         <p
-                            class="border-t-2 border-ink px-4 py-3 text-sm leading-relaxed text-board-muted"
+                            class="border-t-2 border-ink px-4 py-3 text-sm leading-relaxed text-muted"
                         >
                             <template v-if="online"
                                 >{{ order.payment

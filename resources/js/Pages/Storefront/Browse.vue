@@ -20,8 +20,6 @@ import { computed, reactive, ref, watch } from 'vue';
  */
 const props = defineProps<BrowsePageProps>();
 
-const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
-
 const form = reactive({
     min: props.filters.min ?? '',
     max: props.filters.max ?? '',
@@ -169,10 +167,10 @@ const sorts = [
     />
 
     <StorefrontLayout>
-        <div class="mx-auto max-w-market px-4 pt-4 md:px-6 md:pt-8">
+        <div class="mx-auto max-w-page px-4 pt-4 md:px-6 md:pt-8">
             <nav v-if="category" aria-label="Breadcrumb">
                 <ol
-                    class="flex flex-wrap items-center gap-1 text-sm text-kraft-ink"
+                    class="flex flex-wrap items-center gap-1 text-sm text-muted"
                 >
                     <li>
                         <Link
@@ -201,13 +199,13 @@ const sorts = [
             </nav>
 
             <header class="mt-3">
-                <h1 class="sign text-balance text-4xl md:text-6xl">
+                <h1 class="heading text-balance text-4xl md:text-6xl">
                     {{ title }}
                 </h1>
-                <p v-if="filters.q && category" class="mt-1 text-kraft-ink">
+                <p v-if="filters.q && category" class="mt-1 text-muted">
                     in {{ category.name }}
                 </p>
-                <p v-else-if="category?.blurb" class="mt-1 text-kraft-ink">
+                <p v-else-if="category?.blurb" class="mt-1 text-muted">
                     {{ category.blurb }}
                 </p>
                 <p class="mt-2 font-semibold" aria-live="polite">
@@ -233,8 +231,8 @@ const sorts = [
                             class="inline-flex h-11 items-center border-2 border-ink px-3 font-semibold"
                             :class="
                                 category?.slug === aisle.slug
-                                    ? 'bg-ink text-board'
-                                    : 'bg-board hover:bg-sun/40'
+                                    ? 'bg-ink text-white'
+                                    : 'bg-surface hover:bg-brand-soft'
                             "
                             :aria-current="
                                 category?.slug === aisle.slug
@@ -259,8 +257,8 @@ const sorts = [
                             class="inline-flex h-11 items-center border-2 border-ink px-3 font-semibold"
                             :class="
                                 category?.slug === child.slug
-                                    ? 'bg-ink text-board'
-                                    : 'bg-board hover:bg-sun/40'
+                                    ? 'bg-ink text-white'
+                                    : 'bg-surface hover:bg-brand-soft'
                             "
                             :aria-current="
                                 category?.slug === child.slug
@@ -280,7 +278,7 @@ const sorts = [
                 <div class="lg:sticky lg:top-4 lg:self-start">
                     <button
                         type="button"
-                        class="mb-4 inline-flex h-11 items-center gap-2 border-2 border-ink bg-board px-4 font-semibold lg:hidden"
+                        class="mb-4 inline-flex h-11 items-center gap-2 border-2 border-ink bg-surface px-4 font-semibold lg:hidden"
                         :aria-expanded="showFilters"
                         aria-controls="browse-filters"
                         @click="showFilters = !showFilters"
@@ -289,7 +287,7 @@ const sorts = [
                         Filter and sort
                         <span
                             v-if="filtered"
-                            class="bg-ink px-1.5 text-sm text-board"
+                            class="bg-ink px-1.5 text-sm text-white"
                             >On</span
                         >
                     </button>
@@ -298,7 +296,7 @@ const sorts = [
                         id="browse-filters"
                         role="search"
                         aria-label="Filter and sort products"
-                        class="board mb-6 space-y-5 p-4 lg:mb-0 lg:block"
+                        class="card mb-6 space-y-5 p-4 lg:mb-0 lg:block"
                         :class="showFilters ? 'block' : 'hidden'"
                         @submit.prevent="submit"
                     >
@@ -317,7 +315,7 @@ const sorts = [
                                             .value as BrowseFilters['sort'],
                                     )
                                 "
-                                class="h-11 w-full border-2 border-ink bg-board px-3 focus:border-ink focus:ring-0"
+                                class="h-11 w-full border-2 border-ink bg-surface px-3 focus:border-ink focus:ring-0"
                             >
                                 <option
                                     v-for="s in sorts"
@@ -342,7 +340,7 @@ const sorts = [
                                     v-model="form.min"
                                     inputmode="decimal"
                                     placeholder="Min"
-                                    class="tnum h-11 w-full min-w-0 border-2 border-ink bg-board px-3 focus:border-ink focus:ring-0"
+                                    class="tnum h-11 w-full min-w-0 border-2 border-ink bg-surface px-3 focus:border-ink focus:ring-0"
                                 />
                                 <span aria-hidden="true">–</span>
                                 <label for="browse-max" class="sr-only"
@@ -353,7 +351,7 @@ const sorts = [
                                     v-model="form.max"
                                     inputmode="decimal"
                                     placeholder="Max"
-                                    class="tnum h-11 w-full min-w-0 border-2 border-ink bg-board px-3 focus:border-ink focus:ring-0"
+                                    class="tnum h-11 w-full min-w-0 border-2 border-ink bg-surface px-3 focus:border-ink focus:ring-0"
                                 />
                             </div>
                         </fieldset>
@@ -387,13 +385,13 @@ const sorts = [
                                         <span class="min-w-0 flex-1">{{
                                             stall.name
                                         }}</span>
-                                        <span class="tnum text-kraft-ink">{{
+                                        <span class="tnum text-muted">{{
                                             stall.count
                                         }}</span>
                                     </label>
                                 </li>
                             </ul>
-                            <p v-else class="text-kraft-ink">
+                            <p v-else class="text-muted">
                                 No stalls have products here yet.
                             </p>
                         </fieldset>
@@ -427,7 +425,7 @@ const sorts = [
                         class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4"
                     >
                         <li
-                            v-for="(product, i) in products.data"
+                            v-for="product in products.data"
                             :key="product.slug"
                             class="lift flex"
                         >
@@ -443,7 +441,6 @@ const sorts = [
                                 :image-srcset="product.image_srcset"
                                 :rating="product.rating"
                                 :icon="categoryIcon(product.category_icon)"
-                                :tone="tones[i % tones.length]"
                             />
                         </li>
                     </ul>

@@ -1,6 +1,6 @@
 # Redesign: "Sunday market" to a clean storefront
 
-Status: **proposed, not started**. Reference: the Shopcart mock-up (green top bar, white surfaces, soft grey product tiles, pill buttons).
+Status: **in progress** on the `redesign` branch. Reference: the Shopcart mock-up (green top bar, white surfaces, soft grey product tiles, pill buttons).
 
 ## What changes, what stays
 
@@ -57,7 +57,7 @@ Gooditems differs from the reference in being multi-vendor: cards keep the store
 
 Each chunk ends with type check, lint, Pest, a build, and screenshots at 375, 768 and 1280.
 
-### [ ] 1. Foundation
+### [x] 1. Foundation
 - Rewrite `DESIGN.md` and the design lines in `CLAUDE.md`. Do this first, or later sessions will keep following "Sunday market".
 - New semantic tokens in `tailwind.config.js`; rename `kraft`, `tarp`, `sun`, `board` across the code.
 - Rebuild base styles in `app.css` (`.control`, `.checkbox`, `.radio`, focus ring); remove `.awning`, `.scallop-up`, `.board`, `.sign`.
@@ -95,8 +95,8 @@ New favicon, logo and social image; emails if wanted; full accessibility and res
 - Do the work on a `redesign` branch and merge when chunk 8 is done. Between chunks the site looks mixed.
 - Pages are restyled by hand in their own chunk. The rename in chunk 1 only changes class names and colours.
 
-## Open decisions
-1. Logo: the current kraft sign with rivets will clash. Default: a simple text wordmark with a small mark, final artwork in chunk 9.
-2. Font: keep Barlow (already self-hosted, has ₱) or switch to Inter, which is closer to the reference. Default: Inter.
-3. Accent: the reference's dark green, or your own colour. Default: the green.
-4. Wording: keep "basket" and "stall", or move to "cart" and "store". Default: "cart" and "store", done in chunk 2 onwards. URLs stay as they are.
+## Decisions (agreed 25 Dec 2026)
+1. Logo: plain text wordmark from chunk 2; final artwork in chunk 9.
+2. Font: Inter.
+3. Accent: the reference's dark green.
+4. Wording: "cart" and "store" from chunk 2 on. URLs stay.

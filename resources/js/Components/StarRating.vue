@@ -46,7 +46,7 @@ const label = computed(
                 v-for="n in 5"
                 :key="n"
                 :class="icon"
-                class="shrink-0 fill-sun text-ink"
+                class="shrink-0 fill-rating text-ink"
                 :stroke-width="2"
             />
         </span>

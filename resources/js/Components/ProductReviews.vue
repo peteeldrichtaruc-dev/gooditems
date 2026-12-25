@@ -47,11 +47,11 @@ function showMore() {
         aria-labelledby="reviews-title"
         class="mt-14 scroll-mt-6"
     >
-        <h2 id="reviews-title" class="sign text-4xl md:text-5xl">
+        <h2 id="reviews-title" class="heading text-4xl md:text-5xl">
             What shoppers say
         </h2>
 
-        <p v-if="!rating" class="mt-3 max-w-prose text-kraft-ink">
+        <p v-if="!rating" class="mt-3 max-w-prose text-muted">
             No ratings yet. Only shoppers whose parcel was delivered can rate
             this, so every rating here comes from a real order.
         </p>
@@ -61,15 +61,14 @@ function showMore() {
             class="mt-6 grid gap-6 lg:grid-cols-3 lg:items-start lg:gap-8"
         >
             <!-- The average and how the stars break down -->
-            <div class="board p-5">
+            <div class="card p-5">
                 <p class="flex items-end gap-3">
-                    <span
-                        class="font-sign text-6xl font-extrabold leading-none"
-                        >{{ rating.average.toFixed(1) }}</span
-                    >
+                    <span class="text-6xl font-extrabold leading-none">{{
+                        rating.average.toFixed(1)
+                    }}</span>
                     <span class="pb-1">
                         <StarRating :value="rating.average" size="md" />
-                        <span class="block text-sm text-board-muted"
+                        <span class="block text-sm text-muted"
                             >{{ rating.count }}
                             {{
                                 rating.count === 1 ? 'rating' : 'ratings'
@@ -91,11 +90,11 @@ function showMore() {
                             {{ row.stars === 1 ? 'star' : 'stars' }}</span
                         >
                         <span
-                            class="h-3 flex-1 border-2 border-ink bg-board"
+                            class="h-3 flex-1 border-2 border-ink bg-surface"
                             aria-hidden="true"
                         >
                             <span
-                                class="block h-full bg-sun"
+                                class="block h-full bg-brand"
                                 :style="{ width: share(row.count) }"
                             />
                         </span>
@@ -104,7 +103,7 @@ function showMore() {
                         }}</span>
                     </li>
                 </ul>
-                <p class="mt-5 text-sm text-board-muted">
+                <p class="mt-5 text-sm text-muted">
                     Only shoppers whose parcel was delivered can rate.
                 </p>
             </div>
@@ -117,7 +116,7 @@ function showMore() {
                             <li
                                 v-for="n in 2"
                                 :key="n"
-                                class="board space-y-3 p-5"
+                                class="card space-y-3 p-5"
                             >
                                 <Skeleton variant="line" class="w-28" />
                                 <p class="font-semibold">
@@ -136,7 +135,7 @@ function showMore() {
                         <li
                             v-for="review in reviews"
                             :key="review.id"
-                            class="board space-y-3 p-5"
+                            class="card space-y-3 p-5"
                         >
                             <p
                                 class="flex flex-wrap items-center gap-x-3 gap-y-1"
@@ -147,7 +146,7 @@ function showMore() {
                                 <span class="font-semibold">{{
                                     review.author
                                 }}</span>
-                                <span class="text-board-muted">
+                                <span class="text-muted">
                                     · Verified purchase ·
                                     {{ review.created_at }}</span
                                 >
@@ -160,11 +159,11 @@ function showMore() {
                             </p>
                             <div
                                 v-if="review.reply"
-                                class="border-l-4 border-tarp pl-3"
+                                class="border-l-4 border-brand pl-3"
                             >
                                 <p class="text-sm font-semibold">
                                     Reply from {{ storeName }}
-                                    <span class="font-normal text-board-muted"
+                                    <span class="font-normal text-muted"
                                         >· {{ review.replied_at }}</span
                                     >
                                 </p>

@@ -73,13 +73,13 @@ function save() {
         <form class="max-w-2xl space-y-8" novalidate @submit.prevent="save">
             <section
                 aria-labelledby="shipping-title"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <div>
                     <h2 id="shipping-title" class="text-lg font-semibold">
                         Shipping fee
                     </h2>
-                    <p class="mt-1 text-board-muted">
+                    <p class="mt-1 text-muted">
                         One flat fee per order from your store, wherever it
                         ships in the Philippines. Shoppers see it before they
                         pay.
@@ -97,7 +97,7 @@ function save() {
                 >
                     <div class="flex max-w-48 items-stretch">
                         <span
-                            class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                            class="flex items-center border-2 border-r-0 border-ink bg-tile px-3 font-semibold"
                             aria-hidden="true"
                             >₱</span
                         >
@@ -115,13 +115,13 @@ function save() {
 
             <section
                 aria-labelledby="payment-title"
-                class="space-y-4 border border-board-line p-5"
+                class="space-y-4 border border-line p-5"
             >
                 <div>
                     <h2 id="payment-title" class="text-lg font-semibold">
                         Payment
                     </h2>
-                    <p class="mt-1 text-board-muted">
+                    <p class="mt-1 text-muted">
                         Shoppers can always pay for your items online ({{
                             $page.props.onlinePayment.summary
                         }}).
@@ -140,7 +140,7 @@ function save() {
                     v-if="form.accepts_cod && payment.limit_blocked"
                     class="max-w-prose text-sm leading-relaxed"
                 >
-                    <span class="font-semibold text-price">Off for now:</span>
+                    <span class="font-semibold text-danger">Off for now:</span>
                     you owe {{ $page.props.appName }} the Cash on Delivery limit
                     or more. It comes back on its own once you pay it down.
                     <Link
@@ -151,7 +151,7 @@ function save() {
                 </p>
                 <p
                     v-if="form.errors.accepts_cod"
-                    class="text-sm font-semibold text-price"
+                    class="text-sm font-semibold text-danger"
                 >
                     {{ form.errors.accepts_cod }}
                 </p>

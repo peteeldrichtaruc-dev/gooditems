@@ -212,7 +212,7 @@ const pageError = computed(
                 <Badge :tone="problemTone[report.status]">{{
                     report.status_label
                 }}</Badge>
-                <span class="text-board-muted">
+                <span class="text-muted">
                     {{ report.reason }} · parcel
                     <Link
                         :href="
@@ -228,7 +228,7 @@ const pageError = computed(
             <p
                 v-if="pageError"
                 role="alert"
-                class="flex items-start gap-2 font-semibold text-price"
+                class="flex items-start gap-2 font-semibold text-danger"
             >
                 <CircleAlert
                     class="mt-0.5 h-5 w-5 shrink-0"
@@ -249,7 +249,7 @@ const pageError = computed(
                 <p class="max-w-prose whitespace-pre-line">
                     {{ decisionNote }}
                 </p>
-                <p class="text-sm text-board-muted">
+                <p class="text-sm text-muted">
                     This decision is final in the app.
                     <template v-if="can.shipReplacement"
                         >Send the same items again and add the courier and
@@ -262,12 +262,12 @@ const pageError = computed(
             <section
                 v-if="can.markReturned"
                 aria-labelledby="return-heading"
-                class="space-y-4 border border-board-line p-5"
+                class="space-y-4 border border-line p-5"
             >
                 <h2 id="return-heading" class="text-lg font-semibold">
                     Next: mark it received when it’s back
                 </h2>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     You asked for it back on
                     {{ report.stall?.return_requested_at }}. Once it arrives,
                     mark it received, then refund or replace. If it isn’t marked
@@ -293,7 +293,7 @@ const pageError = computed(
             <section
                 v-if="can.respond || can.settleReturn || can.shipReplacement"
                 aria-labelledby="reply-heading"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <div class="space-y-1">
                     <h2 id="reply-heading" class="text-lg font-semibold">
@@ -310,8 +310,8 @@ const pageError = computed(
                         class="flex items-start gap-2"
                         :class="
                             report.overdue
-                                ? 'font-semibold text-price'
-                                : 'text-board-muted'
+                                ? 'font-semibold text-danger'
+                                : 'text-muted'
                         "
                     >
                         <Clock
@@ -342,7 +342,7 @@ const pageError = computed(
                             :class="
                                 choice === c.key
                                     ? 'border-ink ring-2 ring-inset ring-ink'
-                                    : 'border-board-line hover:border-ink'
+                                    : 'border-line hover:border-ink'
                             "
                         >
                             <input
@@ -362,7 +362,7 @@ const pageError = computed(
                                     /></template>
                                 </span>
                                 <span
-                                    class="block text-sm leading-relaxed text-board-muted"
+                                    class="block text-sm leading-relaxed text-muted"
                                     >{{ c.hint }}</span
                                 >
                             </span>
@@ -395,7 +395,7 @@ const pageError = computed(
                     </div>
                     <p
                         v-else-if="choice === 'full' && form.errors.amount"
-                        class="flex items-start gap-1.5 text-sm font-semibold text-price sm:col-span-2"
+                        class="flex items-start gap-1.5 text-sm font-semibold text-danger sm:col-span-2"
                     >
                         <CircleAlert
                             class="mt-px h-4 w-4 shrink-0"
@@ -408,9 +408,9 @@ const pageError = computed(
                     <template v-if="isRefund && cash">
                         <div
                             v-if="report.refund_account"
-                            class="space-y-1 border border-board-line bg-board-line/30 p-4 sm:col-span-2"
+                            class="space-y-1 border border-line bg-tile p-4 sm:col-span-2"
                         >
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 Send it to the shopper’s
                                 {{ report.refund_account.label }}
                             </p>
@@ -445,10 +445,7 @@ const pageError = computed(
                             />
                         </Field>
                     </template>
-                    <p
-                        v-else-if="isRefund"
-                        class="text-board-muted sm:col-span-2"
-                    >
+                    <p v-else-if="isRefund" class="text-muted sm:col-span-2">
                         The shopper paid online, so PayMongo sends it back to
                         the account they paid with. It usually shows within 5 to
                         10 banking days.
@@ -492,7 +489,7 @@ const pageError = computed(
                                 class="tnum"
                             />
                         </Field>
-                        <p class="text-sm text-board-muted sm:col-span-2">
+                        <p class="text-sm text-muted sm:col-span-2">
                             The reported items come out of your stock. If there
                             isn’t enough, refund instead.
                         </p>
@@ -548,15 +545,13 @@ const pageError = computed(
                     <h2 id="reported-heading" class="text-lg font-semibold">
                         What the shopper reported
                     </h2>
-                    <ul
-                        class="divide-y divide-board-line border border-board-line"
-                    >
+                    <ul class="divide-y divide-line border border-line">
                         <li
                             v-for="item in report.items"
                             :key="item.id"
                             class="flex items-center gap-3 px-4 py-3"
                         >
-                            <div class="w-12 shrink-0 border border-board-line">
+                            <div class="w-12 shrink-0 border border-line">
                                 <ProductImage
                                     :src="item.image_url"
                                     alt=""
@@ -569,14 +564,14 @@ const pageError = computed(
                                 </p>
                                 <p
                                     v-if="item.sku"
-                                    class="tnum text-sm text-board-muted"
+                                    class="tnum text-sm text-muted"
                                 >
                                     {{ item.sku }}
                                 </p>
                             </div>
                             <p class="tnum shrink-0 text-right">
                                 {{ item.quantity }} of {{ item.bought }}
-                                <span class="block text-sm text-board-muted"
+                                <span class="block text-sm text-muted"
                                     ><Price :cents="item.unit_price_cents" />
                                     each</span
                                 >
@@ -585,7 +580,7 @@ const pageError = computed(
                     </ul>
                     <dl class="space-y-4">
                         <div>
-                            <dt class="text-sm text-board-muted">Their note</dt>
+                            <dt class="text-sm text-muted">Their note</dt>
                             <dd
                                 class="mt-1 max-w-prose whitespace-pre-line leading-relaxed"
                             >
@@ -593,15 +588,13 @@ const pageError = computed(
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-sm text-board-muted">
-                                They asked for
-                            </dt>
+                            <dt class="text-sm text-muted">They asked for</dt>
                             <dd class="mt-1 font-semibold">
                                 {{ report.wanted }}
                             </dd>
                         </div>
                         <div v-if="report.photos.length">
-                            <dt class="text-sm text-board-muted">Photos</dt>
+                            <dt class="text-sm text-muted">Photos</dt>
                             <dd class="mt-2 flex flex-wrap gap-3">
                                 <a
                                     v-for="(photo, i) in report.photos"
@@ -609,7 +602,7 @@ const pageError = computed(
                                     :href="photo.url"
                                     target="_blank"
                                     rel="noopener"
-                                    class="block h-24 w-24 border border-board-line"
+                                    class="block h-24 w-24 border border-line"
                                 >
                                     <img
                                         :src="photo.thumb_url"
@@ -633,13 +626,13 @@ const pageError = computed(
                         </h2>
                         <dl class="tnum space-y-1">
                             <div class="flex justify-between gap-4">
-                                <dt class="text-board-muted">Items</dt>
+                                <dt class="text-muted">Items</dt>
                                 <dd>
                                     <Price :cents="report.parcel.items_cents" />
                                 </dd>
                             </div>
                             <div class="flex justify-between gap-4">
-                                <dt class="text-board-muted">Shipping</dt>
+                                <dt class="text-muted">Shipping</dt>
                                 <dd>
                                     <Price
                                         :cents="report.parcel.shipping_cents"
@@ -647,13 +640,13 @@ const pageError = computed(
                                 </dd>
                             </div>
                             <div
-                                class="flex justify-between gap-4 border-t border-board-line pt-1 font-semibold"
+                                class="flex justify-between gap-4 border-t border-line pt-1 font-semibold"
                             >
                                 <dt>Still refundable</dt>
                                 <dd><Price :cents="left.total_cents" /></dd>
                             </div>
                         </dl>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             {{
                                 report.parcel.paid_online
                                     ? 'Paid online'
@@ -682,7 +675,7 @@ const pageError = computed(
                                 <p class="font-semibold">
                                     {{ report.stall.response_label }}
                                 </p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     {{ report.stall.responded_at }}
                                 </p>
                                 <p
@@ -722,7 +715,7 @@ const pageError = computed(
                                     <Price :cents="refund.amount_cents" />
                                     refunded
                                 </p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     {{ refund.created_at }} ·
                                     {{ refund.method_label
                                     }}<template v-if="refund.reference">
@@ -738,7 +731,7 @@ const pageError = computed(
                                 <p class="font-semibold">
                                     With the {{ $page.props.appName }} team
                                 </p>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     {{ report.escalation.at }} ·
                                     {{ report.escalation.reason }}
                                 </p>

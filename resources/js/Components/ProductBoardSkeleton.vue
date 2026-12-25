@@ -12,11 +12,11 @@ import Skeleton from './Skeleton.vue';
 </script>
 
 <template>
-    <div class="board flex flex-col" aria-hidden="true">
+    <div class="card flex flex-col" aria-hidden="true">
         <p
-            class="flex items-baseline gap-2 bg-ink px-3 py-1.5 text-sm text-board"
+            class="flex items-baseline gap-2 bg-ink px-3 py-1.5 text-sm text-white"
         >
-            <span class="sign shrink-0 text-base text-sun/40">Stall</span>
+            <span class="heading shrink-0 text-base text-white/40">Stall</span>
             <Skeleton variant="text" tone="dark" class="w-20" />
         </p>
         <div class="border-y-2 border-ink">
@@ -30,7 +30,7 @@ import Skeleton from './Skeleton.vue';
             <div
                 class="mt-auto flex flex-col gap-1 pt-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
             >
-                <span class="font-sign text-2xl font-extrabold">
+                <span class="text-2xl font-extrabold">
                     <Skeleton variant="text" class="w-24" />
                 </span>
                 <span class="text-sm">

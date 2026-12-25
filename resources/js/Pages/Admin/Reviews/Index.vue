@@ -97,7 +97,7 @@ function hide() {
 
     <DashboardLayout area="admin" title="Reviews">
         <div class="max-w-4xl space-y-5">
-            <p class="max-w-prose text-board-muted">
+            <p class="max-w-prose text-muted">
                 Every review, newest first. Hide one that breaks the rules
                 (abuse, personal details, spam, not about the product): it
                 leaves the product page and the rating, and the shopper who
@@ -118,7 +118,7 @@ function hide() {
                             :class="
                                 filters.tab === t.key
                                     ? 'border-ink text-ink'
-                                    : 'border-transparent text-board-muted hover:text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             "
                             :aria-current="
                                 filters.tab === t.key ? 'page' : undefined
@@ -163,7 +163,7 @@ function hide() {
 
             <ul
                 v-if="reviews.data.length"
-                class="divide-y divide-board-line border border-board-line"
+                class="divide-y divide-line border border-line"
             >
                 <li
                     v-for="review in reviews.data"
@@ -183,7 +183,7 @@ function hide() {
                                 >
                                 <template v-else>{{ review.product }}</template>
                             </p>
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 {{ review.store }}
                             </p>
                         </div>
@@ -203,7 +203,7 @@ function hide() {
                         <StarRating :value="review.rating" />
                         <span class="text-sm"
                             >{{ review.author }}
-                            <span class="text-board-muted"
+                            <span class="text-muted"
                                 >· {{ manilaDate(review.created_at) }}</span
                             ></span
                         >
@@ -214,12 +214,12 @@ function hide() {
                     >
                         {{ review.body }}
                     </p>
-                    <p v-else class="text-sm text-board-muted">
+                    <p v-else class="text-sm text-muted">
                         Stars only, no words.
                     </p>
                     <div
                         v-if="review.reply"
-                        class="border-l-4 border-tarp pl-3"
+                        class="border-l-4 border-brand pl-3"
                     >
                         <p class="text-sm font-semibold">
                             Reply from {{ review.store }}
@@ -232,7 +232,7 @@ function hide() {
                     </div>
                     <p
                         v-if="review.hidden"
-                        class="flex max-w-prose items-start gap-2 bg-sun/30 px-3 py-2"
+                        class="flex max-w-prose items-start gap-2 bg-warning-soft px-3 py-2"
                     >
                         <EyeOff
                             class="mt-0.5 h-5 w-5 shrink-0"
@@ -249,7 +249,7 @@ function hide() {
                 </li>
             </ul>
 
-            <p v-else class="text-board-muted">
+            <p v-else class="text-muted">
                 <template v-if="filters.q">
                     No reviews match “{{ filters.q }}”.
                     <Link

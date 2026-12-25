@@ -34,8 +34,6 @@ import { computed, nextTick, ref } from 'vue';
 const props = defineProps<CheckoutPageProps>();
 const page = usePage();
 
-const tones = ['kraft', 'tarp', 'sun', 'price'] as const;
-
 const defaultAddress = props.addresses.find((a) => a.is_default);
 const form = useForm({
     address_id: (defaultAddress ?? props.addresses[0])?.id ?? null,
@@ -91,11 +89,11 @@ async function placeOrder() {
     <PageMeta title="Checkout" :meta="meta" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 py-8 md:px-6 md:py-12">
-            <Link :href="route('basket')" class="text-link text-kraft-ink"
+        <div class="mx-auto max-w-page px-4 py-8 md:px-6 md:py-12">
+            <Link :href="route('basket')" class="text-link text-muted"
                 >Back to your basket</Link
             >
-            <h1 class="sign mt-3 text-5xl md:text-6xl">Checkout</h1>
+            <h1 class="heading mt-3 text-5xl md:text-6xl">Checkout</h1>
             <p class="mt-2 text-lg">
                 {{ totals.count }}
                 {{ totals.count === 1 ? 'item' : 'items' }} from
@@ -111,10 +109,10 @@ async function placeOrder() {
                 <div
                     v-if="changed"
                     role="alert"
-                    class="flex items-start gap-3 border-l-4 border-price bg-board px-4 py-3"
+                    class="flex items-start gap-3 border-l-4 border-danger bg-surface px-4 py-3"
                 >
                     <CircleAlert
-                        class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                        class="mt-0.5 h-5 w-5 shrink-0 text-danger"
                         aria-hidden="true"
                     />
                     <p class="leading-snug">
@@ -126,10 +124,10 @@ async function placeOrder() {
                 </div>
                 <div
                     v-if="blocked"
-                    class="flex items-start gap-3 border-l-4 border-price bg-board px-4 py-3"
+                    class="flex items-start gap-3 border-l-4 border-danger bg-surface px-4 py-3"
                 >
                     <CircleAlert
-                        class="mt-0.5 h-5 w-5 shrink-0 text-price"
+                        class="mt-0.5 h-5 w-5 shrink-0 text-danger"
                         aria-hidden="true"
                     />
                     <p class="leading-snug">
@@ -157,12 +155,12 @@ async function placeOrder() {
             >
                 <div class="min-w-0 space-y-6 lg:col-span-2">
                     <!-- 1. Deliver to -->
-                    <section class="board" aria-labelledby="deliver-title">
+                    <section class="card" aria-labelledby="deliver-title">
                         <div
                             class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink px-4 py-3"
                         >
-                            <h2 id="deliver-title" class="sign text-2xl">
-                                <span class="text-board-muted">1.</span>
+                            <h2 id="deliver-title" class="heading text-2xl">
+                                <span class="text-muted">1.</span>
                                 Deliver to
                             </h2>
                             <Link
@@ -202,7 +200,7 @@ async function placeOrder() {
                             </Button>
                             <p
                                 v-if="form.errors.address_id"
-                                class="mt-3 flex items-start gap-1.5 text-sm font-semibold text-price"
+                                class="mt-3 flex items-start gap-1.5 text-sm font-semibold text-danger"
                             >
                                 <CircleAlert
                                     class="mt-0.5 h-4 w-4 shrink-0"
@@ -222,7 +220,7 @@ async function placeOrder() {
                                     :class="
                                         form.address_id === address.id
                                             ? 'border-ink ring-2 ring-inset ring-ink'
-                                            : 'border-board-line hover:border-ink'
+                                            : 'border-line hover:border-ink'
                                     "
                                 >
                                     <input
@@ -242,7 +240,7 @@ async function placeOrder() {
                                             }}</span>
                                             <Badge
                                                 v-if="address.is_default"
-                                                tone="sun"
+                                                tone="warning"
                                                 >Default</Badge
                                             >
                                         </span>
@@ -258,7 +256,7 @@ async function placeOrder() {
                                             }}</span>
                                         </span>
                                         <span
-                                            class="block text-sm leading-relaxed text-board-muted"
+                                            class="block text-sm leading-relaxed text-muted"
                                             >{{
                                                 address.lines.join(', ')
                                             }}</span
@@ -268,7 +266,7 @@ async function placeOrder() {
                             </div>
                             <p
                                 v-if="form.errors.address_id"
-                                class="mt-3 flex items-start gap-1.5 text-sm font-semibold text-price"
+                                class="mt-3 flex items-start gap-1.5 text-sm font-semibold text-danger"
                             >
                                 <CircleAlert
                                     class="mt-0.5 h-4 w-4 shrink-0"
@@ -288,14 +286,14 @@ async function placeOrder() {
 
                     <!-- 2. The order, by stall -->
                     <section aria-labelledby="order-title" class="space-y-4">
-                        <h2 id="order-title" class="sign text-2xl">
-                            <span class="text-kraft-ink">2.</span>
+                        <h2 id="order-title" class="heading text-2xl">
+                            <span class="text-muted">2.</span>
                             Your order, by stall
                         </h2>
                         <section
                             v-for="group in groups"
                             :key="group.store.slug"
-                            class="board"
+                            class="card"
                             :aria-labelledby="`stall-${group.store.slug}`"
                         >
                             <div
@@ -303,11 +301,11 @@ async function placeOrder() {
                             >
                                 <h3
                                     :id="`stall-${group.store.slug}`"
-                                    class="sign text-xl"
+                                    class="heading text-xl"
                                 >
                                     {{ group.store.name }}
                                 </h3>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     Stall {{ group.store.stall
                                     }}<template v-if="group.store.town">
                                         · ships from
@@ -315,11 +313,9 @@ async function placeOrder() {
                                     >
                                 </p>
                             </div>
-                            <ul
-                                class="divide-y divide-dashed divide-board-line"
-                            >
+                            <ul class="divide-y divide-dashed divide-line">
                                 <li
-                                    v-for="(item, i) in group.items"
+                                    v-for="item in group.items"
                                     :key="item.slug"
                                     class="flex items-center gap-3 px-4 py-3"
                                 >
@@ -333,7 +329,6 @@ async function placeOrder() {
                                             :icon="
                                                 categoryIcon(item.category_icon)
                                             "
-                                            :tone="tones[i % tones.length]"
                                         />
                                     </div>
                                     <div class="min-w-0 flex-1">
@@ -342,14 +337,11 @@ async function placeOrder() {
                                         </p>
                                         <p
                                             v-if="item.problem"
-                                            class="text-sm font-semibold text-price"
+                                            class="text-sm font-semibold text-danger"
                                         >
                                             {{ item.problem }}, not included
                                         </p>
-                                        <p
-                                            v-else
-                                            class="text-sm text-board-muted"
-                                        >
+                                        <p v-else class="text-sm text-muted">
                                             {{ item.quantity }} ×
                                             <Price :cents="item.price_cents" />
                                         </p>
@@ -407,12 +399,12 @@ async function placeOrder() {
                     </section>
 
                     <!-- 3. Payment -->
-                    <section class="board" aria-labelledby="pay-title">
+                    <section class="card" aria-labelledby="pay-title">
                         <h2
                             id="pay-title"
-                            class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                            class="heading border-b-2 border-ink px-4 py-3 text-2xl"
                         >
-                            <span class="text-board-muted">3.</span>
+                            <span class="text-muted">3.</span>
                             Payment
                         </h2>
                         <fieldset class="space-y-3 px-4 py-4">
@@ -422,9 +414,9 @@ async function placeOrder() {
                                 :class="[
                                     !online
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line',
+                                        : 'border-line',
                                     codOff
-                                        ? 'cursor-not-allowed text-board-muted'
+                                        ? 'cursor-not-allowed text-muted'
                                         : 'cursor-pointer hover:border-ink',
                                 ]"
                             >
@@ -486,10 +478,10 @@ async function placeOrder() {
                                 :class="[
                                     online
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line',
+                                        : 'border-line',
                                     onlinePayments
                                         ? 'cursor-pointer hover:border-ink'
-                                        : 'cursor-not-allowed text-board-muted',
+                                        : 'cursor-not-allowed text-muted',
                                 ]"
                             >
                                 <input
@@ -529,7 +521,7 @@ async function placeOrder() {
                                     </span>
                                 </span>
                             </label>
-                            <p class="text-sm leading-relaxed text-board-muted">
+                            <p class="text-sm leading-relaxed text-muted">
                                 Refunds work per parcel. If something is wrong
                                 with one stall’s order, that stall handles it
                                 and refunds only that parcel. Cash on Delivery
@@ -543,7 +535,7 @@ async function placeOrder() {
                             </p>
                             <p
                                 v-if="form.errors.payment_method"
-                                class="flex items-start gap-1.5 text-sm font-semibold text-price"
+                                class="flex items-start gap-1.5 text-sm font-semibold text-danger"
                             >
                                 <CircleAlert
                                     class="mt-0.5 h-4 w-4 shrink-0"
@@ -557,12 +549,12 @@ async function placeOrder() {
 
                 <!-- Total and Place order -->
                 <aside
-                    class="board lg:sticky lg:top-6"
+                    class="card lg:sticky lg:top-6"
                     aria-labelledby="total-title"
                 >
                     <h2
                         id="total-title"
-                        class="sign border-b-2 border-ink px-4 py-3 text-2xl"
+                        class="heading border-b-2 border-ink px-4 py-3 text-2xl"
                     >
                         Total
                     </h2>
@@ -579,13 +571,13 @@ async function placeOrder() {
                             <dd><Price :cents="totals.shipping_cents" /></dd>
                         </div>
                         <div
-                            class="flex items-baseline justify-between gap-4 border-t border-dashed border-board-line pt-3"
+                            class="flex items-baseline justify-between gap-4 border-t border-dashed border-line pt-3"
                         >
-                            <dt class="sign text-2xl">Total</dt>
+                            <dt class="heading text-2xl">Total</dt>
                             <dd>
                                 <Price
                                     :cents="totals.total_cents"
-                                    class="font-sign text-3xl font-extrabold text-price"
+                                    class="text-3xl font-extrabold text-ink"
                                 />
                             </dd>
                         </div>
@@ -597,7 +589,7 @@ async function placeOrder() {
                             :error="form.errors.turnstile_token"
                             action="checkout"
                         />
-                        <p class="text-sm leading-relaxed text-board-muted">
+                        <p class="text-sm leading-relaxed text-muted">
                             By placing this order, you agree to the
                             <Link :href="route('legal.terms')" class="text-link"
                                 >Terms of Use</Link
@@ -624,7 +616,7 @@ async function placeOrder() {
                         </Button>
                         <p
                             v-if="online"
-                            class="text-sm leading-relaxed text-board-muted"
+                            class="text-sm leading-relaxed text-muted"
                         >
                             Next, you’ll pay
                             <Price :cents="totals.total_cents" /> on PayMongo’s
@@ -633,10 +625,7 @@ async function placeOrder() {
                             the order to
                             {{ stallCount > 1 ? 'the stalls' : 'the stall' }}.
                         </p>
-                        <p
-                            v-else
-                            class="text-sm leading-relaxed text-board-muted"
-                        >
+                        <p v-else class="text-sm leading-relaxed text-muted">
                             You pay in cash when
                             {{
                                 stallCount > 1

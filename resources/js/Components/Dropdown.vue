@@ -10,7 +10,7 @@ const props = withDefaults(
     {
         align: 'right',
         width: '48',
-        contentClasses: 'py-1 bg-board',
+        contentClasses: 'py-1 bg-surface',
     },
 );
 
@@ -70,7 +70,10 @@ const open = ref(false);
                 style="display: none"
                 @click="open = false"
             >
-                <div class="border-2 border-ink" :class="contentClasses">
+                <div
+                    class="overflow-hidden rounded-xl border border-line-strong"
+                    :class="contentClasses"
+                >
                     <slot name="content" />
                 </div>
             </div>

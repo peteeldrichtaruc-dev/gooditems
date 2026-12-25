@@ -22,18 +22,17 @@ defineProps<{
     imageSrc?: string | null;
     imageSrcset?: string | null;
     icon?: Component;
-    tone?: 'sun' | 'tarp' | 'kraft' | 'price';
     /** Shown only once the product has ratings. */
     rating?: RatingSummary | null;
 }>();
 </script>
 
 <template>
-    <article class="board group relative flex flex-col">
+    <article class="card group relative flex flex-col">
         <p
-            class="flex items-baseline gap-2 bg-ink px-3 py-1.5 text-sm text-board"
+            class="flex items-baseline gap-2 bg-ink px-3 py-1.5 text-sm text-white"
         >
-            <span class="sign shrink-0 text-base text-sun"
+            <span class="heading shrink-0 text-base text-white"
                 >Stall {{ stall }}</span
             >
             <span class="truncate">{{ storeName }}</span>
@@ -45,7 +44,6 @@ defineProps<{
                 sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw"
                 :alt="imageSrc ? name : `${name} (no photo yet)`"
                 :icon="icon"
-                :tone="tone"
                 label="No photo yet"
             />
         </div>
@@ -62,9 +60,7 @@ defineProps<{
                 <StarRating :value="rating.average" />
                 <span aria-hidden="true"
                     >{{ rating.average.toFixed(1) }}
-                    <span class="text-board-muted"
-                        >({{ rating.count }})</span
-                    ></span
+                    <span class="text-muted">({{ rating.count }})</span></span
                 >
                 <span class="sr-only"
                     >, {{ rating.count }}
@@ -76,8 +72,8 @@ defineProps<{
             >
                 <Price
                     :cents="priceCents"
-                    class="font-sign text-2xl font-extrabold"
-                    :class="stock <= 0 ? 'text-board-muted' : 'text-price'"
+                    class="text-2xl font-extrabold"
+                    :class="stock <= 0 ? 'text-muted' : 'text-ink'"
                 />
                 <!-- Badges are for exceptions only: "In stock" has no label. -->
                 <Badge
@@ -89,7 +85,7 @@ defineProps<{
                 </Badge>
                 <Badge
                     v-else-if="stock <= 3"
-                    tone="sun"
+                    tone="warning"
                     class="self-start sm:self-auto"
                 >
                     Only {{ stock }} left

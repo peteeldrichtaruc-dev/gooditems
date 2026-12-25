@@ -74,7 +74,7 @@ function send(id: number) {
                             :class="
                                 tab === t.key
                                     ? 'border-ink text-ink'
-                                    : 'border-transparent text-board-muted hover:text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             "
                             :aria-current="tab === t.key ? 'page' : undefined"
                         >
@@ -84,7 +84,7 @@ function send(id: number) {
                                 :class="
                                     t.key === 'unreplied' &&
                                     counts.unreplied > 0
-                                        ? 'bg-sun px-1.5 text-ink'
+                                        ? 'bg-brand px-1.5 text-white'
                                         : 'font-normal'
                                 "
                                 >{{
@@ -99,17 +99,14 @@ function send(id: number) {
                 </ul>
             </nav>
 
-            <p v-if="!reviews.data.length" class="text-board-muted">
+            <p v-if="!reviews.data.length" class="text-muted">
                 Every review has a reply.
                 <Link :href="route('vendor.reviews.index')" class="text-link"
                     >Show all reviews</Link
                 >
             </p>
 
-            <ul
-                v-else
-                class="divide-y divide-board-line border border-board-line"
-            >
+            <ul v-else class="divide-y divide-line border border-line">
                 <li
                     v-for="review in reviews.data"
                     :key="review.id"
@@ -127,7 +124,7 @@ function send(id: number) {
                             >
                             <template v-else>{{ review.product }}</template>
                         </p>
-                        <p class="text-sm text-board-muted">
+                        <p class="text-sm text-muted">
                             Order {{ review.order_number }}
                         </p>
                     </div>
@@ -135,7 +132,7 @@ function send(id: number) {
                         <StarRating :value="review.rating" />
                         <span class="text-sm"
                             >{{ review.author }}
-                            <span class="text-board-muted"
+                            <span class="text-muted"
                                 >· {{ review.created_at }}</span
                             ></span
                         >
@@ -146,17 +143,17 @@ function send(id: number) {
                     >
                         {{ review.body }}
                     </p>
-                    <p v-else class="text-sm text-board-muted">
+                    <p v-else class="text-sm text-muted">
                         Stars only, no words.
                     </p>
 
                     <div
                         v-if="review.reply"
-                        class="border-l-4 border-tarp pl-3"
+                        class="border-l-4 border-brand pl-3"
                     >
                         <p class="text-sm font-semibold">
                             Your reply
-                            <span class="font-normal text-board-muted"
+                            <span class="font-normal text-muted"
                                 >· {{ review.replied_at }}</span
                             >
                         </p>
@@ -221,16 +218,16 @@ function send(id: number) {
 
         <div
             v-else
-            class="flex max-w-3xl flex-wrap items-start gap-4 border border-board-line px-5 py-6"
+            class="flex max-w-3xl flex-wrap items-start gap-4 border border-line px-5 py-6"
         >
             <MessageSquareText
-                class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                 stroke-width="1.75"
                 aria-hidden="true"
             />
             <div class="min-w-0 flex-1 space-y-1">
                 <p class="font-semibold">No reviews yet</p>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     Shoppers can rate what they bought once you mark the parcel
                     as delivered. Their reviews show up here, and you can reply
                     to each one once.

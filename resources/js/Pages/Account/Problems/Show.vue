@@ -73,20 +73,20 @@ function answer(refundId: number, arrived: boolean) {
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
             <Link
                 :href="route('account.orders.show', report.parcel.order_number)"
-                class="text-link inline-flex items-center gap-1 text-kraft-ink"
+                class="text-link inline-flex items-center gap-1 text-muted"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
                 Order {{ report.parcel.order_number }}
             </Link>
             <div class="mt-3 flex flex-wrap items-center gap-3">
-                <h1 class="sign text-balance text-4xl md:text-5xl">
+                <h1 class="heading text-balance text-4xl md:text-5xl">
                     {{ report.reason }}
                 </h1>
                 <Badge :tone="problemTone[report.status]">{{
                     report.status_label
                 }}</Badge>
             </div>
-            <p class="mt-2 text-kraft-ink">
+            <p class="mt-2 text-muted">
                 Parcel {{ report.parcel.number }} from
                 <Link
                     :href="route('stores.show', report.parcel.store_slug)"
@@ -98,13 +98,13 @@ function answer(refundId: number, arrived: boolean) {
 
             <!-- Where it stands and what happens next. -->
             <section
-                class="board mt-6"
+                class="card mt-6"
                 aria-labelledby="next-title"
                 aria-live="polite"
             >
                 <h2
                     id="next-title"
-                    class="sign border-b-2 border-ink px-5 py-3 text-2xl md:px-8"
+                    class="heading border-b-2 border-ink px-5 py-3 text-2xl md:px-8"
                 >
                     What happens next
                 </h2>
@@ -206,7 +206,7 @@ function answer(refundId: number, arrived: boolean) {
                             >
                         </p>
                         <template v-if="report.decision">
-                            <p class="text-sm text-board-muted">
+                            <p class="text-sm text-muted">
                                 Our team decided on {{ report.decision.at }}.
                                 This decision is final in the app.
                             </p>
@@ -227,7 +227,7 @@ function answer(refundId: number, arrived: boolean) {
 
                 <ul
                     v-if="report.refunds.length"
-                    class="divide-y divide-dashed divide-board-line border-t border-dashed border-board-line"
+                    class="divide-y divide-dashed divide-line border-t border-dashed border-line"
                     aria-label="Refunds"
                 >
                     <li
@@ -240,7 +240,7 @@ function answer(refundId: number, arrived: boolean) {
                                 ><Price :cents="refund.amount_cents" />
                                 refunded</span
                             >
-                            <span class="block text-sm text-board-muted"
+                            <span class="block text-sm text-muted"
                                 >{{ refund.created_at }} ·
                                 {{ refund.method_label
                                 }}<template v-if="refund.reference">
@@ -258,7 +258,7 @@ function answer(refundId: number, arrived: boolean) {
                             v-if="can.confirm.includes(refund.id)"
                             class="basis-full space-y-2 pt-1"
                         >
-                            <span class="block text-sm text-board-muted"
+                            <span class="block text-sm text-muted"
                                 >Did it arrive? If you don’t answer, we count it
                                 as received after {{ confirmDays }} days.</span
                             >
@@ -340,15 +340,15 @@ function answer(refundId: number, arrived: boolean) {
             </section>
 
             <!-- What was reported. -->
-            <section class="board mt-6" aria-labelledby="reported-title">
+            <section class="card mt-6" aria-labelledby="reported-title">
                 <h2
                     id="reported-title"
-                    class="sign border-b-2 border-ink px-5 py-3 text-2xl md:px-8"
+                    class="heading border-b-2 border-ink px-5 py-3 text-2xl md:px-8"
                 >
                     What you reported
                 </h2>
                 <ul
-                    class="divide-y divide-dashed divide-board-line border-b border-dashed border-board-line"
+                    class="divide-y divide-dashed divide-line border-b border-dashed border-line"
                 >
                     <li
                         v-for="item in report.items"
@@ -365,32 +365,30 @@ function answer(refundId: number, arrived: boolean) {
                         <p class="min-w-0 flex-1 font-semibold leading-snug">
                             {{ item.name }}
                         </p>
-                        <p class="tnum shrink-0 text-board-muted">
+                        <p class="tnum shrink-0 text-muted">
                             × {{ item.quantity }}
                         </p>
                     </li>
                 </ul>
                 <dl class="space-y-4 px-5 py-5 md:px-8">
                     <div>
-                        <dt class="text-sm text-board-muted">Your note</dt>
+                        <dt class="text-sm text-muted">Your note</dt>
                         <dd class="mt-1 whitespace-pre-line leading-relaxed">
                             {{ report.note }}
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-sm text-board-muted">You asked for</dt>
+                        <dt class="text-sm text-muted">You asked for</dt>
                         <dd class="mt-1 font-semibold">{{ report.wanted }}</dd>
                     </div>
                     <div v-if="report.refund_to">
-                        <dt class="text-sm text-board-muted">
-                            A refund goes to
-                        </dt>
+                        <dt class="text-sm text-muted">A refund goes to</dt>
                         <dd class="tnum mt-1 font-semibold">
                             {{ report.refund_to }}
                         </dd>
                     </div>
                     <div v-if="report.photos.length">
-                        <dt class="text-sm text-board-muted">Photos</dt>
+                        <dt class="text-sm text-muted">Photos</dt>
                         <dd class="mt-2 flex flex-wrap gap-3">
                             <a
                                 v-for="(photo, i) in report.photos"

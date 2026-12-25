@@ -39,9 +39,7 @@ const verificationLinkSent = computed(
         </Notice>
 
         <form class="space-y-4" @submit.prevent="submit">
-            <p class="text-board-muted">
-                Nothing in your inbox after a few minutes?
-            </p>
+            <p class="text-muted">Nothing in your inbox after a few minutes?</p>
             <div class="flex flex-wrap items-center gap-3">
                 <Button
                     type="submit"

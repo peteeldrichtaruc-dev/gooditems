@@ -74,19 +74,19 @@ watch(basketCount, async (now, before) => {
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-kraft text-ink">
+    <div class="flex min-h-screen flex-col bg-surface text-ink">
         <a
             href="#content"
-            class="sign sr-only z-50 bg-sun px-4 py-3 text-xl text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+            class="heading sr-only z-50 bg-brand px-4 py-3 text-xl text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
             Skip to content
         </a>
 
         <DemoBanner :text="$page.props.demoBanner" />
 
-        <header class="on-tarp bg-tarp text-board">
+        <header class="on-brand bg-brand text-white">
             <div
-                class="mx-auto flex max-w-market items-center gap-4 px-4 pb-3 pt-4 md:gap-6 md:px-6"
+                class="mx-auto flex max-w-page items-center gap-4 px-4 pb-3 pt-4 md:gap-6 md:px-6"
             >
                 <Link
                     :href="route('home')"
@@ -101,9 +101,9 @@ watch(basketCount, async (now, before) => {
                         <li v-for="link in mainLinks" :key="link.route">
                             <Link
                                 :href="route(link.route)"
-                                class="sign flex h-11 items-center whitespace-nowrap px-2 text-xl underline-offset-4 hover:text-sun"
+                                class="heading flex h-11 items-center whitespace-nowrap px-2 text-xl underline-offset-4 hover:opacity-80"
                                 :class="{
-                                    'underline decoration-sun decoration-2':
+                                    'underline decoration-current decoration-2':
                                         link.current.some((n) =>
                                             route().current(n),
                                         ),
@@ -119,8 +119,8 @@ watch(basketCount, async (now, before) => {
                     </ul>
                 </nav>
 
-                <div v-if="headerSearch" class="hidden flex-1 md:block">
-                    <SearchForm on-tarp />
+                <div v-if="headerSearch" class="hidden min-w-0 flex-1 md:block">
+                    <SearchForm on-brand />
                 </div>
 
                 <nav
@@ -134,7 +134,7 @@ watch(basketCount, async (now, before) => {
                             <template #trigger>
                                 <button
                                     type="button"
-                                    class="flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                                    class="flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
                                 >
                                     <UserRound
                                         class="h-6 w-6"
@@ -206,7 +206,7 @@ watch(basketCount, async (now, before) => {
                                 >
                                 <button
                                     type="button"
-                                    class="block w-full px-4 py-2.5 text-start text-base leading-5 text-ink transition-colors hover:bg-sun/40 focus:outline-none focus-visible:bg-sun/60"
+                                    class="block w-full px-4 py-2.5 text-start text-base leading-5 text-ink transition-colors hover:bg-brand-soft focus:outline-none focus-visible:bg-brand-soft"
                                     @click="logOut"
                                 >
                                     Log out
@@ -217,14 +217,14 @@ watch(basketCount, async (now, before) => {
                     <template v-else>
                         <Link
                             :href="route('login')"
-                            class="flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                            class="flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
                         >
                             <UserRound class="h-6 w-6" aria-hidden="true" />
                             <span class="whitespace-nowrap">Log in</span>
                         </Link>
                         <Link
                             :href="route('register')"
-                            class="hidden h-11 items-center whitespace-nowrap px-2 font-semibold underline-offset-4 hover:text-sun hover:underline xl:flex"
+                            class="hidden h-11 items-center whitespace-nowrap px-2 font-semibold underline-offset-4 hover:underline hover:opacity-80 xl:flex"
                         >
                             Sign up
                         </Link>
@@ -232,14 +232,14 @@ watch(basketCount, async (now, before) => {
 
                     <Link
                         :href="route('basket')"
-                        class="relative flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                        class="relative flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
                     >
                         <ShoppingBasket class="h-6 w-6" aria-hidden="true" />
                         <span class="hidden xl:inline">Basket</span>
                         <span class="sr-only xl:hidden">Basket</span>
                         <span
                             v-if="basketCount > 0"
-                            class="tnum absolute right-0 top-0 min-w-5 bg-sun px-1 text-center text-xs font-semibold text-ink"
+                            class="tnum absolute right-0 top-0 min-w-5 bg-brand px-1 text-center text-xs font-semibold text-white"
                             :class="{ bump: bumping }"
                             @animationend="bumping = false"
                         >
@@ -250,19 +250,17 @@ watch(basketCount, async (now, before) => {
             </div>
 
             <div v-if="headerSearch" class="px-4 pb-4 md:hidden">
-                <SearchForm on-tarp />
+                <SearchForm on-brand />
             </div>
         </header>
-
-        <div class="awning" aria-hidden="true" />
 
         <nav
             v-if="aisleNav && categories.length"
             aria-label="Aisles"
-            class="border-b-2 border-kraft-deep"
+            class="border-b-2 border-line"
         >
             <ul
-                class="scroll-cue mx-auto flex max-w-market divide-x divide-kraft-deep overflow-x-auto px-2 py-2 md:px-4"
+                class="scroll-cue mx-auto flex max-w-page divide-x divide-line overflow-x-auto px-2 py-2 md:px-4"
             >
                 <li
                     v-for="category in categories"
@@ -274,10 +272,10 @@ watch(basketCount, async (now, before) => {
                         :aria-current="
                             currentAisle === category.slug ? 'page' : undefined
                         "
-                        class="sign block px-3 py-2 text-lg text-ink underline-offset-4 hover:underline"
+                        class="heading block px-3 py-2 text-lg text-ink underline-offset-4 hover:underline"
                         :class="
                             currentAisle === category.slug
-                                ? 'underline decoration-sun decoration-2'
+                                ? 'underline decoration-current decoration-2'
                                 : ''
                         "
                     >
@@ -292,11 +290,11 @@ watch(basketCount, async (now, before) => {
         </main>
 
         <footer
-            class="on-tarp bg-tarp text-board"
-            :class="flushFooter ? 'border-t border-tarp-deep' : 'mt-16'"
+            class="on-brand bg-brand text-white"
+            :class="flushFooter ? 'border-t border-brand-deep' : 'mt-16'"
         >
             <div
-                class="mx-auto grid max-w-market gap-10 px-4 py-12 md:grid-cols-3 md:px-6"
+                class="mx-auto grid max-w-page gap-10 px-4 py-12 md:grid-cols-3 md:px-6"
             >
                 <div class="space-y-3">
                     <Link
@@ -305,14 +303,14 @@ watch(basketCount, async (now, before) => {
                         :aria-label="`${$page.props.appName} home`"
                         ><Wordmark variant="sign"
                     /></Link>
-                    <p class="max-w-sm leading-relaxed text-tarp-soft">
+                    <p class="max-w-sm leading-relaxed text-brand-mist">
                         Independent stores from around the Philippines, each
                         checked by our team before it opens. Every stall ships
                         its own orders.
                     </p>
                 </div>
                 <nav aria-label="Shop" class="space-y-3">
-                    <h2 class="sign text-xl text-sun">Shop</h2>
+                    <h2 class="heading text-xl text-white">Shop</h2>
                     <ul class="space-y-2">
                         <li>
                             <Link
@@ -339,7 +337,9 @@ watch(basketCount, async (now, before) => {
                     </ul>
                 </nav>
                 <nav aria-label="Sell and account" class="space-y-3">
-                    <h2 class="sign text-xl text-sun">Sell &amp; account</h2>
+                    <h2 class="heading text-xl text-white">
+                        Sell &amp; account
+                    </h2>
                     <ul class="space-y-2">
                         <li>
                             <Link
@@ -411,9 +411,9 @@ watch(basketCount, async (now, before) => {
                     </ul>
                 </nav>
             </div>
-            <div class="border-t border-tarp-deep">
+            <div class="border-t border-brand-deep">
                 <div
-                    class="mx-auto flex max-w-market flex-col gap-3 px-4 py-4 text-sm text-tarp-soft md:flex-row md:items-center md:justify-between md:px-6"
+                    class="mx-auto flex max-w-page flex-col gap-3 px-4 py-4 text-sm text-brand-mist md:flex-row md:items-center md:justify-between md:px-6"
                 >
                     <div class="space-y-1">
                         <p>
@@ -428,7 +428,7 @@ watch(basketCount, async (now, before) => {
                                 :href="$page.props.footer.credit.url"
                                 target="_blank"
                                 rel="author noopener"
-                                class="text-board underline underline-offset-4 hover:text-sun"
+                                class="text-white underline underline-offset-4 hover:opacity-80"
                                 >{{ $page.props.footer.credit.name
                                 }}<span class="sr-only">
                                     (opens in a new tab)</span
@@ -444,35 +444,35 @@ watch(basketCount, async (now, before) => {
                             <li>
                                 <Link
                                     :href="route('legal.terms')"
-                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    class="underline-offset-4 hover:text-white hover:underline"
                                     >Terms</Link
                                 >
                             </li>
                             <li>
                                 <Link
                                     :href="route('legal.seller-terms')"
-                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    class="underline-offset-4 hover:text-white hover:underline"
                                     >Seller agreement</Link
                                 >
                             </li>
                             <li>
                                 <Link
                                     :href="route('legal.privacy')"
-                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    class="underline-offset-4 hover:text-white hover:underline"
                                     >Privacy</Link
                                 >
                             </li>
                             <li>
                                 <Link
                                     :href="route('legal.refunds')"
-                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    class="underline-offset-4 hover:text-white hover:underline"
                                     >Returns &amp; refunds</Link
                                 >
                             </li>
                             <li>
                                 <a
                                     :href="`mailto:${$page.props.contact.support_email}`"
-                                    class="underline-offset-4 hover:text-board hover:underline"
+                                    class="underline-offset-4 hover:text-white hover:underline"
                                     >Help:
                                     {{ $page.props.contact.support_email }}</a
                                 >

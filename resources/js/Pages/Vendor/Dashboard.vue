@@ -56,13 +56,13 @@ const remaining = computed(
                     :alt="`${store.name} logo`"
                     width="64"
                     height="64"
-                    class="h-16 w-16 border border-board-line object-cover"
+                    class="h-16 w-16 border border-line object-cover"
                 />
                 <div>
                     <h2 id="stall-heading" class="text-lg font-semibold">
                         {{ store.name }}
                     </h2>
-                    <p class="text-board-muted">
+                    <p class="text-muted">
                         <span class="tnum">Stall {{ store.stall_number }}</span>
                         · {{ store.town }} ·
                         <template v-if="store.shipping_fee_cents !== null">
@@ -91,7 +91,7 @@ const remaining = computed(
                     </Link>
                 </div>
                 <ul
-                    class="grid grid-cols-3 divide-x divide-board-line border border-board-line"
+                    class="grid grid-cols-3 divide-x divide-line border border-line"
                 >
                     <li v-for="figure in orderFigures" :key="figure.status">
                         <Link
@@ -100,9 +100,9 @@ const remaining = computed(
                                     status: figure.status,
                                 })
                             "
-                            class="block h-full px-5 py-4 transition-colors duration-feedback ease-market hover:bg-board-line/50"
+                            class="block h-full px-5 py-4 transition-colors duration-feedback ease-ui hover:bg-tile"
                         >
-                            <span class="block text-board-muted">{{
+                            <span class="block text-muted">{{
                                 figure.label
                             }}</span>
                             <span class="tnum block text-2xl font-semibold">{{
@@ -129,10 +129,10 @@ const remaining = computed(
                     </Link>
                 </div>
                 <dl
-                    class="grid grid-cols-2 divide-x divide-board-line border border-board-line"
+                    class="grid grid-cols-2 divide-x divide-line border border-line"
                 >
                     <div class="px-5 py-4">
-                        <dt class="text-board-muted">
+                        <dt class="text-muted">
                             {{
                                 earnings.balance_cents < 0
                                     ? 'You owe Gooditems'
@@ -142,14 +142,14 @@ const remaining = computed(
                         <dd
                             class="tnum text-2xl font-semibold"
                             :class="{
-                                'text-price': earnings.balance_cents < 0,
+                                'text-danger': earnings.balance_cents < 0,
                             }"
                         >
                             <Price :cents="Math.abs(earnings.balance_cents)" />
                         </dd>
                     </div>
                     <div class="px-5 py-4">
-                        <dt class="text-board-muted">Pending delivery</dt>
+                        <dt class="text-muted">Pending delivery</dt>
                         <dd class="tnum text-2xl font-semibold">
                             <Price :cents="earnings.pending_cents" />
                         </dd>
@@ -171,7 +171,7 @@ const remaining = computed(
                             : `Finish setting up · ${remaining} left`
                     }}
                 </h2>
-                <ul class="divide-y divide-board-line border border-board-line">
+                <ul class="divide-y divide-line border border-line">
                     <li v-for="item in checklist" :key="item.key">
                         <Link
                             :href="
@@ -179,23 +179,23 @@ const remaining = computed(
                                     ? route('vendor.products.create')
                                     : route('vendor.store.edit')
                             "
-                            class="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-feedback ease-market hover:bg-board-line/50"
+                            class="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-feedback ease-ui hover:bg-tile"
                         >
                             <CircleCheck
                                 v-if="item.done"
-                                class="h-5 w-5 shrink-0 text-tarp"
+                                class="h-5 w-5 shrink-0 text-brand"
                                 aria-hidden="true"
                             />
                             <Circle
                                 v-else
-                                class="h-5 w-5 shrink-0 text-board-muted"
+                                class="h-5 w-5 shrink-0 text-muted"
                                 aria-hidden="true"
                             />
                             <span
                                 class="flex-1"
                                 :class="
                                     item.done
-                                        ? 'text-board-muted line-through'
+                                        ? 'text-muted line-through'
                                         : 'font-semibold'
                                 "
                             >
@@ -232,22 +232,22 @@ const remaining = computed(
                 </div>
                 <dl
                     v-if="products.total"
-                    class="grid grid-cols-3 divide-x divide-board-line border border-board-line"
+                    class="grid grid-cols-3 divide-x divide-line border border-line"
                 >
                     <div class="px-5 py-4">
-                        <dt class="text-board-muted">Published</dt>
+                        <dt class="text-muted">Published</dt>
                         <dd class="tnum text-2xl font-semibold">
                             {{ products.published }}
                         </dd>
                     </div>
                     <div class="px-5 py-4">
-                        <dt class="text-board-muted">Drafts</dt>
+                        <dt class="text-muted">Drafts</dt>
                         <dd class="tnum text-2xl font-semibold">
                             {{ products.drafts }}
                         </dd>
                     </div>
                     <div class="px-5 py-4">
-                        <dt class="text-board-muted">Sold out</dt>
+                        <dt class="text-muted">Sold out</dt>
                         <dd class="tnum text-2xl font-semibold">
                             {{ products.sold_out }}
                         </dd>
@@ -255,16 +255,16 @@ const remaining = computed(
                 </dl>
                 <div
                     v-else
-                    class="flex flex-wrap items-start gap-4 border border-board-line px-5 py-6"
+                    class="flex flex-wrap items-start gap-4 border border-line px-5 py-6"
                 >
                     <Package
-                        class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                        class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                         stroke-width="1.75"
                         aria-hidden="true"
                     />
                     <div class="min-w-0 flex-1 space-y-1">
                         <p class="font-semibold">No products yet</p>
-                        <p class="max-w-prose text-board-muted">
+                        <p class="max-w-prose text-muted">
                             Add your first product with photos, a price and
                             stock. Save it as a draft until it’s ready.
                         </p>

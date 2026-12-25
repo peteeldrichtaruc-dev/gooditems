@@ -68,8 +68,8 @@ const statusLabel = {
 } as const;
 
 const statusTone = {
-    approved: 'tarp',
-    pending: 'sun',
+    approved: 'brand',
+    pending: 'warning',
     suspended: 'ink',
 } as const;
 
@@ -103,14 +103,12 @@ const product = props.register === 'product';
         <div
             class="space-y-12"
             :class="
-                product
-                    ? 'max-w-5xl'
-                    : 'mx-auto max-w-market px-4 py-12 md:px-6'
+                product ? 'max-w-5xl' : 'mx-auto max-w-page px-4 py-12 md:px-6'
             "
         >
             <header class="space-y-2">
-                <h1 v-if="!product" class="sign text-5xl">Components</h1>
-                <p :class="product ? 'text-board-muted' : 'text-kraft-ink'">
+                <h1 v-if="!product" class="heading text-5xl">Components</h1>
+                <p :class="product ? 'text-muted' : 'text-muted'">
                     Core components in the
                     {{ product ? 'dashboard (product)' : 'storefront (brand)' }}
                     register. Local only.
@@ -132,7 +130,9 @@ const product = props.register === 'product';
             <section class="space-y-4" aria-labelledby="buttons">
                 <h2
                     id="buttons"
-                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                    :class="
+                        product ? 'text-lg font-semibold' : 'heading text-3xl'
+                    "
                 >
                     Buttons
                 </h2>
@@ -164,12 +164,14 @@ const product = props.register === 'product';
             <section class="space-y-4" aria-labelledby="form">
                 <h2
                     id="form"
-                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                    :class="
+                        product ? 'text-lg font-semibold' : 'heading text-3xl'
+                    "
                 >
                     Form fields
                 </h2>
                 <form
-                    class="max-w-xl space-y-5 border-2 border-ink bg-board p-5 md:p-6"
+                    class="max-w-xl space-y-5 border-2 border-ink bg-surface p-5 md:p-6"
                     novalidate
                     @submit.prevent
                 >
@@ -236,14 +238,16 @@ const product = props.register === 'product';
             <section class="space-y-4" aria-labelledby="badges">
                 <h2
                     id="badges"
-                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                    :class="
+                        product ? 'text-lg font-semibold' : 'heading text-3xl'
+                    "
                 >
                     Badges
                 </h2>
                 <div class="flex flex-wrap items-center gap-3">
                     <Badge>Draft</Badge>
-                    <Badge tone="tarp">Approved</Badge>
-                    <Badge tone="sun">Pending review</Badge>
+                    <Badge tone="brand">Approved</Badge>
+                    <Badge tone="warning">Pending review</Badge>
                     <Badge tone="ink">Suspended</Badge>
                 </div>
             </section>
@@ -251,7 +255,9 @@ const product = props.register === 'product';
             <section class="space-y-4" aria-labelledby="skeletons">
                 <h2
                     id="skeletons"
-                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                    :class="
+                        product ? 'text-lg font-semibold' : 'heading text-3xl'
+                    "
                 >
                     Skeletons
                 </h2>
@@ -259,7 +265,7 @@ const product = props.register === 'product';
                     Only for content that loads after the page (deferred props,
                     partial reloads, load more). The pulse starts after 200ms.
                 </p>
-                <div class="board max-w-md space-y-3 p-4" aria-hidden="true">
+                <div class="card max-w-md space-y-3 p-4" aria-hidden="true">
                     <div class="flex items-center gap-3">
                         <Skeleton variant="circle" class="w-10" />
                         <p class="flex-1 font-semibold">
@@ -283,12 +289,14 @@ const product = props.register === 'product';
             <section class="space-y-4" aria-labelledby="table">
                 <h2
                     id="table"
-                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                    :class="
+                        product ? 'text-lg font-semibold' : 'heading text-3xl'
+                    "
                 >
                     Table and pagination
                 </h2>
                 <div
-                    class="space-y-4 bg-board p-4"
+                    class="space-y-4 bg-surface p-4"
                     :class="product ? '' : 'border-2 border-ink'"
                 >
                     <DataTable
@@ -339,7 +347,9 @@ const product = props.register === 'product';
             <section class="space-y-4" aria-labelledby="overlays">
                 <h2
                     id="overlays"
-                    :class="product ? 'text-lg font-semibold' : 'sign text-3xl'"
+                    :class="
+                        product ? 'text-lg font-semibold' : 'heading text-3xl'
+                    "
                 >
                     Modal and toasts
                 </h2>
@@ -364,7 +374,7 @@ const product = props.register === 'product';
             @close="confirming = false"
         >
             <div class="space-y-5 px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
-                <p class="text-board-muted">
+                <p class="text-muted">
                     The store's products disappear from the shop and the owner
                     loses access to their dashboard until you lift the
                     suspension. Open orders still need to ship.

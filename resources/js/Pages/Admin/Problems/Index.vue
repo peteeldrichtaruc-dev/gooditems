@@ -73,7 +73,7 @@ const total = Object.values(props.counts).reduce((a, b) => a + b, 0);
                             :class="
                                 tab === t.key
                                     ? 'border-ink text-ink'
-                                    : 'border-transparent text-board-muted hover:text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             "
                             :aria-current="tab === t.key ? 'page' : undefined"
                         >
@@ -82,7 +82,7 @@ const total = Object.values(props.counts).reduce((a, b) => a + b, 0);
                                 class="tnum text-sm"
                                 :class="
                                     t.key === 'escalated' && counts.escalated
-                                        ? 'bg-sun px-1.5 text-ink'
+                                        ? 'bg-brand px-1.5 text-white'
                                         : 'font-normal'
                                 "
                                 >{{
@@ -96,18 +96,15 @@ const total = Object.values(props.counts).reduce((a, b) => a + b, 0);
                 </ul>
             </nav>
 
-            <p v-if="!reports.data.length" class="text-board-muted">
+            <p v-if="!reports.data.length" class="text-muted">
                 {{ tabs.find((t) => t.key === tab)?.empty }}
             </p>
 
-            <ul
-                v-else
-                class="divide-y divide-board-line border border-board-line"
-            >
+            <ul v-else class="divide-y divide-line border border-line">
                 <li v-for="report in reports.data" :key="report.id">
                     <Link
                         :href="route('admin.problems.show', report.id)"
-                        class="block space-y-1.5 px-4 py-4 hover:bg-board-line/40 focus-visible:bg-board-line/40 md:px-5"
+                        class="block space-y-1.5 px-4 py-4 hover:bg-tile focus-visible:bg-tile md:px-5"
                     >
                         <span
                             class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
@@ -119,10 +116,8 @@ const total = Object.values(props.counts).reduce((a, b) => a + b, 0);
                                 report.resolution_label ?? report.status_label
                             }}</Badge>
                         </span>
-                        <span class="block text-board-muted">{{
-                            report.items
-                        }}</span>
-                        <span class="block text-sm text-board-muted">
+                        <span class="block text-muted">{{ report.items }}</span>
+                        <span class="block text-sm text-muted">
                             {{ report.reference }} · parcel
                             <span class="tnum">{{ report.parcel }}</span> ·
                             <Price :cents="report.total_cents" /> · reported
@@ -143,16 +138,16 @@ const total = Object.values(props.counts).reduce((a, b) => a + b, 0);
 
         <div
             v-else
-            class="flex max-w-3xl flex-wrap items-start gap-4 border border-board-line px-5 py-6"
+            class="flex max-w-3xl flex-wrap items-start gap-4 border border-line px-5 py-6"
         >
             <MessageSquareWarning
-                class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                 stroke-width="1.75"
                 aria-hidden="true"
             />
             <div class="min-w-0 flex-1 space-y-1">
                 <p class="font-semibold">No problem reports yet</p>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     Reports come here when a stall doesn’t reply in time, a
                     return isn’t confirmed, or a shopper asks us to look.
                 </p>

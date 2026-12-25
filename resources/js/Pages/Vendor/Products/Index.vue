@@ -95,7 +95,7 @@ function search() {
                                 :class="
                                     filters.status === tab.status
                                         ? 'border-ink text-ink'
-                                        : 'border-transparent text-board-muted hover:text-ink'
+                                        : 'border-transparent text-muted hover:text-ink'
                                 "
                                 :aria-current="
                                     filters.status === tab.status
@@ -131,7 +131,7 @@ function search() {
                         type="submit"
                         :disabled="searching"
                         :aria-busy="searching || undefined"
-                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-board hover:bg-ink/90 disabled:cursor-wait"
+                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-white hover:bg-ink/90 disabled:cursor-wait"
                     >
                         <BusyLabel
                             :busy="searching"
@@ -159,11 +159,11 @@ function search() {
                         width="48"
                         height="48"
                         loading="lazy"
-                        class="h-12 w-12 min-w-12 max-w-none border border-board-line object-cover"
+                        class="h-12 w-12 min-w-12 max-w-none border border-line object-cover"
                     />
                     <span
                         v-else
-                        class="flex h-12 w-12 min-w-12 items-center justify-center border border-dashed border-board-muted text-board-muted"
+                        class="flex h-12 w-12 min-w-12 items-center justify-center border border-dashed border-control text-muted"
                         title="No photo yet"
                     >
                         <ImageOff class="h-5 w-5" aria-hidden="true" />
@@ -177,7 +177,7 @@ function search() {
                             class="font-semibold underline underline-offset-4 hover:no-underline"
                             >{{ row.name }}</Link
                         >
-                        <span class="block text-sm text-board-muted">
+                        <span class="block text-sm text-muted">
                             {{
                                 [row.sku, row.category ?? 'No category']
                                     .filter(Boolean)
@@ -214,11 +214,11 @@ function search() {
                     <span class="flex flex-wrap gap-1">
                         <Badge
                             :tone="
-                                row.status === 'published' ? 'tarp' : 'neutral'
+                                row.status === 'published' ? 'brand' : 'neutral'
                             "
                             >{{ row.status_label }}</Badge
                         >
-                        <Badge v-if="row.unpublished_by_staff" tone="sun"
+                        <Badge v-if="row.unpublished_by_staff" tone="warning"
                             >Unpublished by staff</Badge
                         >
                     </span>
@@ -228,14 +228,14 @@ function search() {
                         v-if="row.price_cents !== null"
                         :cents="row.price_cents"
                     />
-                    <span v-else class="text-board-muted">No price</span>
+                    <span v-else class="text-muted">No price</span>
                 </template>
                 <template #cell-stock="{ row }">
                     <Badge v-if="row.stock_state === 'sold_out'" tone="ink"
                         >Sold out</Badge
                     >
                     <span v-else class="whitespace-nowrap">
-                        <Badge v-if="row.stock_state === 'low'" tone="sun"
+                        <Badge v-if="row.stock_state === 'low'" tone="warning"
                             >Low</Badge
                         >
                         <span class="tnum ml-2">{{ row.stock }} left</span>
@@ -267,16 +267,16 @@ function search() {
 
         <div
             v-else
-            class="flex max-w-3xl flex-wrap items-start gap-4 border border-board-line px-5 py-6"
+            class="flex max-w-3xl flex-wrap items-start gap-4 border border-line px-5 py-6"
         >
             <Package
-                class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                 stroke-width="1.75"
                 aria-hidden="true"
             />
             <div class="min-w-0 flex-1 space-y-1">
                 <p class="font-semibold">No products yet</p>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     Add your first product with photos, a price and stock. Save
                     it as a draft until it’s ready; shoppers only see what you
                     publish.

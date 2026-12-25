@@ -152,10 +152,10 @@ export interface ProblemRow {
 /** Badge tone per status (Badge: sun needs attention, tarp in progress). */
 export const problemTone: Record<
     ProblemStatus,
-    'neutral' | 'ink' | 'tarp' | 'sun'
+    'neutral' | 'ink' | 'brand' | 'warning'
 > = {
-    open: 'sun',
-    awaiting_return: 'tarp',
-    escalated: 'sun',
+    open: 'warning',
+    awaiting_return: 'brand',
+    escalated: 'warning',
     resolved: 'neutral',
 };

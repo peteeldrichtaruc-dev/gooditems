@@ -79,14 +79,14 @@ onBeforeUnmount(() => setPageInert(false));
                 {{ status }}
             </p>
             <Transition
-                enter-active-class="transition-opacity duration-state ease-market"
+                enter-active-class="transition-opacity duration-state ease-ui"
                 enter-from-class="opacity-0"
-                leave-active-class="transition-opacity duration-feedback ease-market"
+                leave-active-class="transition-opacity duration-feedback ease-ui"
                 leave-to-class="opacity-0"
             >
                 <div
                     v-if="visible"
-                    class="fixed inset-0 z-50 flex items-center justify-center bg-kraft/90 px-4"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-surface/90 px-4"
                 >
                     <div
                         ref="card"
@@ -95,18 +95,17 @@ onBeforeUnmount(() => setPageInert(false));
                         aria-busy="true"
                         :aria-labelledby="titleId"
                         tabindex="-1"
-                        class="board w-full max-w-sm overflow-hidden focus:outline-none"
+                        class="card w-full max-w-sm overflow-hidden shadow-lift focus:outline-none"
                     >
-                        <div class="h-3 bg-tarp" aria-hidden="true" />
-                        <div class="awning-sm" aria-hidden="true" />
-                        <div
-                            class="flex flex-col items-center gap-4 px-6 pb-8 pt-4"
-                        >
+                        <div class="flex flex-col items-center gap-4 px-6 py-8">
                             <LoaderCircle
-                                class="h-10 w-10 text-tarp motion-safe:animate-spin"
+                                class="h-10 w-10 text-brand motion-safe:animate-spin"
                                 aria-hidden="true"
                             />
-                            <p :id="titleId" class="sign text-center text-3xl">
+                            <p
+                                :id="titleId"
+                                class="heading text-center text-xl"
+                            >
                                 {{ message }}
                             </p>
                         </div>

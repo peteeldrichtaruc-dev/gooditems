@@ -1,242 +1,108 @@
 ---
 name: Gooditems
-description: A weekend market of checked independent Filipino stores; one basket, many stalls.
+description: A clean marketplace of checked independent Filipino stores; one cart, many stores.
 colors:
-  kraft: "#C9A36B"
-  kraft-deep: "#A9824A"
-  kraft-ink: "#3F311C"
-  tarp: "#1D4E89"
-  tarp-deep: "#163C6A"
-  tarp-soft: "#D5E0EE"
-  sun: "#F2C230"
-  sun-deep: "#D9A916"
-  board: "#FBF8F1"
-  board-muted: "#6D6658"
-  board-line: "#E4DCCB"
-  ink: "#1B1B1B"
-  price: "#B3261E"
+  brand: "#0B3D2E"
+  brand-deep: "#072A20"
+  brand-soft: "#E7F0EC"
+  brand-mist: "#C7DCD2"
+  surface: "#FFFFFF"
+  tile: "#F5F6F5"
+  promo: "#FCF1E6"
+  ink: "#111827"
+  muted: "#5F6B66"
+  line: "#E3E7E5"
+  line-strong: "#D5DAD7"
+  control: "#7C8681"
+  rating: "#15803D"
+  warning: "#92400E"
+  warning-soft: "#FEF3C7"
+  danger: "#B3261E"
+  chart: "#1F7A5A"
 typography:
-  display:
-    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "4.5rem"
-    fontWeight: 800
-    lineHeight: 0.95
-    letterSpacing: "0.01em"
-  headline:
-    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "3rem"
-    fontWeight: 800
-    lineHeight: 0.95
-    letterSpacing: "0.01em"
-  title:
-    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 800
-    lineHeight: 0.95
-    letterSpacing: "0.01em"
-  price:
-    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 800
-    lineHeight: 1.33
-    fontFeature: "tnum"
-  lead:
-    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 400
-    lineHeight: 1.625
-  body:
-    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.5
-  ui:
-    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 600
-    lineHeight: 1.5
-  label:
-    fontFamily: "Barlow Condensed, Barlow, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 600
-    lineHeight: 1.43
-    letterSpacing: "0.08em"
+  fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+  weights: [400, 600, 700]
 rounded:
-  none: "0px"
-spacing:
-  gutter: "16px"
-  gutter-md: "24px"
-  board-pad: "12px"
-  board-pad-lg: "16px"
-  grid-gap: "12px"
-  grid-gap-md: "16px"
-  section: "48px"
-  section-md: "64px"
-components:
-  button-primary:
-    backgroundColor: "{colors.sun}"
-    textColor: "{colors.ink}"
-    typography: "{typography.title}"
-    rounded: "{rounded.none}"
-    padding: "0 24px"
-    height: "56px"
-  button-primary-hover:
-    backgroundColor: "{colors.sun-deep}"
-  search-field:
-    backgroundColor: "{colors.board}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
-    padding: "0 12px"
-    height: "44px"
-  search-field-lg:
-    height: "56px"
-  board:
-    backgroundColor: "{colors.board}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.board-pad}"
-  stall-header:
-    backgroundColor: "{colors.tarp}"
-    textColor: "{colors.sun}"
-    padding: "8px 12px"
-  site-header:
-    backgroundColor: "{colors.tarp}"
-    textColor: "{colors.board}"
-  stall-strip:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.board}"
-    padding: "6px 12px"
-  aisle-sign:
-    backgroundColor: "{colors.board}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "0 12px"
-    height: "44px"
-  aisle-sign-hover:
-    backgroundColor: "{colors.sun}"
-  tag-sold-out:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.board}"
-    padding: "2px 8px"
-  preview-notice:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.board}"
-    padding: "12px 16px"
-  dropdown-link:
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    padding: "10px 16px"
+  input: "8px"
+  card: "12px"
+  dialog: "16px"
+  pill: "9999px"
 ---
 
 # Design System: Gooditems
 
 ## Overview
 
-**Creative North Star: "The Sunday Market"**
+**Creative North Star: clean shelves.** A calm, white shop where the product photo does the selling: soft grey image tiles, generous space, a dark green for actions and very little else competing for attention.
 
-Gooditems looks like a Manila weekend market (Legazpi, Salcedo) that never closes. The page ground is kraft board. The header, footer and seller band are tarpaulin blue, with a scalloped awning hanging under the header. Goods sit on white price-tag boards with a 2px marker-ink border and square corners. Signs are painted in condensed uppercase, prices are red, and the one thing you are meant to press is market-sun yellow. Every store is a numbered stall.
+It replaces the earlier "Sunday market" look (kraft, tarpaulin blue, awnings, condensed signs). The redesign ships in chunks (`docs/REDESIGN.md`); **this document is the target**. Where an older page still differs, restyle it in its chunk rather than copying its markup.
 
-The system explicitly rejects the marketplace-app default: flash-sale banners, coupon clutter, orange marketplace noise, and endless identical rounded tiles with soft shadows. It is a physical, hand-made place, not a SaaS surface.
+The shopping pages are the **brand register**; vendor and admin dashboards are the **product register**: same tokens and components, denser layout.
 
-This world belongs to the storefront, which uses the **brand register** (home, category, product, store, cart, checkout). Vendor and admin dashboards use the **product register**: the same tokens, set denser and plainer (see Layout).
-
-**Key Characteristics:**
-- Kraft ground, tarp bands, white boards with a 2px ink border, and square corners everywhere.
-- Barlow Condensed uppercase for signs, and Barlow for reading and UI.
-- Sun yellow is reserved for the primary action, focus on tarp, and selection.
-- Prices are red, exact, with tabular figures, and always come from `Price`.
-- Every store carries a stall number. Demo data appears only in the local environment; production shows real content or an empty state, never fictional stores or products.
+It is still not a flash-sale marketplace: no countdowns, coupon strips or invented discounts.
 
 ## Colors
 
-A warm market palette of kraft board, tarpaulin blue and sun yellow, with ink for text and one red used only for money.
+| Token | Value | Use |
+|---|---|---|
+| `brand` | `#0B3D2E` | Primary action, top bar, footer, links, focus ring |
+| `brand-deep` | `#072A20` | Hover on a brand fill |
+| `brand-soft` | `#E7F0EC` | Selected and hovered rows, success notes |
+| `brand-mist` | `#C7DCD2` | Secondary text on brand |
+| `surface` | `#FFFFFF` | Page, cards, inputs |
+| `tile` | `#F5F6F5` | Image and category tiles, table heads, quiet panels |
+| `promo` | `#FCF1E6` | Hero band only |
+| `ink` | `#111827` | Text and **prices** |
+| `muted` | `#5F6B66` | Secondary text, placeholders |
+| `line` / `line-strong` | `#E3E7E5` / `#D5DAD7` | Hairlines. Decorative: never the only boundary of a control |
+| `control` | `#7C8681` | Input, checkbox and filter borders |
+| `rating` | `#15803D` | Stars |
+| `warning` / `warning-soft` | `#92400E` / `#FEF3C7` | Low stock, needs attention |
+| `danger` | `#B3261E` | Errors and destructive actions |
+| `chart` | `#1F7A5A` | Chart marks |
 
-### Primary
-- **Market Sun** (#F2C230): the primary action fill (Find, Apply to sell, Back to the market), the focus ring on tarp, text selection, and the stall number on its tarp header. **Sun Deep** (#D9A916) is the hover state for a sun fill.
-- **Tarpaulin Blue** (#1D4E89): the header, footer, seller band, stall headers and the awning stripes. **Tarp Deep** (#163C6A) is used for dividers and hover inside tarp. **Tarp Soft** (#D5E0EE) is used for secondary text on tarp.
+Measured contrast: white on brand 12.2, ink on white 17.7, muted on white 5.5 and on tile 5.1, brand on promo 11.0, rating on white 5.0, danger on white 6.5, control on white 3.8 (passes the 3:1 rule for control borders, not for text).
 
-### Secondary
-- **Price Red** (#B3261E): amounts, and the low-stock warning ("Only 3 left"). It is also the input caret colour. Use it on board only.
-
-### Neutral
-- **Kraft Board** (#C9A36B): the page ground. **Kraft Deep** (#A9824A) is a divider on kraft (the aisle bar's bottom rule) and is never used as text. **Kraft Ink** (#3F311C) is secondary text on kraft.
-- **Price-tag White** (#FBF8F1): the fill for boards, inputs, dropdowns and the awning stripe. **Board Muted** (#6D6658) is secondary text and placeholders on board. **Board Line** (#E4DCCB) is the dashed hairline between groups inside a board.
-- **Marker Ink** (#1B1B1B): all primary text and every board border. Also used as the fill of the preview notice.
-
-### Contrast pairs (WCAG 2.2 AA, measured)
-These pairs pass AA:
-- ink on kraft (7.3)
-- kraft-ink on kraft (5.4)
-- board on tarp (7.9)
-- tarp-soft on tarp (6.3)
-- sun on tarp (5.0)
-- price on board (6.2)
-- board-muted on board (5.4)
-- ink on sun (10.3)
-- ink on sun-deep (7.9)
-- ink on board (16.2)
-- board or sun on ink
-
-These pairs **fail** and are banned for text: price on kraft (2.8), board-muted on kraft (2.4), and kraft-deep on kraft.
-
-### Named Rules
-**The Red Means Money Rule.** Price red marks amounts, scarcity and form errors (always with an icon and words, on board only). It is never a decorative accent, a button or a link colour; destructive buttons are ink.
-
-**The One Yellow Rule.** A sun fill means "press this". Each view has one primary sun action per region. Sun text appears only on tarp or ink.
+- Red means something is wrong or destructive. **Prices are ink.**
+- One filled brand button per region; the rest are secondary.
 
 ## Typography
 
-**Sign font:** Barlow Condensed (600, 800), self-hosted woff2 with the latin-ext subset so that ₱ renders. Applied through the `.sign` class: extrabold, uppercase, 0.95 line-height, 0.01em tracking. `.sign` lives in `@layer utilities` so its line-height beats the line-heights bundled with `text-*` sizes. It looks like a hand-lettered market sign.
-**Reading and UI font:** Barlow (400, 600), self-hosted. It is a plain grotesque with a little warmth, and it does all the reading.
+**Inter**, self-hosted (400, 600, 700; latin-ext carries the ₱ sign). Sentence case everywhere. Headings use the `.heading` utility (700, tight tracking and line height). No uppercase display type and no eyebrow labels above headings.
 
-### Hierarchy
-- **Display** (Barlow Condensed 800, uppercase, 3rem mobile → 4.5rem md, line-height 0.95): one hero headline per page only.
-- **Headline** (800, uppercase, 2.25rem → 3rem; 3rem → 3.75rem for the seller band): section signs ("Walk the aisles", "Fresh on the boards").
-- **Title** (800, uppercase, 1.5rem; 1.125rem to 1.25rem for aisle signs and footer headings): names on boards, basket headings and button labels. **Stall names** are the exception: 600 weight at 1.5rem, uppercase, so the name reads as a label beside the price rather than a headline. Stall labels ("Stall 14") are sign text-lg.
-- **Price** (Barlow Condensed 800, 1.5rem on product boards, 1.875rem for totals, tabular figures, price red): every featured amount. Line-item amounts inside a basket use body size and ink.
-- **Lead** (Barlow 400, 1.125rem, line-height 1.625, max about 65ch): section explainer copy, in kraft-ink on kraft. The hero line steps from 1rem on mobile to 1.25rem at md so the search and aisles stay in the first viewport.
-- **Body** (Barlow 400, 1rem, 1.5): product names (600, snug), descriptions and line items.
-- **UI** (Barlow 600, 1rem): header links, account and basket, and the proof list.
-- **Label** (Barlow Condensed 600, uppercase, 0.875rem, 0.08em tracking, board-muted): the stall line that heads each store group inside a basket ("STALL 14 · KAPE NI LOLA"). It never appears above a heading.
-
-**The Painted Sign Rule.** Condensed uppercase is reserved for signs: headlines, names, prices, buttons and stall labels. Paragraphs, inputs and form labels are always Barlow in sentence case. Product titles follow the same rule: Barlow in sentence case, with only proper nouns capitalised ("Kapeng barako whole beans, 250 g", "Inabel throw blanket").
-
-**The No Eyebrow Rule.** Nothing sits above a heading as a small tracked label (no eyebrows or kickers). If a heading needs context, put it in the heading itself or in a strip that is part of the board (like the product board's stall strip).
+| Role | Classes |
+|---|---|
+| Hero | `heading text-4xl md:text-6xl` |
+| Page title | `heading text-3xl md:text-4xl` |
+| Section | `heading text-2xl` |
+| Card title | `text-base font-semibold` |
+| Price | `font-bold tabular-nums` (`Price`) |
+| Body | `text-base`; secondary `text-sm text-muted` |
 
 ## Layout
 
-- The container is `max-w-market` (80rem), centred, with gutters of 16px (24px at md and up).
-- Sections stack on kraft with 48px top padding (64px at md and up). The hero uses 32px/48px top padding.
-- Grids use gaps of 12px (16px at md). Product boards run 2 columns from mobile and 4 at lg. Stalls run 1 → 2 (sm) → 4 (lg). On mobile, product boards start at the fold.
-- Breakpoints are Tailwind's defaults (sm 640, md 768, lg 1024). Every layout is checked at 375, 768 and 1280.
-- Tap targets are at least 44px (header actions h-11, aisle signs h-11, search h-11/h-14). Account and basket stay right-aligned (`ml-auto`) whether or not the header search shows.
-- Aisles appear once per page. The layout's aisle strip (sign links under the awning) shows by default. A page that renders its own aisle row passes `:aisle-nav="false"`; home does this and puts aisle signs under the hero search.
-- Horizontal rows that scroll on mobile (aisle strip, aisle signs) use `.scroll-cue`. It hides the scrollbar and fades the right edge (mask, black 85% → transparent) below 768px to show there is more. From md up the mask is off and the aisle signs wrap.
-- `.scroll-cue` also adds a trailing `::after` spacer (`flex: 0 0 4.5rem`, off at md and up) so the last item scrolls clear of the fade.
-- **Product register (vendor and admin):** use the same palette and tokens, with a board or ink ground for tables, Barlow for all UI and headings, and tighter spacing. Leave out the awning, scallops and sign-scale (display or headline) type. Signs at title size or below are allowed for page titles only.
+- Container `max-w-page` (80rem), gutters 16px (24px from md).
+- Sections are separated by space, not colour bands: 48px (64px from md).
+- Product grids: 2 columns, 3 from md, 4 from lg; gaps 12px (16px from md).
+- Tap targets at least 44px on phones. Check 375, 768, 1024 and 1280px.
+- Horizontal rows that scroll on phones use `.scroll-cue`.
+- Dashboards: same tokens, 16px gutters (32px from md), no promo colour, no scroll reveal.
 
-## Elevation & Depth
+## Elevation and depth
 
-The world is flat, and depth comes from borders and colour bands, not shadows. There is a single shadow token.
-
-**Shadow Vocabulary**
-- **lift** (`0 8px 20px -8px rgb(27 27 27 / 0.45)`): appears on a board only on `:hover` or `:focus-within` (product board, stall), together with a 3px rise from its `.lift` wrapper (see Motion), on the open dropdown panel, and on toasts (they float over the page). Small boards that act as buttons (aisle signs) fill with sun on hover instead of lifting. It means "you can pick this up". Nothing rests with a shadow.
-
-**The Pinned Board Rule.** Boards lie flat until the shopper reaches for them. A shadow in a resting state is a bug.
+Flat by default. `shadow-lift` appears on hover or focus-within of a linked card, and on things that float (menus, dialogs, toasts).
 
 ## Shapes
 
-- Every corner is square (0px radius), on boards, buttons, inputs, tags and dropdowns. No `rounded-*` appears anywhere in the storefront.
-- Borders are `border-2` (2px) in ink on every board, button and input. Inside a board, the image is framed by 2px ink rules above and below, and line groups are separated by a 1px dashed board-line.
-- **Tags** are small square rectangles: an ink fill with board text ("Sold out"), or a board fill with a 1px ink border ("No photo yet").
-- **Awning** (`.awning`, 20px; `.awning-sm`, 12px inside stall cards): repeating tarp and board stripes, masked into scallops, hanging under a tarp band.
-- **Scallop-up** (`.scallop-up`, 12px): tarp scallops rising out of kraft into a tarp band (the seller invitation).
-- Icons are Lucide (`lucide-vue-next`) at stroke 2 inline and stroke 1.25 to 1.5 at large sizes, always `aria-hidden` next to a text label.
+- **Pill** (`rounded-full`): buttons, search, filter chips, badges, quantity.
+- **8px** (`rounded-lg`): inputs, selects, textareas.
+- **12px** (`rounded-xl`): cards (`.card`), image tiles, menus, toasts, notices, tables.
+- **16px** (`rounded-2xl`): dialogs.
+- Borders are 1px. Never a card inside a card.
 
 ## Motion
 
-Motion means the market at work: boards going up as you walk the aisles, and a board you reach for lifting off the table. It is never ambience. No animation library; CSS transitions plus the `v-reveal` directive.
+Motion means response: content settling into place, and a card you reach for lifting. It is never ambience. No animation library; CSS transitions plus the `v-reveal` directive.
 
 **Tokens** (Tailwind `transitionDuration` / `transitionTimingFunction`):
 
@@ -245,13 +111,13 @@ Motion means the market at work: boards going up as you walk the aisles, and a b
 | `duration-feedback` | 150ms | Press, toggle, colour change on a control |
 | `duration-state` | 200ms | Hover/focus lift, menus, routine state change |
 | `duration-reveal` | 320ms | Scroll reveal of a board or section |
-| `ease-market` | `cubic-bezier(0.16, 1, 0.3, 1)` | Every transition. No bounce or elastic curves |
+| `ease-ui` | `cubic-bezier(0.16, 1, 0.3, 1)` | Every transition. No bounce or elastic curves |
 
 Exits run at `duration-feedback` or faster. The Breeze `Dropdown` transition (200ms in, 75ms out) is within these bounds.
 
 **Scroll reveal (`v-reveal`, storefront only)**
 - `v-reveal` reveals one element; `v-reveal.stagger` reveals each direct child of a list or grid, 60ms apart, capped at 240ms.
-- The movement is a fade plus a 12px (`0.75rem`) rise over `duration-reveal` with `ease-market`. Opacity and transform only, so there is no layout shift.
+- The movement is a fade plus a 12px (`0.75rem`) rise over `duration-reveal` with `ease-ui`. Opacity and transform only, so there is no layout shift.
 - Progressive enhancement: the SSR and no-JS HTML is fully visible. On the client the directive hides only elements that start **below the fold** at mount, reveals each **once**, then unobserves it and removes its classes. Anything on screen at first load never animates.
 - Reveal content, not chrome: product and stall grids, the example basket, the seller band's content. Not headings, the header, the aisle row, notices, tarp colour bands or anything in the first viewport.
 - One shared IntersectionObserver for the whole page (threshold 0, bottom margin -48px: an item reveals once it is 48px into view). Cleanup listens only for the element's own `transform` transitionend, with a timeout fallback.
@@ -259,17 +125,17 @@ Exits run at `duration-feedback` or faster. The Breeze `Dropdown` transition (20
 **Hover lift (`.lift`)**
 - Wrap a board that links somewhere (product board, stall) in an element with `.lift`. The wrapper stays still and keeps the pointer target; its child rises 3px and gains the `lift` shadow over `duration-state`, and settles back over `duration-feedback`. The shadow comes only from `.lift`, never from a `hover:` class on the board, so rise and shadow share one trigger.
 - Lift on `:hover` only on hover-capable pointers (`@media (hover: hover)`), and always on `:focus-within` so keyboard users get the same signal.
-- Small boards that act as buttons (aisle signs) fill with sun instead of lifting.
+- Small cards that act as buttons (category tiles) change fill instead of lifting.
 
 **Feedback**
-- `.bump` (300ms scale to 1.25 and back, `ease-market`) plays once on a counter that changed, such as the basket count after an add.
-- Add to basket: the button acknowledges the press within `duration-feedback` (sun-deep fill), swaps its label to "Added" with a Lucide Check for about 2 seconds, and the header basket count plays `.bump`. Errors (out of stock, own product) show in words next to the button, never as a shake.
+- `.bump` (300ms scale to 1.25 and back, `ease-ui`) plays once on a counter that changed, such as the basket count after an add.
+- Add to basket: the button acknowledges the press within `duration-feedback` (brand-deep fill), swaps its label to "Added" with a Lucide Check for about 2 seconds, and the header basket count plays `.bump`. Errors (out of stock, own product) show in words next to the button, never as a shake.
 
 **Reduced motion** (`prefers-reduced-motion: reduce`)
 - No movement anywhere: reveals are skipped (content is simply there), the lift transform and `.bump` are off.
 - State feedback stays: the hover/focus shadow, colour fills and label swaps still happen.
 
-**Dashboards (vendor, admin)**: feedback motion only. Toasts, menus, dialogs and state changes at `duration-feedback` or `duration-state` with `ease-market`. No `v-reveal`, no `.lift`, no entrance choreography.
+**Dashboards (vendor, admin)**: feedback motion only. Toasts, menus, dialogs and state changes at `duration-feedback` or `duration-state` with `ease-ui`. No `v-reveal`, no `.lift`, no entrance choreography.
 
 **Don't** animate width, height, top, left or margins; add parallax, looping or autoplaying motion; stagger more than one list per viewport; or reveal anything the shopper needs in order to act (search, prices in the basket, the primary button).
 
@@ -285,7 +151,7 @@ SSR pages arrive with their data, so the first paint is the real page. Loading s
 **Which state where**
 | Situation | Feedback |
 |---|---|
-| Page navigation (links, filters, pagination) | Inertia's progress bar: 3px sun strip on the top edge, 200ms delay, no glow or spinner (`#nprogress` in `app.css`). No custom navigation loader. |
+| Page navigation (links, filters, pagination) | Inertia's progress bar: 3px `rating`-green strip on the top edge, 200ms delay, no glow or spinner (`#nprogress` in `app.css`). No custom navigation loader. |
 | Sending (form submit, `router` post/put/delete, search) | The control that sent it: `Button` `loading` with a `loadingLabel` that names the action in progress ("Save" → "Saving…", "Delete account" → "Deleting account…"). Without one it says "Processing…". A busy control never keeps its own label beside the spinner. Icon buttons use `replace`: the spinner takes the icon's place. |
 | Content that loads after the page | A skeleton shaped like the real content (see Skeleton). |
 | An action that changes the whole session (logging out, placing an order) | `LoadingOverlay`. |
@@ -299,7 +165,7 @@ SSR pages arrive with their data, so the first paint is the real page. Loading s
 - **Count.** Show as many skeletons as the real list will usually have (the related grid shows 4: its maximum).
 
 **Overlay.** `LoadingOverlay` (`show`, `message`) is for actions that change the whole session: signing out now, placing an order in chunk 5. Never for ordinary saves.
-- **Look:** a kraft/90 scrim over the page and one centred board card (max-w-sm) with a tarp strip and the small awning on top, a tarp spinner and the message as a 3xl sign ("Signing you out…"). Fades in (state duration) and out (feedback duration).
+- **Look:** a white scrim over the page and one centred card (max-w-sm) on top, a tarp spinner and the message as a 3xl sign ("Signing you out…"). Fades in (state duration) and out (feedback duration).
 - **Behaviour:** the page behind goes `inert` the moment the request starts; the overlay itself follows the loading delay and minimum, so a fast action never flashes it. When it shows, focus moves into the card (`role="dialog"`, `aria-modal`, `aria-busy`) and the message is announced through the overlay's own live region (the shared announcer is inside the inert page). It's teleported to `<body>` and renders only in the browser.
 - **Failure:** the request's error callbacks close it, the page un-inerts, focus returns to the control that started it (if it's still there) and an error toast says what to do. Inertia's default error page is suppressed. See `resources/js/logout.ts`: one shared `logOut()` and `signingOut` flag for every logout button, with the overlay mounted once in each layout.
 
@@ -316,16 +182,16 @@ SSR pages arrive with their data, so the first paint is the real page. Loading s
 ## Components
 
 ### Button (`Button`)
-One component for every button and button-styled link (`href`, optional `method`). Variants: **primary** (sun fill, "press this", one per region), **secondary** (board fill, board-line hover) and **danger** (ink fill, tarp-deep hover; for destructive actions, whose label names the action: "Suspend store", never "OK"). Square, 2px ink border. Storefront: `.sign`, h-12/text-xl (md) or h-11/text-lg (sm). Dashboards: Barlow 600, h-11 (md) or h-9/text-sm (sm, dense table rows only). `loading` (bind it to `form.processing` or a `useBusy` flag) disables it at once and sets `aria-busy`; the spinner and optional `loadingLabel` ("Saving…") appear only after the loading delay, and the button keeps its width (see Loading & feedback). A button link with `method` tracks its own request. Buttons that never load leave `loading` unbound, so no room is reserved. Disabled is a board-line fill with board-muted text and border; busy is not disabled-looking: it keeps the variant's fill (no hover) with the spinner, because it's working, not unavailable. The large hero variant below predates it.
+One component for every button and button-styled link (`href`, optional `method`). Variants: **primary** (brand fill, white text, one per region), **secondary** (white, brand border and text, brand-soft hover) and **danger** (danger fill; the label names the action: "Suspend store", never "OK"). Pill, 600 weight, sentence case; h-11 (md) or h-9 text-sm (sm, dense table rows). `loading` (bind it to `form.processing` or a `useBusy` flag) disables it at once and sets `aria-busy`; the spinner and optional `loadingLabel` appear only after the loading delay and the button keeps its width. A link with `method` tracks its own request. Disabled is a tile fill with muted text; busy keeps the variant's colours.
 
-### Primary button (sun)
-A painted sign you can press. It has a sun fill, ink text in `.sign` style, a 2px ink border, square corners, and is h-14/px-6/text-2xl (large) or h-12/px-5/text-xl. On hover the fill is sun-deep (`transition-colors`). Focus uses the global ring. It holds a Lucide arrow where it navigates. Used for Find, Apply to sell and Back to the market.
 
 ### Search form (`SearchForm`)
-A board-white field joined to a sun **Find** button. Both have 2px ink borders, and the field drops its right border so the two read as one bar. Sizes are `md` (h-11) and `lg` (h-14, hero only). The field shows a muted Lucide Search icon, and placeholder copy names real goods ("Search coffee, stoneware, bayong…"). The focus ring is on the wrapper: ink normally, sun with `on-tarp`. It is a plain GET form, so it works before JS loads.
+A pill search field with a search icon and a brand submit button (restyled in chunk 2). Placeholder copy names real goods. A plain GET form, so it works before JS loads.
 
-### Board (`.board`)
-The market's only container: board fill, ink text and a 2px ink border. **Never nest a board in a board.**
+### Card (`.card`)
+The bordered container: white, 1px `line-strong`, 12px corners. **Never nest a card in a card.** Where older notes below say "board", read "card".
+
+> **The notes from here down predate the redesign.** Their behaviour, states, copy and accessibility rules still apply. Their visual details (tarp, sun, sign type, awnings, stall strips, 2px ink borders) do not: use the tokens and components above, and update each note in its redesign chunk.
 
 ### Product board (`ProductBoard`)
 A product on a board, built top to bottom:
@@ -435,16 +301,14 @@ These are tarp bands with `.on-tarp`. The header holds the Wordmark (the sign bo
 - **Footer "Shop" column:** Shop all and Stalls first, then four aisles. Header links are Barlow 600 and turn sun on hover. The awning follows, then the aisle strip (unless `aisleNav` is false). The footer has three columns: blurb in tarp-soft, then sign headings in sun. A skip link (sun, sign) is first in the tab order.
 
 ### Dropdown (`Dropdown`, `DropdownLink`)
-A board panel with a 2px ink border and lift, square corners, w-48. Links are Barlow 1rem in ink, sun/40 on hover and sun/60 on keyboard focus. It closes on Escape.
+A white panel with a hairline, 12px corners and lift, w-48. Links are 1rem ink, brand-soft on hover and keyboard focus. It closes on Escape.
 
 ### Empty state (`EmptyState`)
-An empty stall being set up: the awning is up but the table is bare. It is **not a board**: a 2px dashed kraft-deep outline on kraft, with `.awning-sm` across the top edge. Inside, a Lucide icon (48px, stroke 1.5, kraft-ink), a sign title (3xl, 4xl from md), one or two plain sentences in kraft-ink (max-w-prose), and one sun button. On mobile it stacks left-aligned; from md the icon, text and button sit in one row.
-- Every storefront section that lists things has one. It replaces the list in place under the section heading, so the page keeps its order and rhythm.
-- The title says what's missing in market words ("The boards are still bare", "No stalls open yet"); the body says when it will fill and why, with no invented numbers, dates or claims.
-- The action is the one thing that fills the section. On the home page that is **Sell on Gooditems** → `route('sell')`. A shopper-facing list that a shopper can fill (basket, saved addresses) points at shopping instead.
-- Empty navigation is hidden, not explained: the aisle row, the layout aisle strip and the footer Shop column disappear when there are no categories.
-- Supporting content that needs data (the example basket) drops out and its text takes the full width.
-
+A `tile` panel with 12px corners: a muted Lucide icon, a title, one or two plain sentences and one brand button. Stacks on phones, one row from md.
+- Every storefront section that lists things has one. It replaces the list in place under the section heading.
+- The title says what is missing; the body says when it will fill, with no invented numbers, dates or claims.
+- The action is the one thing that fills the section.
+- Empty navigation is hidden, not explained.
 
 ### Dashboard shell (`DashboardLayout`)
 The product-register frame for `/admin` (and `/vendor` from chunk 1). Pass `area` and `title`; pages put content in the default slot and page actions in `#actions`.
@@ -458,14 +322,13 @@ The product-register frame for `/admin` (and `/vendor` from chunk 1). Pass `area
 Components that look different per register read it from `Components/register.ts`. `DashboardLayout` provides `product`; everything else is `brand`. Pages never pass a register prop.
 
 ### Form field (`Field`) and controls (`TextInput`, `SelectInput`, `TextareaInput`, `Checkbox`)
-- `Field` owns the label, optional hint, optional error and the wiring: its slot gives `control` (`id`, `aria-describedby`, `aria-invalid`) to bind on the control. Labels are Barlow 600 in sentence case; "(optional)" marks optional fields (required is the default). Hints are board-muted text-sm above the control. Errors sit below it: price red, 600, text-sm, with a Lucide CircleAlert, written as problem plus fix ("That store name is taken. Try adding your town.").
-- Controls share `.control` (app.css): h-11, square, 2px ink border, board fill, board-muted placeholder, global focus outline (the forms plugin's blue ring is cancelled). Invalid: price-red border. Disabled: board-line fill, board-muted text. Select is native with a Lucide chevron; textarea resizes vertically.
-- `Checkbox` is a 20px square (`.checkbox`): board box, ink fill when checked. With slot text it renders its own 44px-tall label.
-- `Switch` is for an on/off setting saved with its form: a native checkbox with `role="switch"`, drawn as a square 48×28 track (2px ink border; board-line when off, tarp when on) with a 20px square knob (ink when off, board when on) that slides in `duration-feedback` (no slide with reduced motion). The focus outline is drawn on the track. The name is semibold beside it; an optional `#hint` slot sits under the name, lined up with it, and is read with the switch. Use it for settings, never for actions that happen at once.
-- **Forms sit on a board** (2px ink border, board fill, p-5/p-6), because error red fails contrast on kraft. Fields stack with 20px gaps; actions end the form, primary first.
+- `Field` owns the label, optional hint, optional error and the wiring: its slot gives `control` (`id`, `aria-describedby`, `aria-invalid`). Labels are 600, sentence case; "(optional)" marks optional fields. Errors sit below the control: danger, 600, text-sm, with a CircleAlert, written as problem plus fix.
+- Controls share `.control`: h-11, 8px corners, 1px `control` border, brand focus outline. Invalid: danger border. Disabled: tile fill, muted text. Select is native with a chevron.
+- `Checkbox` is a 20px box, brand when checked, with a 44px label. `Switch` is a native checkbox with `role="switch"` drawn as a pill track; use it for settings saved with the form, never for immediate actions.
+- Actions end the form, primary first.
 
 ### Badge (`Badge`)
-A small square tag for a status or fact; the text always says it, colour only supports it. Tones: **neutral** (board, 1px ink border: drafts, facts), **tarp** (tarp-soft fill, tarp-deep text: approved, published), **sun** (sun fill: needs attention, pending review), **ink** (ink fill: blocking, sold out, suspended, rejected). Storefront: Label style (condensed 600, uppercase, 0.08em). Dashboards: Barlow 600 text-sm, sentence case.
+A small pill for a status or fact; the text always says it. Tones: **neutral** (white with hairline), **brand** (soft green: approved, published), **warning** (soft amber: needs attention, low stock), **ink** (sold out, suspended, rejected), **soft** (tile: waiting on someone else).
 
 ### Table (`DataTable`) and pagination (`Pagination`)
 - Dashboards only. Columns are declared once (`key`, `label`, `align`, `srOnlyLabel`); cells print the value unless the page gives `#cell-{key}`. A visually hidden `<caption>` names every table. Header row on board-line/60, rows split by 1px board-line, a faint board-line hover. Numbers align right with tabular figures.
@@ -474,7 +337,7 @@ A small square tag for a status or fact; the text always says it, colour only su
 - `Pagination` takes Laravel's paginator array (`Paginated<T>` in types; build it with `->paginate()->through(fn ...)`). It says where you are ("21–40 of 134 stores", or "Page 2 of 7"), always shows Previous and Next, shows numbered pages from sm, marks the current page with an ink fill and `aria-current`, and renders nothing for a single page.
 
 ### Modal (`Modal`)
-Native `<dialog>` (focus trap, Escape, focus returns to the opener). Board panel, 2px ink border, ink/60 scrim, optional `title` that labels it, a 44px close button. Bottom sheet on mobile, centred from sm. Opens with a fade and 8px rise over `duration-state` (fade only with reduced motion). Use it only for confirmations that protect something (destructive or irreversible); everything else is inline.
+Native `<dialog>` (focus trap, Escape, focus returns to the opener). White panel, 16px corners, ink/60 scrim, optional title that labels it, a 44px close button. Bottom sheet on phones, centred from sm. Use it only for confirmations that protect something.
 
 ### Toasts (`Toaster`, `resources/js/toasts.ts`)
 - Server: `Inertia::flash('toast', ['type' => 'success'|'error', 'message' => '…'])` before redirecting. Flash data is one-time and stays out of browser history.
@@ -483,12 +346,12 @@ Native `<dialog>` (focus trap, Escape, focus returns to the opener). Board panel
 
 ### Demo site notice (`DemoBanner`)
 - Only while `DEMO_MODE` is on (`config('gooditems.demo')`, shared as `demoBanner`). A slim full-width strip above everything else on every layout: storefront (and so the auth pages), the seller and staff dashboards, and the error pages.
-- Board fill, ink text, a 1px ink bottom border, py-1.5, text-sm centred under the site's market width (`max-w-market`), no icon. Informative, not an alarm: no sun or price red. It fits on one line from md up and wraps to two lines at 375px, so the header stays near the top of the viewport.
+- Board fill, ink text, a 1px ink bottom border, py-1.5, text-sm centred under the site's market width (`max-w-page`), no icon. Informative, not an alarm: no sun or price red. It fits on one line from md up and wraps to two lines at 375px, so the header stays near the top of the viewport.
 - `role="note"` with the label "Demo site notice". Not dismissible (it's a safety notice) and rendered in the server HTML, so nothing shifts on load. Never animate it.
 - In the dashboards it pushes the sticky sidebar down at the top of the page, so the sidebar's account block (name, Back to the shop, Log out) sticks to the bottom of the screen to stay in view.
 
 ### Notice (`Notice`)
-A status line inside a board: something happened ("We sent a new link") or something to know ("Your email isn't confirmed yet"). Tarp-soft fill with a 4px tarp left rule, ink text and a tarp Lucide icon (CircleCheck for success with `role=status`, Info for info). It sits above the form it belongs to. Never for errors: those go on the field (`Field`) or in a toast.
+A brand-soft panel with 12px corners and a brand icon (CircleCheck with `role=status`, or Info). It sits above the form it belongs to. Never for errors.
 
 ### Text link (`.text-link`)
 Inline links in running text: Barlow 600, ink, underlined (4px offset); the underline drops on hover. Works on kraft and on a board. Stand-alone links that sit in a row of controls get `min-h-11` for the touch target.
@@ -714,32 +577,25 @@ The global `:focus-visible` style is a 3px (`outline-focus`) ink outline with a 
 
 ### Do:
 - **Do** store money as integer centavos and render it only through `Price` (`₱1,299.00`).
-- **Do** show only real stores, products and counts. Local demo content lives in the seeders; never present fictional stores, products, counts or ratings to shoppers. When a section has nothing yet, show its empty state.
-- **Do** give every listing section an `EmptyState` that looks like part of the market, never a blank gap or a grey "No results".
-- **Do** give every store its stall number, and show "Checked by Gooditems" only for approved stores.
-- **Do** use only the contrast pairs listed under Colors, and keep price red and board-muted text on board, never on kraft.
-- **Do** put `.on-tarp` on every tarp region so focus rings switch to sun.
+- **Do** show only real stores, products and counts. Demo content lives in the seeders.
+- **Do** give every listing section an `EmptyState`, never a blank gap.
+- **Do** say "cart" and "store" in interface copy (older pages still say "basket" and "stall" until their chunk; URLs do not change).
+- **Do** use the tokens in `tailwind.config.js` and the contrast pairs above.
+- **Do** put `.on-brand` or `.on-ink` on dark regions so focus rings turn white.
 - **Do** use Lucide icons, `aria-hidden`, next to visible or sr-only text.
-- **Do** set image dimensions and lazy-load below the fold. Only the first-viewport image may be `eager`.
-- **Do** keep dashboards in the product register: same tokens, Barlow UI, dense, no awning, scallops or sign-scale headlines.
+- **Do** set image dimensions and lazy-load below the fold.
 
 ### Don't:
-- No purple/indigo gradients, glassmorphism or glowing blobs.
-- No default Inter/Roboto-everywhere typography.
-- No emoji as icons; use Lucide consistently.
-- No cards inside cards, no shadows on everything, no rounded-2xl on every element.
-- No generic copy ("Discover amazing products"); write specific, plain copy.
-- No fake stock photos of people.
-- No decorative motion on dashboards; motion only for feedback.
-- **Don't** round corners or add a resting shadow to a board. `lift` is for hover, focus-within and open menus only.
-- **Don't** use sun as a background for anything that is not the primary action, a badge or a selection.
-- **Don't** add flash-sale banners, countdowns, coupon strips or orange marketplace styling.
-- **Don't** set paragraphs or form labels in condensed uppercase.
-- **Don't** put eyebrow or kicker labels above headings.
-- **Don't** show sold-out or disabled goods by fading the whole board. Use a tag and a muted price.
+- No gradients, glassmorphism or glowing blobs.
+- No emoji as icons.
+- No cards inside cards, no resting shadows.
+- No generic copy; write specific, plain copy.
+- No stock photos presented as real sellers or customers.
+- No features drawn but not built (wishlist hearts, colour swatches, discount banners).
+- No decorative motion on dashboards.
+- No eyebrow labels above headings.
+- No fading a whole card to show sold out: use a badge and a muted price.
 
 ## Status
 
-Chunk 0 is complete: tokens, the storefront and dashboard layouts, the core components and every account page (sign-in, sign-up, password reset, email confirmation, password confirmation, profile) follow this system. See the components in both registers at `/dev/components` (local only; `?register=product` for dashboards). The Breeze layouts and components are deleted.
-
-The vendor side of `DashboardLayout` (its navigation and the "Seller dashboard" account link) arrives with stores in chunk 1.
+Redesign chunk 1 (tokens, font, base styles, core components) is done. Page layouts follow in chunks 2 to 9 of `docs/REDESIGN.md`; each chunk updates the page notes above.

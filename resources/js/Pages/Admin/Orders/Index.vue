@@ -92,7 +92,7 @@ const tabLabel = (status: AdminOrderTab) =>
                                 :class="
                                     filters.status === tab.status
                                         ? 'border-ink text-ink'
-                                        : 'border-transparent text-board-muted hover:text-ink'
+                                        : 'border-transparent text-muted hover:text-ink'
                                 "
                                 :aria-current="
                                     filters.status === tab.status
@@ -128,7 +128,7 @@ const tabLabel = (status: AdminOrderTab) =>
                         type="submit"
                         :disabled="searching"
                         :aria-busy="searching || undefined"
-                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-board hover:bg-ink/90 disabled:cursor-wait"
+                        class="flex w-12 shrink-0 items-center justify-center border-2 border-ink bg-ink text-white hover:bg-ink/90 disabled:cursor-wait"
                     >
                         <BusyLabel
                             :busy="searching"
@@ -155,7 +155,7 @@ const tabLabel = (status: AdminOrderTab) =>
                             class="tnum font-semibold underline underline-offset-4 hover:no-underline"
                             >{{ row.number }}</Link
                         >
-                        <span class="block text-sm text-board-muted">
+                        <span class="block text-sm text-muted">
                             <template v-if="row.shopper">{{
                                 row.shopper
                             }}</template>
@@ -221,7 +221,7 @@ const tabLabel = (status: AdminOrderTab) =>
 
             <Pagination :page="orders" noun="orders" />
 
-            <p class="text-sm text-board-muted">
+            <p class="text-sm text-muted">
                 Read-only. Each stall moves its own parcel along; an order shows
                 under every step its parcels are at.
             </p>
@@ -229,16 +229,16 @@ const tabLabel = (status: AdminOrderTab) =>
 
         <div
             v-else
-            class="flex max-w-3xl flex-wrap items-start gap-4 border border-board-line px-5 py-6"
+            class="flex max-w-3xl flex-wrap items-start gap-4 border border-line px-5 py-6"
         >
             <ReceiptText
-                class="mt-0.5 h-6 w-6 shrink-0 text-board-muted"
+                class="mt-0.5 h-6 w-6 shrink-0 text-muted"
                 stroke-width="1.75"
                 aria-hidden="true"
             />
             <div class="min-w-0 flex-1 space-y-1">
                 <p class="font-semibold">No orders yet</p>
-                <p class="max-w-prose text-board-muted">
+                <p class="max-w-prose text-muted">
                     Every checkout shows up here, with each stall’s parcel and
                     where it is. You can look; the stalls move them along.
                 </p>

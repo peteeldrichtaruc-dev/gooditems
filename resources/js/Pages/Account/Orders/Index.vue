@@ -22,7 +22,7 @@ defineProps<{ orders: Paginated<OrderSummary> }>();
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
-            <h1 class="sign text-4xl md:text-5xl">Your orders</h1>
+            <h1 class="heading text-4xl md:text-5xl">Your orders</h1>
 
             <EmptyState
                 v-if="!orders.data.length"
@@ -39,14 +39,14 @@ defineProps<{ orders: Paginated<OrderSummary> }>();
                     <li v-for="order in orders.data" :key="order.number">
                         <Link
                             :href="route('account.orders.show', order.number)"
-                            class="board group flex items-center gap-4 px-4 py-4 hover:bg-board-line/40"
+                            class="card group flex items-center gap-4 px-4 py-4 hover:bg-tile"
                         >
                             <div class="min-w-0 flex-1 space-y-2">
                                 <div
                                     class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
                                 >
                                     <h2
-                                        class="sign text-xl group-hover:underline"
+                                        class="heading text-xl group-hover:underline"
                                     >
                                         Order
                                         <span class="tnum">{{
@@ -58,7 +58,7 @@ defineProps<{ orders: Paginated<OrderSummary> }>();
                                         class="font-semibold"
                                     />
                                 </div>
-                                <p class="text-sm text-board-muted">
+                                <p class="text-sm text-muted">
                                     {{ order.placed_at }} ·
                                     {{ order.item_count }}
                                     {{

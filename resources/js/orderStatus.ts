@@ -3,11 +3,11 @@ import type { ParcelStep, SubOrderStatus } from '@/types/account';
 /** Badge tone per stall-order status (DESIGN.md › Order pages). */
 export const statusTone: Record<
     SubOrderStatus,
-    'neutral' | 'ink' | 'tarp' | 'sun' | 'soft'
+    'neutral' | 'ink' | 'brand' | 'warning' | 'soft'
 > = {
     pending: 'soft',
-    processing: 'tarp',
-    shipped: 'tarp',
+    processing: 'brand',
+    shipped: 'brand',
     delivered: 'ink',
     cancelled: 'neutral',
 };

@@ -69,7 +69,7 @@ const rowKey = (row: AdminStoreRow) => row.id;
                             :class="
                                 status === tab.status
                                     ? 'border-ink text-ink'
-                                    : 'border-transparent text-board-muted hover:text-ink'
+                                    : 'border-transparent text-muted hover:text-ink'
                             "
                             :aria-current="
                                 status === tab.status ? 'page' : undefined
@@ -98,7 +98,7 @@ const rowKey = (row: AdminStoreRow) => row.id;
                             class="font-semibold underline underline-offset-4 hover:no-underline"
                             >{{ row.name }}</Link
                         >
-                        <span class="block text-sm text-board-muted">{{
+                        <span class="block text-sm text-muted">{{
                             row.tagline
                         }}</span>
                     </span>
@@ -126,10 +126,7 @@ const rowKey = (row: AdminStoreRow) => row.id;
 
             <Pagination :page="stores" noun="stores" />
 
-            <p
-                v-if="pending && stores.data.length"
-                class="text-sm text-board-muted"
-            >
+            <p v-if="pending && stores.data.length" class="text-sm text-muted">
                 Oldest first. Open a store to approve it or send it back with a
                 reason.
             </p>

@@ -158,16 +158,16 @@ const outcomeHint: Record<string, string> = {
         <div class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-12">
             <Link
                 :href="route('account.orders.show', parcel.order_number)"
-                class="text-link inline-flex items-center gap-1 text-kraft-ink"
+                class="text-link inline-flex items-center gap-1 text-muted"
             >
                 <ChevronLeft class="h-4 w-4" aria-hidden="true" />
                 Order {{ parcel.order_number }}
             </Link>
-            <h1 class="sign mt-3 text-balance text-4xl md:text-5xl">
+            <h1 class="heading mt-3 text-balance text-4xl md:text-5xl">
                 What went wrong?
             </h1>
             <p
-                class="mt-3 max-w-prose text-pretty text-lg leading-relaxed text-kraft-ink"
+                class="mt-3 max-w-prose text-pretty text-lg leading-relaxed text-muted"
             >
                 Parcel {{ parcel.number }} from {{ parcel.store_name }},
                 delivered {{ parcel.delivered_at }}. You can report it until
@@ -177,7 +177,7 @@ const outcomeHint: Record<string, string> = {
                 reply.
             </p>
 
-            <form class="board mt-6" novalidate @submit.prevent="submit">
+            <form class="card mt-6" novalidate @submit.prevent="submit">
                 <div class="space-y-8 px-5 py-6 md:px-8">
                     <fieldset
                         :aria-invalid="form.errors.reason ? 'true' : undefined"
@@ -194,7 +194,7 @@ const outcomeHint: Record<string, string> = {
                                 :class="
                                     form.reason === reason.value
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line hover:border-ink'
+                                        : 'border-line hover:border-ink'
                                 "
                             >
                                 <input
@@ -212,7 +212,7 @@ const outcomeHint: Record<string, string> = {
                         <p
                             v-if="form.errors.reason"
                             id="reason-error"
-                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-danger"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"
@@ -232,7 +232,7 @@ const outcomeHint: Record<string, string> = {
                             Which items it’s about
                         </legend>
                         <ul
-                            class="mt-3 divide-y divide-dashed divide-board-line border-y border-dashed border-board-line"
+                            class="mt-3 divide-y divide-dashed divide-line border-y border-dashed border-line"
                         >
                             <li
                                 v-for="item in parcel.items"
@@ -263,8 +263,7 @@ const outcomeHint: Record<string, string> = {
                                             class="block font-semibold leading-snug"
                                             >{{ item.name }}</span
                                         >
-                                        <span
-                                            class="block text-sm text-board-muted"
+                                        <span class="block text-sm text-muted"
                                             >{{ item.quantity }} ×
                                             <Price
                                                 :cents="item.unit_price_cents"
@@ -285,7 +284,7 @@ const outcomeHint: Record<string, string> = {
                         <p
                             v-if="itemsError"
                             id="items-error"
-                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-danger"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"
@@ -312,11 +311,11 @@ const outcomeHint: Record<string, string> = {
                     <div>
                         <p id="photos-label" class="font-semibold">
                             Photos
-                            <span class="font-normal text-board-muted">
+                            <span class="font-normal text-muted">
                                 (optional, up to {{ maxPhotos }})</span
                             >
                         </p>
-                        <p class="mt-1 text-sm text-board-muted">
+                        <p class="mt-1 text-sm text-muted">
                             The damage, the label, or what arrived. Only the
                             stall and our team see them.
                         </p>
@@ -341,7 +340,7 @@ const outcomeHint: Record<string, string> = {
                                     @click="removePhoto(i)"
                                 >
                                     <span
-                                        class="flex h-7 w-7 items-center justify-center border-2 border-ink bg-board"
+                                        class="flex h-7 w-7 items-center justify-center border-2 border-ink bg-surface"
                                     >
                                         <X class="h-4 w-4" aria-hidden="true" />
                                     </span>
@@ -349,7 +348,7 @@ const outcomeHint: Record<string, string> = {
                             </li>
                             <li v-if="form.photos.length < maxPhotos">
                                 <label
-                                    class="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-board-line text-sm font-semibold text-board-muted focus-within:border-ink focus-within:text-ink hover:border-ink hover:text-ink"
+                                    class="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-line text-sm font-semibold text-muted focus-within:border-ink focus-within:text-ink hover:border-ink hover:text-ink"
                                 >
                                     <ImagePlus
                                         class="h-6 w-6"
@@ -377,7 +376,7 @@ const outcomeHint: Record<string, string> = {
                         <p
                             v-if="photoError"
                             id="photos-error"
-                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-danger"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"
@@ -402,7 +401,7 @@ const outcomeHint: Record<string, string> = {
                                 :class="
                                     form.wanted === outcome.value
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line hover:border-ink'
+                                        : 'border-line hover:border-ink'
                                 "
                             >
                                 <input
@@ -417,7 +416,7 @@ const outcomeHint: Record<string, string> = {
                                         outcome.label
                                     }}</span>
                                     <span
-                                        class="block text-sm leading-relaxed text-board-muted"
+                                        class="block text-sm leading-relaxed text-muted"
                                         >{{ outcomeHint[outcome.value] }}</span
                                     >
                                 </span>
@@ -426,7 +425,7 @@ const outcomeHint: Record<string, string> = {
                         <p
                             v-if="form.errors.wanted"
                             id="wanted-error"
-                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            class="mt-2 flex items-start gap-1.5 text-sm font-semibold text-danger"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"
@@ -440,9 +439,7 @@ const outcomeHint: Record<string, string> = {
                         <legend class="font-semibold">
                             Where a refund should go
                         </legend>
-                        <p
-                            class="-mt-2 text-sm leading-relaxed text-board-muted"
-                        >
+                        <p class="-mt-2 text-sm leading-relaxed text-muted">
                             You paid in cash, so if
                             {{ parcel.store_name }} refunds you, they send it
                             here. Only they and our team see the full number.
@@ -466,7 +463,7 @@ const outcomeHint: Record<string, string> = {
                                 :class="
                                     form.refund_account_type === option.value
                                         ? 'border-ink ring-2 ring-inset ring-ink'
-                                        : 'border-board-line hover:border-ink'
+                                        : 'border-line hover:border-ink'
                                 "
                             >
                                 <input
@@ -549,7 +546,7 @@ const outcomeHint: Record<string, string> = {
                             Some details need fixing. They’re marked in red
                             above.
                         </p>
-                        <p class="text-sm leading-relaxed text-board-muted">
+                        <p class="text-sm leading-relaxed text-muted">
                             This is a request: the stall may offer something
                             else. If you can’t agree, or they don’t reply in
                             {{ replyDays }} days, our team decides.

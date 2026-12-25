@@ -121,9 +121,9 @@ const submit = async () => {
 
     <StorefrontLayout :aisle-nav="false">
         <div class="mx-auto max-w-2xl px-4 pt-8 md:pt-12">
-            <h1 class="sign text-4xl md:text-5xl">{{ title }}</h1>
+            <h1 class="heading text-4xl md:text-5xl">{{ title }}</h1>
             <p
-                class="mt-3 max-w-prose text-pretty text-lg leading-relaxed text-kraft-ink"
+                class="mt-3 max-w-prose text-pretty text-lg leading-relaxed text-muted"
             >
                 <template v-if="!editing">
                     Our team reads every application and emails you the
@@ -140,7 +140,7 @@ const submit = async () => {
 
             <div
                 v-if="resending && application?.rejection_reason"
-                class="board mt-6 border-l-8 p-5 sm:p-6"
+                class="card mt-6 border-l-8 p-5 sm:p-6"
             >
                 <h2 class="font-semibold">What our team said</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed">
@@ -184,7 +184,7 @@ const submit = async () => {
                         <p
                             v-if="form.errors.accept_seller_terms"
                             id="seller-terms-error"
-                            class="mt-1 flex items-start gap-1.5 text-sm font-semibold text-price"
+                            class="mt-1 flex items-start gap-1.5 text-sm font-semibold text-danger"
                         >
                             <CircleAlert
                                 class="mt-px h-4 w-4 shrink-0"

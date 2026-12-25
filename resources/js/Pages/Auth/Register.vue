@@ -108,7 +108,7 @@ const submit = async () => {
             >
                 Create account
             </Button>
-            <p class="text-sm leading-relaxed text-kraft-ink">
+            <p class="text-sm leading-relaxed text-muted">
                 By creating an account, you confirm you’re 18 or older and agree
                 to the
                 <Link :href="route('legal.terms')" class="text-link"

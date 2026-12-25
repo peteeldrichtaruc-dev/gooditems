@@ -27,19 +27,18 @@ withDefaults(
 </script>
 
 <template>
-    <article class="board group relative flex flex-col">
+    <article class="card group relative flex flex-col">
         <div
-            class="flex items-center justify-between bg-tarp px-3 py-2 text-sun"
+            class="flex items-center justify-between bg-brand px-3 py-2 text-white"
         >
-            <span class="sign text-lg">Stall {{ stall }}</span>
+            <span class="heading text-lg">Stall {{ stall }}</span>
             <span
-                class="flex items-center gap-1 text-sm font-semibold text-board"
+                class="flex items-center gap-1 text-sm font-semibold text-white"
             >
-                <BadgeCheck class="h-4 w-4 text-sun" aria-hidden="true" />
+                <BadgeCheck class="h-4 w-4 text-white" aria-hidden="true" />
                 Checked by {{ $page.props.appName }}
             </span>
         </div>
-        <div class="awning-sm" aria-hidden="true" />
         <div class="flex flex-1 flex-col gap-2 p-4 pt-2">
             <div class="flex items-start gap-3">
                 <img
@@ -50,10 +49,10 @@ withDefaults(
                     height="64"
                     loading="lazy"
                     decoding="async"
-                    class="mt-1 h-16 w-16 shrink-0 border border-board-line bg-board object-contain"
+                    class="mt-1 h-16 w-16 shrink-0 border border-line bg-surface object-contain"
                 />
                 <h3
-                    class="min-w-0 font-sign text-2xl font-semibold uppercase leading-sign tracking-sign"
+                    class="min-w-0 text-2xl font-semibold uppercase leading-tight tracking-tight"
                 >
                     <Link
                         :href="href"
@@ -68,16 +67,14 @@ withDefaults(
                 <StarRating :value="rating.average" />
                 <span aria-hidden="true"
                     >{{ rating.average.toFixed(1) }}
-                    <span class="text-board-muted"
-                        >({{ rating.count }})</span
-                    ></span
+                    <span class="text-muted">({{ rating.count }})</span></span
                 >
                 <span class="sr-only"
                     >, {{ rating.count }}
                     {{ rating.count === 1 ? 'rating' : 'ratings' }}</span
                 >
             </p>
-            <ul class="mt-auto space-y-1 pt-2 text-sm text-board-muted">
+            <ul class="mt-auto space-y-1 pt-2 text-sm text-muted">
                 <li class="flex items-center gap-1">
                     <MapPin class="h-4 w-4 shrink-0" aria-hidden="true" />
                     Ships from {{ town }}

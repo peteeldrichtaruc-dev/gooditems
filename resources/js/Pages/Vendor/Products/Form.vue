@@ -184,7 +184,7 @@ function destroy() {
 }
 
 const iconButton =
-    'flex h-11 w-11 items-center justify-center hover:bg-board-line disabled:cursor-not-allowed disabled:text-board-line disabled:hover:bg-transparent';
+    'flex h-11 w-11 items-center justify-center hover:bg-tile disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent';
 </script>
 
 <template>
@@ -208,7 +208,7 @@ const iconButton =
             <section
                 v-if="product?.unpublished_reason"
                 aria-labelledby="unpublished-title"
-                class="space-y-2 border-l-4 border-sun bg-sun/20 px-5 py-4"
+                class="space-y-2 border-l-4 border-warning bg-warning-soft px-5 py-4"
             >
                 <h2 id="unpublished-title" class="font-semibold">
                     Our team unpublished this
@@ -217,7 +217,7 @@ const iconButton =
                 <p class="whitespace-pre-line">
                     {{ product.unpublished_reason }}
                 </p>
-                <p class="text-board-muted">
+                <p class="text-muted">
                     Shoppers can’t see it while it’s a draft. Fix what’s
                     described, then publish it again.
                 </p>
@@ -225,7 +225,7 @@ const iconButton =
 
             <section
                 aria-labelledby="product-title"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <h2 id="product-title" class="text-lg font-semibold">
                     Product
@@ -263,7 +263,7 @@ const iconButton =
                 </Field>
                 <div v-else>
                     <p class="font-semibold">Web address</p>
-                    <p class="mt-1.5 text-board-muted">
+                    <p class="mt-1.5 text-muted">
                         {{ host }}/products/{{ product.slug }}. It stays the
                         same now that the product has been published, so links
                         keep working.
@@ -303,13 +303,13 @@ const iconButton =
 
             <section
                 aria-labelledby="photos-title"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <div>
                     <h2 id="photos-title" class="text-lg font-semibold">
                         Photos
                     </h2>
-                    <p class="mt-1 text-board-muted">
+                    <p class="mt-1 text-muted">
                         Up to {{ maxImages }}. The first is the main photo
                         shoppers see in the store and in search. At least one to
                         publish. JPG, PNG or WebP, at least 600 × 600 pixels, up
@@ -322,7 +322,7 @@ const iconButton =
                     id="photos-error"
                     data-error-anchor
                     tabindex="-1"
-                    class="font-semibold text-price"
+                    class="font-semibold text-danger"
                 >
                     {{ form.errors.images }}
                 </p>
@@ -335,7 +335,7 @@ const iconButton =
                     <li
                         v-for="(photo, index) in photos"
                         :key="photo.key"
-                        class="border border-board-line"
+                        class="border border-line"
                     >
                         <div class="relative">
                             <img
@@ -350,7 +350,7 @@ const iconButton =
                             />
                             <Badge
                                 v-if="index === 0"
-                                tone="sun"
+                                tone="warning"
                                 class="absolute left-2 top-2"
                                 >Main photo</Badge
                             >
@@ -358,7 +358,7 @@ const iconButton =
                         <div class="space-y-3 p-3">
                             <p
                                 v-if="photoError(index)"
-                                class="text-sm font-semibold text-price"
+                                class="text-sm font-semibold text-danger"
                                 role="alert"
                             >
                                 {{ photoError(index) }}
@@ -409,7 +409,7 @@ const iconButton =
                                 <button
                                     v-if="index > 0"
                                     type="button"
-                                    class="inline-flex h-11 items-center gap-2 px-2 text-sm font-semibold hover:bg-board-line"
+                                    class="inline-flex h-11 items-center gap-2 px-2 text-sm font-semibold hover:bg-tile"
                                     @click="move(index, 0)"
                                 >
                                     <Star class="h-4 w-4" aria-hidden="true" />
@@ -417,7 +417,7 @@ const iconButton =
                                 </button>
                                 <button
                                     type="button"
-                                    class="ml-auto inline-flex h-11 items-center gap-2 px-2 text-sm font-semibold text-price hover:bg-board-line"
+                                    class="ml-auto inline-flex h-11 items-center gap-2 px-2 text-sm font-semibold text-danger hover:bg-tile"
                                     @click="remove(index)"
                                 >
                                     <Trash2
@@ -453,7 +453,7 @@ const iconButton =
                         <ImagePlus class="h-4 w-4" aria-hidden="true" />
                         {{ photos.length ? 'Add more photos' : 'Add photos' }}
                     </Button>
-                    <p v-else class="text-board-muted">
+                    <p v-else class="text-muted">
                         That’s {{ maxImages }} photos, the most a product can
                         have. Remove one to add another.
                     </p>
@@ -462,7 +462,7 @@ const iconButton =
 
             <section
                 aria-labelledby="price-title"
-                class="space-y-5 border border-board-line p-5"
+                class="space-y-5 border border-line p-5"
             >
                 <h2 id="price-title" class="text-lg font-semibold">
                     Price and stock
@@ -477,7 +477,7 @@ const iconButton =
                     >
                         <div class="flex items-stretch">
                             <span
-                                class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                                class="flex items-center border-2 border-r-0 border-ink bg-tile px-3 font-semibold"
                                 aria-hidden="true"
                                 >₱</span
                             >
@@ -498,7 +498,7 @@ const iconButton =
                     >
                         <div class="flex items-stretch">
                             <span
-                                class="flex items-center border-2 border-r-0 border-ink bg-board-line px-3 font-semibold"
+                                class="flex items-center border-2 border-r-0 border-ink bg-tile px-3 font-semibold"
                                 aria-hidden="true"
                                 >₱</span
                             >
@@ -544,7 +544,7 @@ const iconButton =
                 </div>
             </section>
 
-            <fieldset class="space-y-3 border border-board-line p-5">
+            <fieldset class="space-y-3 border border-line p-5">
                 <legend class="px-1 text-lg font-semibold">
                     Who can see it
                 </legend>
@@ -566,7 +566,7 @@ const iconButton =
                     :class="
                         form.status === option.value
                             ? 'border-ink'
-                            : 'border-board-line hover:border-board-muted'
+                            : 'border-line hover:border-control'
                     "
                 >
                     <input
@@ -580,9 +580,7 @@ const iconButton =
                         <span class="block font-semibold">{{
                             option.label
                         }}</span>
-                        <span class="block text-board-muted">{{
-                            option.hint
-                        }}</span>
+                        <span class="block text-muted">{{ option.hint }}</span>
                     </span>
                 </label>
                 <p
@@ -590,7 +588,7 @@ const iconButton =
                     id="status-error"
                     data-error-anchor
                     tabindex="-1"
-                    class="font-semibold text-price"
+                    class="font-semibold text-danger"
                 >
                     {{ form.errors.status }}
                     <Link

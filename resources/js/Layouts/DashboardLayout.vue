@@ -263,10 +263,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-board text-ink">
+    <div class="min-h-screen bg-surface text-ink">
         <a
             href="#content"
-            class="sr-only z-50 bg-sun px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+            class="sr-only z-50 bg-brand px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
             Skip to content
         </a>
@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
         <div class="lg:flex">
             <!-- Mobile and tablet bar -->
             <div
-                class="on-ink flex h-14 items-center gap-3 bg-ink px-4 text-board lg:hidden"
+                class="on-ink flex h-14 items-center gap-3 bg-ink px-4 text-white lg:hidden"
             >
                 <Link
                     :href="route(home)"
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
                 <button
                     ref="menuButton"
                     type="button"
-                    class="-mr-2 ml-auto flex h-11 items-center gap-2 px-2 font-semibold hover:text-sun"
+                    class="-mr-2 ml-auto flex h-11 items-center gap-2 px-2 font-semibold hover:opacity-80"
                     aria-controls="dashboard-nav"
                     :aria-expanded="menuOpen"
                     @click="menuOpen = !menuOpen"
@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
 
             <aside
                 id="dashboard-nav"
-                class="on-ink flex-col bg-ink text-board lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0"
+                class="on-ink flex-col bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0"
                 :class="menuOpen ? 'flex' : 'hidden'"
             >
                 <Link
@@ -322,11 +322,11 @@ onBeforeUnmount(() => {
                         <li v-for="item in navItems" :key="item.route">
                             <Link
                                 :href="route(item.route)"
-                                class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market"
+                                class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-ui"
                                 :class="
                                     route().current(item.current ?? item.route)
-                                        ? 'bg-board text-ink'
-                                        : 'text-board hover:bg-tarp'
+                                        ? 'bg-surface text-ink'
+                                        : 'text-white hover:bg-brand'
                                 "
                                 :aria-current="
                                     route().current(item.current ?? item.route)
@@ -342,7 +342,7 @@ onBeforeUnmount(() => {
                                 {{ item.label }}
                                 <span
                                     v-if="countFor(item) > 0"
-                                    class="tnum ml-auto min-w-6 bg-sun px-1.5 text-center text-sm text-ink"
+                                    class="tnum ml-auto min-w-6 bg-brand px-1.5 text-center text-sm text-white"
                                 >
                                     {{ countFor(item)
                                     }}<span class="sr-only"> waiting</span>
@@ -355,13 +355,13 @@ onBeforeUnmount(() => {
                 <!-- Sticks to the bottom of the screen while the demo notice pushes the
                  sidebar down, so Log out is always in view. -->
                 <div
-                    class="space-y-1 border-t border-board/20 bg-ink px-3 py-4 lg:sticky lg:bottom-0"
+                    class="space-y-1 border-t border-white/20 bg-ink px-3 py-4 lg:sticky lg:bottom-0"
                 >
                     <p v-if="user" class="px-3 pb-2 leading-snug">
                         <span class="block truncate font-semibold">{{
                             user.name
                         }}</span>
-                        <span class="block truncate text-sm text-board/70">{{
+                        <span class="block truncate text-sm text-white/70">{{
                             props.area === 'vendor'
                                 ? (page.props.auth.store?.name ?? '')
                                 : user.role_label
@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
                     </p>
                     <Link
                         :href="route('home')"
-                        class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                        class="flex h-11 items-center gap-3 px-3 font-semibold transition-colors duration-feedback ease-ui hover:bg-brand"
                     >
                         <ArrowLeft
                             class="h-5 w-5 shrink-0"
@@ -379,7 +379,7 @@ onBeforeUnmount(() => {
                     </Link>
                     <button
                         type="button"
-                        class="flex h-11 w-full items-center gap-3 px-3 text-left font-semibold transition-colors duration-feedback ease-market hover:bg-tarp"
+                        class="flex h-11 w-full items-center gap-3 px-3 text-left font-semibold transition-colors duration-feedback ease-ui hover:bg-brand"
                         @click="logOut"
                     >
                         <LogOut class="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -390,9 +390,9 @@ onBeforeUnmount(() => {
 
             <div class="flex min-w-0 flex-1 flex-col">
                 <header
-                    class="flex min-h-16 flex-wrap items-center gap-3 border-b border-board-line px-4 py-4 md:px-8"
+                    class="flex min-h-16 flex-wrap items-center gap-3 border-b border-line px-4 py-4 md:px-8"
                 >
-                    <h1 class="sign text-2xl">{{ title }}</h1>
+                    <h1 class="heading text-2xl">{{ title }}</h1>
                     <div v-if="$slots.actions" class="ml-auto flex gap-2">
                         <slot name="actions" />
                     </div>
@@ -401,11 +401,11 @@ onBeforeUnmount(() => {
                 <main id="content" class="flex-1 px-4 py-6 md:px-8 md:py-8">
                     <div
                         v-if="suspended"
-                        class="mb-6 max-w-3xl border-l-4 border-ink bg-board-line/50 px-4 py-3"
+                        class="mb-6 max-w-3xl border-l-4 border-ink bg-tile px-4 py-3"
                         role="note"
                     >
                         <p class="font-semibold">Your store is suspended</p>
-                        <p class="text-board-muted">
+                        <p class="text-muted">
                             Shoppers can’t see your products and no new orders
                             come in. You can still pack, ship or cancel the
                             orders below.

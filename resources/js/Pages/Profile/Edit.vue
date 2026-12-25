@@ -16,8 +16,8 @@ defineProps<{
     <Head title="Your profile" />
 
     <StorefrontLayout :aisle-nav="false">
-        <div class="mx-auto max-w-market px-4 pt-8 md:px-6 md:pt-12">
-            <h1 class="sign text-4xl md:text-5xl">Your profile</h1>
+        <div class="mx-auto max-w-page px-4 pt-8 md:px-6 md:pt-12">
+            <h1 class="heading text-4xl md:text-5xl">Your profile</h1>
 
             <div class="mt-8 space-y-12 md:mt-10">
                 <UpdateProfileInformationForm
