@@ -73,17 +73,24 @@ function addToBasket() {
             >
         </div>
         <div class="relative">
-            <ProductImage
-                :src="props.imageSrc"
-                :srcset="props.imageSrcset"
-                class="rounded-xl"
-                sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw"
-                :alt="
-                    props.imageSrc ? props.name : `${props.name} (no photo yet)`
-                "
-                :icon="props.icon"
-                label="No photo yet"
-            />
+            <Link
+                :href="props.href"
+                class="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+                <ProductImage
+                    :src="props.imageSrc"
+                    :srcset="props.imageSrcset"
+                    class="rounded-xl"
+                    sizes="(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw"
+                    :alt="
+                        props.imageSrc
+                            ? props.name
+                            : `${props.name} (no photo yet)`
+                    "
+                    :icon="props.icon"
+                    label="No photo yet"
+                />
+            </Link>
         </div>
         <div class="flex flex-1 flex-col gap-2 p-3">
             <p class="text-xs text-muted">

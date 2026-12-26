@@ -205,7 +205,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Share on Facebook"
                                 title="Share on Facebook"
-                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="shareTo('facebook')"
                             >
                                 <Facebook class="h-5 w-5" aria-hidden="true" />
@@ -214,7 +214,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Share on X"
                                 title="Share on X"
-                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="shareTo('x')"
                             >
                                 <Twitter class="h-5 w-5" aria-hidden="true" />
@@ -223,7 +223,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Copy link for Instagram"
                                 title="Copy link for Instagram"
-                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="copyLink"
                             >
                                 <Instagram class="h-5 w-5" aria-hidden="true" />
@@ -232,7 +232,7 @@ const props = defineProps<{
                                 type="button"
                                 aria-label="Copy link for TikTok"
                                 title="Copy link for TikTok"
-                                class="flex h-11 w-11 items-center justify-center border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                class="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                                 @click="copyLink"
                             >
                                 <svg
