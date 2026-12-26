@@ -5,7 +5,7 @@ import ProductImage from '@/Components/ProductImage.vue';
 import StarRating from '@/Components/StarRating.vue';
 import type { RatingSummary } from '@/types/storefront';
 import { Link, router } from '@inertiajs/vue3';
-import { LoaderCircle } from 'lucide-vue-next';
+import { Check, LoaderCircle, ShoppingBasket } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import { ref } from 'vue';
 
@@ -41,6 +41,8 @@ const props = withDefaults(defineProps<ProductCardProps>(), {
 });
 
 const adding = ref(false);
+const added = ref(false);
+let addedTimer: ReturnType<typeof setTimeout> | undefined;
 
 function addToBasket() {
     if (adding.value || !props.addToBasketHref) return;
@@ -50,6 +52,11 @@ function addToBasket() {
         { quantity: 1 },
         {
             preserveScroll: true,
+            onSuccess: () => {
+                added.value = true;
+                clearTimeout(addedTimer);
+                addedTimer = setTimeout(() => (added.value = false), 2000);
+            },
             onFinish: () => (adding.value = false),
         },
     );
@@ -129,7 +136,15 @@ function addToBasket() {
                         class="h-5 w-5 shrink-0 motion-safe:animate-spin motion-reduce:animate-none"
                         aria-hidden="true"
                     />
-                    {{ adding ? 'Adding…' : 'Add to basket' }}
+                    <template v-if="!adding">
+                        <Check
+                            v-if="added"
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                        />
+                        <ShoppingBasket v-else class="h-5 w-5" aria-hidden="true" />
+                    </template>
+                    {{ adding ? 'Adding…' : added ? 'Added' : 'Add to basket' }}
                 </button>
             </div>
         </div>
