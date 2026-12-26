@@ -430,7 +430,7 @@ function addToBasket() {
                             width="64"
                             height="64"
                             loading="lazy"
-                            class="h-16 w-16 shrink-0 border border-line object-cover"
+                            class="h-16 w-16 shrink-0 rounded-lg border border-line object-cover"
                         />
                         <span
                             v-else

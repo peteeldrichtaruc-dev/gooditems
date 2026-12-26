@@ -104,7 +104,7 @@ const props = defineProps<{
                         :alt="`${store.name} logo`"
                         width="96"
                         height="96"
-                        class="h-24 w-24 shrink-0 border border-line object-cover"
+                        class="h-24 w-24 shrink-0 rounded-lg border border-line object-cover"
                     />
                     <div class="min-w-0 flex-1">
                         <p
