@@ -40,7 +40,8 @@ const basketTotalCents = computed(() =>
             class="mx-auto max-w-page px-4 pb-6 pt-6 text-center md:px-6 md:pb-10 md:pt-12"
         >
             <h1 id="hero-title" class="heading text-4xl text-ink md:text-6xl">
-                Gooditems — a marketplace of checked independent Filipino stores.
+                Gooditems — a marketplace of checked independent Filipino
+                stores.
             </h1>
             <p
                 class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted md:text-xl"

@@ -142,7 +142,11 @@ function addToBasket() {
                             class="h-5 w-5"
                             aria-hidden="true"
                         />
-                        <ShoppingBasket v-else class="h-5 w-5" aria-hidden="true" />
+                        <ShoppingBasket
+                            v-else
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                        />
                     </template>
                     {{ adding ? 'Adding…' : added ? 'Added' : 'Add to basket' }}
                 </button>

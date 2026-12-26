@@ -165,7 +165,7 @@ const summaryLine = computed(() => {
                     >
                         <h2
                             :id="`stall-${group.store.slug}`"
-                            class="flex items-baseline gap-2 bg-brand px-4 py-2 text-white"
+                            class="flex items-baseline gap-2 rounded-t-xl bg-brand px-4 py-2 text-white"
                         >
                             <span class="heading shrink-0 text-lg text-white"
                                 >Stall {{ group.store.stall }}</span
